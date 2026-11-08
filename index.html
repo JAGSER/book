@@ -125,7 +125,7 @@ textarea{width:100%;resize:vertical;line-height:1.55}
   <header>
     <div>
       <h1><span class="sunmark"></span>Storybook Splitter</h1>
-      <p class="lede" data-i18n="lede">Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 10-second Veo prompt.</p>
+      <p class="lede" data-i18n="lede">Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 15-second Veo prompt.</p>
     </div>
     <div class="langsw" role="group" aria-label="Language">
       <button id="langEn" data-lang="en" aria-pressed="true">EN</button>
@@ -161,7 +161,7 @@ textarea{width:100%;resize:vertical;line-height:1.55}
       <div class="tool">
         <span class="label" data-i18n="lenFormat">Length &amp; format</span>
         <div class="row">
-          <button class="ai" id="shortAll" data-i18n="shortAll">Shorten all to 10 s</button>
+          <button class="ai" id="shortAll" data-i18n="shortAll">Shorten all to 15 s</button>
           <button class="chip" id="veoAll" aria-pressed="false" data-i18n="veoTpl">/veo template</button>
         </div>
       </div>
@@ -216,20 +216,20 @@ const G = {veo:false, voice:false, p:{noNarrator:false,noMusic:false,manyScenes:
 
 /* ---------- language ---------- */
 const T = {
-en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 10-second Veo prompt.",
+en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 15-second Veo prompt.",
  keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
  dropBig:"Drop your storybook PDF here",dropHint:"or click to choose a file. Large files (200+ MB) take a minute to open.",choosePdf:"Choose PDF",
- forAll:"For all pages",lenFormat:"Length & format",shortAll:"Shorten all to 10 s",veoTpl:"/veo template",addBefore:"Add before text",
+ forAll:"For all pages",lenFormat:"Length & format",shortAll:"Shorten all to 15 s",veoTpl:"/veo template",addBefore:"Add before text",
  noNarrator:"no narrator",noMusic:"no music",manyScenes:"many scenes",narrator:"Narrator voice (same everywhere)",
  voicePh:"e.g. child's voice, warm grandma",voiceGo:"Describe & add",voiceDescPh:"The detailed voice description appears here. You can edit it.",
  voiceAll:"voiceover on all pages",translateLbl:"Translate",trAll:"Translate all",copyAll:"Copy all prompts",undoAll:"Restore original texts",
  noBook:"No book yet",noBookText:"Your pages appear here as picture + text pairs.",ownText:"Your own text",
  cover:"Cover",page:"Page {n}",own:"Paste any text",example:"Example, replace with yours",
- copyPic:"Copy picture",download:"Download",copyText:"Copy text",short10:"Shorten to 10 s",translateBtn:"Translate",original:"Original",
+ copyPic:"Copy picture",download:"Download",copyText:"Copy text",short10:"Shorten to 15 s",translateBtn:"Translate",original:"Original",
  voiceChip:"narrator voice",voiceChipTitle:"Describe a narrator voice above first",whatCopied:"What gets copied",copyPrompt:"Copy prompt",
- finalEmpty:"Text will appear here",reading:"Reading text from the page…",meta:"{w} words · about {s} s read aloud",over10:" · longer than 10 s",
+ finalEmpty:"Text will appear here",reading:"Reading text from the page…",meta:"{w} words · about {s} s read aloud",over10:" · longer than 15 s",
  textCopied:"Text copied",copyBlocked:"Copy blocked here. Text is selected, press Ctrl+C",picCopied:"Picture copied",
  picBlocked:"Right-click the picture and choose Copy image",saveFail:"Couldn't save. Right-click the picture and choose Save image",
  noText:"No text on this card yet",restored:"Original texts restored",loadFirst:"Load a book first",noTexts:"No texts yet",done:"Done",
@@ -243,20 +243,20 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  e_unavailable:"Add your Claude API key at the top first",e_bad_key:"The API key doesn't work. Check it at the top",e_no_credit:"Your API balance is empty",
  e_overloaded:"Claude is busy right now. Try again in a minute",e_network:"No connection to Claude. Check the internet",
  e_invalid_json:"Claude answered in a wrong format. Try again",e_other:"Claude didn't answer. Try again"},
-ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая страница раскладывается на картинку и текст, готовые к копированию. Кнопки для текста превращают каждую страницу в 10-секундный промпт для Veo.",
+ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая страница раскладывается на картинку и текст, готовые к копированию. Кнопки для текста превращают каждую страницу в 15-секундный промпт для Veo.",
  keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
  dropBig:"Перетащите сюда PDF-книгу",dropHint:"или нажмите, чтобы выбрать файл. Большие файлы (200+ МБ) открываются около минуты.",choosePdf:"Выбрать PDF",
- forAll:"Для всех страниц",lenFormat:"Длина и формат",shortAll:"Сократить все до 10 с",veoTpl:"шаблон /veo",addBefore:"Добавить перед текстом",
+ forAll:"Для всех страниц",lenFormat:"Длина и формат",shortAll:"Сократить все до 15 с",veoTpl:"шаблон /veo",addBefore:"Добавить перед текстом",
  noNarrator:"без диктора",noMusic:"без музыки",manyScenes:"много сцен",narrator:"Голос диктора (одинаковый везде)",
  voicePh:"например, детский голос, тёплая бабушка",voiceGo:"Описать и добавить",voiceDescPh:"Здесь появится подробное описание голоса. Его можно поправить.",
  voiceAll:"закадровый голос на всех страницах",translateLbl:"Перевод",trAll:"Перевести все",copyAll:"Скопировать все промпты",undoAll:"Вернуть исходные тексты",
  noBook:"Книги пока нет",noBookText:"Здесь появятся страницы: картинка и текст рядом.",ownText:"Свой текст",
  cover:"Обложка",page:"Страница {n}",own:"Вставьте любой текст",example:"Пример, замените своим",
- copyPic:"Копировать картинку",download:"Скачать",copyText:"Копировать текст",short10:"Сократить до 10 с",translateBtn:"Перевести",original:"Исходный",
+ copyPic:"Копировать картинку",download:"Скачать",copyText:"Копировать текст",short10:"Сократить до 15 с",translateBtn:"Перевести",original:"Исходный",
  voiceChip:"голос диктора",voiceChipTitle:"Сначала опишите голос диктора выше",whatCopied:"Что будет скопировано",copyPrompt:"Копировать промпт",
- finalEmpty:"Здесь появится текст",reading:"Читаю текст со страницы…",meta:"{w} сл. · примерно {s} с вслух",over10:" · дольше 10 с",
+ finalEmpty:"Здесь появится текст",reading:"Читаю текст со страницы…",meta:"{w} сл. · примерно {s} с вслух",over10:" · дольше 15 с",
  textCopied:"Текст скопирован",copyBlocked:"Копирование заблокировано. Текст выделен, нажмите Ctrl+C",picCopied:"Картинка скопирована",
  picBlocked:"Нажмите на картинку правой кнопкой и выберите «Копировать картинку»",saveFail:"Не удалось сохранить. Нажмите на картинку правой кнопкой и выберите «Сохранить картинку»",
  noText:"На этой карточке пока нет текста",restored:"Исходные тексты возвращены",loadFirst:"Сначала загрузите книгу",noTexts:"Текстов пока нет",done:"Готово",
@@ -358,7 +358,7 @@ async function askJSON(prompt){
   const m = t.match(/```(?:json)?\s*([\s\S]*?)```/); const body = m ? m[1] : t.slice(Math.min(...["[","{"].map(c=>{const i=t.indexOf(c);return i<0?1e9:i;})));
   try{ return JSON.parse(body.slice(0, Math.max(body.lastIndexOf("]"), body.lastIndexOf("}"))+1)); }catch(e){ throw {code:"invalid_json"}; }
 }
-const SHORT_RULE = "Rewrite it so it can be read aloud in about 10 seconds: at most 25 words, one or two simple sentences. Keep the characters' names, the key action and the mood. Keep the same language as the original.";
+const SHORT_RULE = "Rewrite it so it can be read aloud in about 15 seconds: at most 37 words, two or three simple sentences. Keep the characters' names, the key action and the mood. Keep the same language as the original.";
 const shortenP = t => `${SHORT_RULE}\n\nText:\n${t}\n\nReply with only the rewritten text.`;
 const translateP = (t,l) => `Translate this children's storybook text into ${l}. Keep names, tone and meaning, natural for reading aloud.\n\nText:\n${t}\n\nReply with only the translation.`;
 
@@ -372,7 +372,7 @@ function compose(c){
   }
   const pre = PREFIX.filter(([k])=>c.p[k]).map(([,v])=>v);
   let s = pre.length ? pre.join(", ") + ". " + body : body;
-  if(c.veo) s = `/veo ${s.replace(/\s*\n+\s*/g," ")} --ar 9:16 --duration 10`;
+  if(c.veo) s = `/veo ${s.replace(/\s*\n+\s*/g," ")} --ar 9:16 --duration 15`;
   return s;
 }
 const words = t => (t.trim().match(/\S+/g)||[]).length;
@@ -391,7 +391,7 @@ function makeCard({index, labelKey, blob, text, example}){
       <div class="meta"></div>
       <div class="row">
         <button data-a="copytext" class="primary" data-i18n="copyText">Copy text</button>
-        <button data-a="short" class="ai" data-i18n="short10">Shorten to 10 s</button>
+        <button data-a="short" class="ai" data-i18n="short10">Shorten to 15 s</button>
         <button data-a="tr" class="ai" data-i18n="translateBtn">Translate</button>
         <button data-a="orig" data-i18n="original">Original</button>
       </div>
@@ -444,8 +444,8 @@ function refresh(c, syncText){
   vb.disabled = !voiceDesc.trim(); vb.setAttribute("aria-pressed", c.voice && !!voiceDesc.trim());
   const w = words(c.text), sec = Math.round(w/2.5);
   const m = el.querySelector(".meta");
-  m.textContent = c.pending ? tx("reading") : tx("meta",{w, s:sec}) + (sec>10 ? tx("over10") : "");
-  m.classList.toggle("over", sec>10);
+  m.textContent = c.pending ? tx("reading") : tx("meta",{w, s:sec}) + (sec>15 ? tx("over10") : "");
+  m.classList.toggle("over", sec>15);
   const f = el.querySelector(".final");
   const out = compose(c);
   f.textContent = out || tx("finalEmpty");
