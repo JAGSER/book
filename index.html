@@ -621,7 +621,8 @@ async function openLink(){
       setProg(i/pages.length, tx("splitting",{i, n:pages.length}));
       let blob = null;
       if(pg.img){ try{ blob = await fetch(pg.img).then(x => x.ok ? x.blob() : null); }catch(e){ blob = null; } }
-      const c = makeCard({index:i, labelKey: i===1 && !pg.text ? "cover" : "page", blob, text: pg.text});
+      const isCover = i===1 && !pg.text, num = pages[0].text ? i : i-1;
+      const c = makeCard({index: isCover ? 0 : num, labelKey: isCover ? "cover" : "page", blob, text: pg.text});
       cards.push(c); $("#pages").appendChild(c.el);
       c.veo = G.veo; Object.assign(c.p, G.p); c.voice = G.voice; refresh(c);
     }
