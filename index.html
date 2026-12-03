@@ -105,6 +105,7 @@ textarea{width:100%;resize:vertical;line-height:1.55}
 .empty{text-align:center;padding:34px 18px;color:var(--muted)}
 .empty .big{font-family:var(--f-display);font-size:20px;color:var(--ink)}
 .notice{background:var(--sun-soft);border:2px solid color-mix(in srgb,var(--sun) 55%,var(--line));border-radius:16px;padding:10px 14px;font-size:14px}
+.linkbox input{flex:1;min-width:200px}
 .keybox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .keybox .grow{flex:1;min-width:240px}
 .keyrow{flex:1;min-width:260px}
@@ -148,6 +149,15 @@ textarea{width:100%;resize:vertical;line-height:1.55}
       <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" aria-label="Claude API key">
       <button class="primary" id="keySave" data-i18n="saveKey">Save key</button>
       <button id="keyForget" hidden data-i18n="remove">Remove</button>
+    </div>
+  </section>
+
+  <section class="panel linkbox" aria-labelledby="linkH">
+    <h2 id="linkH" style="font-size:18px" data-i18n="linkTitle">Book link from Gemini</h2>
+    <p class="lede" style="margin-top:2px;font-size:14px" data-i18n="linkHint">In Gemini open the book, press "Share book" and paste the link here. The full text of every page comes in, nothing is cut.</p>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="bookLink" placeholder="https://share.gemini.google/..." aria-label="Book link" spellcheck="false">
+      <button class="primary" id="bookGo" data-i18n="linkGo">Load book</button>
     </div>
   </section>
 
@@ -226,6 +236,7 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
+ linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",
  dropBig:"Drop your storybook PDF here",dropHint:"or click to choose a file. Large files (200+ MB) take a minute to open.",choosePdf:"Choose PDF",
  forAll:"For all pages",lenFormat:"Length & format",shortAll:"Shorten all to 15 s",veoTpl:"/veo template",addBefore:"Add before text",
  noNarrator:"no narrator",noMusic:"no music",manyScenes:"many scenes",narrator:"Narrator voice (same everywhere)",
@@ -253,6 +264,7 @@ ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая стран
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
+ linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",
  dropBig:"Перетащите сюда PDF-книгу",dropHint:"или нажмите, чтобы выбрать файл. Большие файлы (200+ МБ) открываются около минуты.",choosePdf:"Выбрать PDF",
  forAll:"Для всех страниц",lenFormat:"Длина и формат",shortAll:"Сократить все до 15 с",veoTpl:"шаблон /veo",addBefore:"Добавить перед текстом",
  noNarrator:"без диктора",noMusic:"без музыки",manyScenes:"много сцен",narrator:"Голос диктора (одинаковый везде)",
@@ -540,6 +552,13 @@ function findPicture(small){
   if(y1-y0 < h*.15) return null;
   return {x0:x0/w, x1:(x1+1)/w, y0:y0/h, y1:(y1+1)/h, col};
 }
+function halfInk(small){
+  const {width:w,height:h} = small, d = small.getContext("2d").getImageData(0,0,w,h).data;
+  const paper = i => { const r=d[i],g=d[i+1],b=d[i+2]; return Math.max(r,g,b)-Math.min(r,g,b) < 26 && (0.3*r+0.59*g+0.11*b) > 188; };
+  let l=0,r=0,nl=0,nr=0;
+  for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2){ const ink=!paper((y*w+x)*4); if(x<w/2){nl++; l+=ink;} else {nr++; r+=ink;} }
+  return {left:l/nl, right:r/nr};
+}
 function crop(src, fx0, fy0, fx1, fy1, maxW){
   const sx=Math.round(fx0*src.width), sy=Math.round(fy0*src.height), sw=Math.round((fx1-fx0)*src.width), sh=Math.round((fy1-fy0)*src.height);
   const k = maxW && sw>maxW ? maxW/sw : 1;
@@ -566,6 +585,54 @@ async function readText(c, blob){
   c.pending = false; refresh(c,true);
 }
 
+/* ---------- book from a Gemini share link ---------- */
+const FETCHER = "https://storybook-fetch.j-a-g.workers.dev/?book=";
+function parseBook(raw){
+  const line = raw.split("\n").find(l => l.startsWith('[["wrb.fr"'));
+  if(!line) throw new Error("no data");
+  const inner = JSON.parse(JSON.parse(line)[0][2]);
+  const firstStr = (x, test) => { if(typeof x==="string") return test(x) ? x : null; if(x && typeof x==="object"){ for(const v of Object.values(x)){ const r = firstStr(v, test); if(r) return r; } } return null; };
+  let pages = null;
+  (function walk(x){ if(pages || !Array.isArray(x)) return;
+    if(x.length>=2 && x.every(p => Array.isArray(p) && Array.isArray(p[21]))) { pages = x; return; }
+    x.forEach(walk); })(inner);
+  if(!pages) throw new Error("no pages");
+  return pages.map(p => {
+    const img = firstStr(p[21], s => /^https:\/\/lh3\.googleusercontent\.com\//.test(s));
+    const strs = []; (function all(x){ if(typeof x==="string") strs.push(x); else if(x && typeof x==="object") Object.values(x).forEach(all); })(p[21]);
+    const text = strs.filter(s => /\s/.test(s.trim()) && !/^https?:/.test(s) && !/^\[tag:/.test(s)).sort((a,b)=>b.length-a.length)[0]?.trim() || "";
+    return { img: img ? img.replace(/=[a-z0-9-]+$/i, "") + "=s0" : null, text };
+  });
+}
+async function openLink(){
+  const link = $("#bookLink").value.trim();
+  if(!/gemini\.google/.test(link)) return toast(tx("linkBad"));
+  const b = $("#bookGo"); b.classList.add("busy"); b.disabled = true;
+  setProg(.05, tx("linkLoading"));
+  try{
+    const r = await fetch(FETCHER + encodeURIComponent(link));
+    const raw = await r.text();
+    if(!r.ok) throw new Error(raw.slice(0,100));
+    const pages = parseBook(raw);
+    cards.length = 0; $("#pages").innerHTML = "";
+    let i = 0;
+    for(const pg of pages){
+      i++;
+      setProg(i/pages.length, tx("splitting",{i, n:pages.length}));
+      let blob = null;
+      if(pg.img){ try{ blob = await fetch(pg.img).then(x => x.ok ? x.blob() : null); }catch(e){ blob = null; } }
+      const c = makeCard({index:i, labelKey: i===1 && !pg.text ? "cover" : "page", blob, text: pg.text});
+      cards.push(c); $("#pages").appendChild(c.el);
+      c.veo = G.veo; Object.assign(c.p, G.p); c.voice = G.voice; refresh(c);
+    }
+    setProg(1, tx("linkDone",{n:pages.length}));
+    refreshAll();
+  }catch(e){ setProg(0, tx("linkFail")); toast(tx("linkFail")); }
+  finally{ b.classList.remove("busy"); b.disabled = false; }
+}
+$("#bookGo").addEventListener("click", openLink);
+$("#bookLink").addEventListener("keydown", e => { if(e.key==="Enter") openLink(); });
+
 async function openPdf(file){
   if(typeof pdfjsLib==="undefined") return toast(tx("pdfFail"));
   cards.length = 0; $("#pages").innerHTML = "";
@@ -588,9 +655,19 @@ async function openPdf(file){
     await page.render({canvasContext:ctx, viewport:vp}).promise;
     page.cleanup();
     const small = crop(big,0,0,1,1,400);
-    const box = findPicture(small);
+    // Gemini spreads: picture fills the left half, text page on the right (its scrollbar must not count as picture)
+    const half = halfInk(small);
+    let box = null, spread = false;
+    if(half.left > .5 && half.right < .4){
+      spread = true;
+      const lb = findPicture(crop(small,0,0,.5,1));
+      box = lb ? {x0:lb.x0*.5, x1:lb.x1*.5, y0:lb.y0, y1:lb.y1} : {x0:0, x1:.5, y0:0, y1:1};
+    } else box = findPicture(small);
     let picBlob, textCanvas;
-    if(box){
+    if(spread){
+      picBlob = await toBlob(crop(big, box.x0, box.y0, box.x1, box.y1), "image/png");
+      textCanvas = crop(big, .5, 0, 1, 1, 1400);
+    } else if(box){
       picBlob = await toBlob(crop(big, box.x0, box.y0, box.x1, box.y1), "image/png");
       const leftW = box.x0, rightW = 1-box.x1;
       // text lives on the wider paper side; if that side is blank (cover), read the picture itself
@@ -601,7 +678,7 @@ async function openPdf(file){
       picBlob = await toBlob(big, "image/png");
       textCanvas = crop(big,0,0,1,1,1600);
     }
-    const labelKey = i===1 && box && (box.x0>.2) ? "cover" : "page";
+    const labelKey = !spread && i===1 && box && (box.x0>.2) ? "cover" : "page";
     const c = makeCard({index:i, labelKey, blob:picBlob, text:""});
     if(i===1) $("#emptyBook")?.remove();
     cards.push(c); $("#pages").appendChild(c.el);
