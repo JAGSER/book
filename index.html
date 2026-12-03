@@ -111,6 +111,9 @@ textarea{width:100%;resize:vertical;line-height:1.55}
 .keybox.ok{background:color-mix(in srgb,var(--mint-soft) 60%,var(--paper));border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
 .copy-final{align-self:flex-start}
 .langsw{display:inline-flex;border:2px solid var(--line);border-radius:999px;background:var(--paper);padding:3px;gap:2px;align-self:flex-start}
+.toprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;align-self:flex-start}
+.makebook{background:var(--sun);border-color:var(--sun);color:#33283f;text-decoration:none}
+.makebook::before{content:"✦";color:var(--berry)}
 .langsw button{border:0;padding:6px 12px;background:transparent}
 .langsw button[aria-pressed="true"]{background:var(--berry);color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;
@@ -127,9 +130,12 @@ textarea{width:100%;resize:vertical;line-height:1.55}
       <h1><span class="sunmark"></span>Storybook Splitter</h1>
       <p class="lede" data-i18n="lede">Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 15-second Veo prompt.</p>
     </div>
+    <div class="toprow">
+    <a class="btn makebook" href="https://gemini.google.com/gem/storybook" target="_blank" rel="noopener" data-i18n="makeBook">Make a book in Gemini</a>
     <div class="langsw" role="group" aria-label="Language">
       <button id="langEn" data-lang="en" aria-pressed="true">EN</button>
       <button id="langRu" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
     </div>
   </header>
 
@@ -217,7 +223,7 @@ const G = {veo:false, voice:false, p:{noNarrator:false,noMusic:false,manyScenes:
 /* ---------- language ---------- */
 const T = {
 en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 15-second Veo prompt.",
- keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
+ makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
  dropBig:"Drop your storybook PDF here",dropHint:"or click to choose a file. Large files (200+ MB) take a minute to open.",choosePdf:"Choose PDF",
@@ -244,7 +250,7 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  e_overloaded:"Claude is busy right now. Try again in a minute",e_network:"No connection to Claude. Check the internet",
  e_invalid_json:"Claude answered in a wrong format. Try again",e_other:"Claude didn't answer. Try again"},
 ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая страница раскладывается на картинку и текст, готовые к копированию. Кнопки для текста превращают каждую страницу в 15-секундный промпт для Veo.",
- keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
+ makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
  dropBig:"Перетащите сюда PDF-книгу",dropHint:"или нажмите, чтобы выбрать файл. Большие файлы (200+ МБ) открываются около минуты.",choosePdf:"Выбрать PDF",
