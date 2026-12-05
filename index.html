@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.tgbtn{background:#2AABEE !important;color:#fff !important;border-color:#2AABEE !important}
+.tgbtn:hover{background:#1e96d4 !important}
+</style>
 </head>
 <body>
 <title>Storybook Splitter</title>
@@ -458,7 +460,7 @@ function makeCard({index, labelKey, blob, text, example}){
       <div class="row">
         <button data-a="copy" class="primary" data-i18n="copyPrompt">Copy prompt</button>
         ${blob ? `<button data-a="cimg" data-i18n="copyPic">Copy picture</button>` : ""}
-        <button data-a="tg" data-i18n="toTg">✈ To Telegram</button>
+        <button data-a="tg" class="tgbtn" data-i18n="toTg">✈ To Telegram</button>
         <button data-a="more" class="ghost" data-i18n="more">More ▾</button>
       </div>
       <div class="morebox" hidden>
@@ -594,7 +596,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "1.4", EXT_VER = "1.1";
+const SITE_VER = "1.5", EXT_VER = "1.2";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
