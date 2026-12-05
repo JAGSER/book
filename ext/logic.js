@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "4.2";
+SB.ver = "4.3";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -260,6 +260,49 @@ async function grab(){
     return {raw: t};
   }catch(e){ return {err: "err"}; }
 }
+
+/* ---------- Runway: one GPT Image 2.6 Sunburst picture from the storyboard (credits, not unlimited) ---------- */
+async function rwStart(img, prompt){
+  const T = 57787605, tok = localStorage.RW_USER_TOKEN;
+  if(!tok) return {status: "rw_login"};
+  const H = {Authorization: "Bearer " + tok, "X-Runway-Workspace": String(T), "Content-Type": "application/json"};
+  const api = async (p, b) => { const r = await fetch("https://api.runwayml.com/v1/" + p, {method: "POST", headers: H, body: JSON.stringify(b)}); const t = await r.text(); let j = null; try{ j = JSON.parse(t); }catch(e){} return {s: r.status, j, t}; };
+  const blob = await (await fetch(img)).blob();
+  const bm = await createImageBitmap(blob);
+  const name = "storyboard_" + Date.now() + ".jpg";
+  // upload the storyboard the same way the Runway page does
+  const u = await api("uploads", {filename: name, numberOfParts: 1, type: "DATASET"});
+  if(u.s !== 200 || !u.j) return {status: "busy", text: "upload " + u.s};
+  const put = await fetch(u.j.uploadUrls[0], {method: "PUT", body: blob, headers: u.j.uploadHeaders || {}});
+  const etag = (put.headers.get("ETag") || "").replace(/"/g, "");
+  const c = await api("uploads/" + u.j.id + "/complete", {parts: [{PartNumber: 1, ETag: etag}]});
+  if(c.s !== 200) return {status: "busy", text: "upload " + c.s};
+  const ds = await api("datasets", {fileCount: 1, name, uploadId: u.j.id, previewUploadIds: [u.j.id], metadata: {size: {width: bm.width, height: bm.height}}, type: {name: "image", type: "image", isDirectory: false}, asTeamId: T, privateInTeam: true});
+  const d = ds.j && ds.j.dataset; if(!d) return {status: "busy", text: "dataset " + ds.s};
+  const sid = new URLSearchParams(location.search).get("sessionId");
+  const body = {taskType: "gpt_narwhal", options: {prompt, size: "1", aspectRatio: "3:4", quality: "high", reasoningEffort: "high", numImages: 1,
+    referenceImages: [{url: d.url, assetId: d.id, width: bm.width, height: bm.height, tag: "reference"}],
+    name: "GPT Image 2_6 Sunburst - storyboard", exploreMode: false, creationSource: "tool-mode"}, asTeamId: T};
+  if(sid) body.sessionId = sid;
+  const t = await api("tasks", body);
+  if(t.s !== 200 || !t.j || !t.j.task) return {status: "busy", text: ((t.j && (t.j.error || t.j.message)) || t.t || "").toString().slice(0, 200)};
+  return {status: "sent", id: t.j.task.id};
+}
+async function rwPoll(id){
+  const T = 57787605, tok = localStorage.RW_USER_TOKEN;
+  if(!tok) return {status: "rw_login"};
+  const r = await fetch("https://api.runwayml.com/v1/tasks/" + id + "?asTeamId=" + T, {headers: {Authorization: "Bearer " + tok, "X-Runway-Workspace": String(T)}});
+  const j = await r.json().catch(() => null); const task = j && j.task;
+  if(!task) return {status: "wait"};
+  if(task.status === "SUCCEEDED"){
+    const a = (task.artifacts || [])[0]; if(!a || !a.url) return {status: "busy", text: "no picture"};
+    const b = await (await fetch(a.url)).blob();
+    const img = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
+    return {status: "done", img};
+  }
+  if(task.status === "FAILED" || task.status === "CANCELLED") return {status: "busy", text: (task.error && (task.error.message || task.error.reason)) || task.progressText || task.status};
+  return {status: "wait", progress: task.progressRatio || 0, st: task.status};
+}
 /* ---------- talking to the shell ---------- */
 const inFrame = window.parent !== window;
 let shellVer = document.documentElement.dataset.sbShell || "";
@@ -328,6 +371,13 @@ if(!inFrame){
   on("sbGrid", q => {
     const p = q.back ? back() : q.poll ? poll({after: q.after, last: q.last}).catch(() => ({status: "wait"})) : send({img: q.img, text: q.text, force: true}).catch(() => ({status: "err"}));
     p.then(r => reply("sbGridStatus", q.id, r || {status: "err"}));
+  });
+  // Runway: start a picture from the storyboard, then ask how it is going
+  const RW = {find: "https://app.runwayml.com/*", open: "https://app.runwayml.com/video-tools/teams/Olga959595/ai-tools/generate?mode=tools&tool=image"};
+  on("sbRw", q => {
+    const p = q.poll ? run(rwPoll, [q.poll], RW) : run(rwStart, [q.img, q.prompt], Object.assign({show: true, settle: 1500}, RW));
+    p.then(r => r.ok ? (r.result || {status: "err"}) : {status: bad(r) || (r.err === "notab" ? "rw_login" : "err"), msg: r.msg || ""}, () => ({status: "err"}))
+     .then(r => reply("sbRwStatus", q.id, r));
   });
   on("sbMedia", q => {
     const p = q.text ? send({force: true, img: "", text: q.text}) : media({op: q.op, after: q.after, id: q.mid});
