@@ -143,15 +143,15 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .bk .bt{padding:6px 10px 2px;font-weight:800;font-size:14px;line-height:1.25}
 .bk .bd{padding:0 10px 8px;font-size:12px;color:var(--muted)}
 .bk .bx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:26px;text-align:center;cursor:pointer;padding:0}
-.mwrap{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:16px;margin-top:12px;align-items:start}
+.mwrap{display:grid;grid-template-columns:240px 1fr;gap:14px;margin-top:12px;align-items:start}
 @media (max-width:760px){.mwrap{grid-template-columns:1fr}}
 .mplayer{position:sticky;top:10px}
 .mplayer video{width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;display:block}
 .mnow{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
-.mlist{display:flex;flex-direction:column;gap:10px}
-.mrow{display:grid;grid-template-columns:64px 1fr;gap:10px;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--paper)}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mrow{display:grid;grid-template-columns:48px 1fr;gap:8px;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--paper)}
 .mrow.on{border-color:var(--berry)}
-.mrow img{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--code-bg)}
+.mrow img{width:48px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--code-bg)}
 .mrow .mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:14px}
 .mrow .tk{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--ink)}
 .mrow .tk[aria-pressed="true"]{background:var(--berry);border-color:var(--berry);color:#fff}
@@ -217,8 +217,8 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     <div class="row"><button class="primary" id="copyAll2" data-i18n="copyAll">Copy all prompts</button><button id="undoAll2" data-i18n="undoAll">Restore original texts</button><button class="tgbtn" id="improve" data-i18n="improve">✨ Improve pictures</button><button id="origImgs" hidden data-i18n="origImgs">↺ Original pictures</button></div>
   </section>
 
-  <section class="panel" id="montage" hidden>
-    <h2 style="font-size:20px" data-i18n="mTitle">🎬 Montage</h2>
+  <details class="more" id="montage" hidden>
+    <summary data-i18n="mTitle">🎬 Montage</summary>
     <div class="row" style="margin-top:8px">
       <button class="primary" id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button>
       <button id="mPlay" data-i18n="mPlay">▶ Watch</button>
@@ -231,7 +231,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <div class="mlist" id="mList"></div>
     </div>
     <div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
-  </section>
+  </details>
 
   <section class="panel keybox" id="keyBox" aria-labelledby="keyH" hidden>
     <div class="grow">
@@ -646,7 +646,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "2.3", EXT_VER = "2.3";
+const SITE_VER = "2.4", EXT_VER = "2.4";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
@@ -793,10 +793,10 @@ addEventListener("message", e => {
 });
 
 /* ---------- improve pictures: one storyboard through the bot, then cut back ---------- */
-const GRID = {W: 2880, H: 3840, cols: 4, rows: 3, g: 40};
+const GRID = {W: 2448, H: 3264, cols: 4, rows: 3, g: 34};
 GRID.cw = Math.floor((GRID.W - GRID.g * (GRID.cols + 1)) / GRID.cols); GRID.ch = Math.floor(GRID.cw * 16 / 9);
 GRID.top = Math.floor((GRID.H - (GRID.rows * GRID.ch + GRID.g * (GRID.rows - 1))) / 2);
-const GRID_PROMPT = "/imagen Storyboard of an illustrated children's book: {n} vertical frames in a 4 by 3 grid on a white background, read left to right, top to bottom; any empty cell stays empty white. Keep the exact grid: same frame positions, sizes and white gaps, same order, same scene and composition in every frame. Make every character look identical in all frames: same face, eyes, hair, skin, clothes, body proportions and height. Redraw everything as a richer, more detailed and beautiful illustration in one consistent style. Do not add any text, numbers, captions or borders. --resolution 2880x3840 --quality high --nocompress";
+const GRID_PROMPT = "/imagen Storyboard of an illustrated children's book: {n} vertical frames in a 4 by 3 grid on a white background, read left to right, top to bottom; any empty cell stays empty white. Keep the exact grid: same frame positions, sizes and white gaps, same order, same scene and composition in every frame. Make every character look identical in all frames: same face, eyes, hair, skin, clothes, body proportions and height. Redraw everything as a richer, more detailed and beautiful illustration in one consistent style. Do not add any text, numbers, captions or borders. --resolution 2448x3264 --quality high --nocompress";
 const cellRect = i => { const r = Math.floor(i / GRID.cols), c = i % GRID.cols; return {x: GRID.g + c * (GRID.cw + GRID.g), y: GRID.top + r * (GRID.ch + GRID.g), w: GRID.cw, h: GRID.ch}; };
 const blobToData = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
 async function buildGrid(list){
