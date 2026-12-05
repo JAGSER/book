@@ -51,42 +51,46 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
   <div class="row"><label for="manyScenes" data-t="manyScenes">Много сцен</label><input type="checkbox" class="sw" id="manyScenes"></div>
   <div class="row"><label for="tr" data-t="tr">Перевести</label><input type="checkbox" class="sw" id="tr"></div>
   <div class="sub" id="trSub"><select id="lang"></select></div>
+  <div class="row"><label for="tgAuto" data-t="tgAuto">Сразу отправлять в Telegram</label><input type="checkbox" class="sw" id="tgAuto"></div>
+  <div class="sub"><input type="text" id="tgChat" spellcheck="false"></div>
 </div>
 <div class="foot"><a href="https://book.pomoshnik.ai/" target="_blank" data-t="site">Открыть сайт</a><span class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></span></div>
 <script>
 const T = {
-  ru:{go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
+  ru:{tgAuto:"Сразу отправлять в Telegram",tgChatPh:"Чат в Telegram (имя или @ник). Пусто: последний чат",go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
       voiceDef:"взрослый мужской дикторский закадровый голос",loading:"Забираю книгу…",notGemini:"Сначала откройте книгу в Gemini, потом нажмите кнопку",nobook:"На этой странице нет книги. Откройте чат с книгой или ссылку на неё",nodata:"Gemini не отдал книгу. Обновите страницу с книгой и попробуйте ещё раз",err:"Не получилось. Обновите страницу с книгой и попробуйте ещё раз",standalone:"Эта страница работает внутри расширения"},
-  en:{go:"📖 Send book",hint:"Open a book in Gemini and press the button",short:"Shorten to 15 seconds",veo:"/veo template",voice:"Narrator voice",noNarrator:"No narrator",noMusic:"No music",manyScenes:"Many scenes",tr:"Translate",site:"Open site",
+  en:{tgAuto:"Send to Telegram right away",tgChatPh:"Telegram chat (name or @username). Empty: last chat",go:"📖 Send book",hint:"Open a book in Gemini and press the button",short:"Shorten to 15 seconds",veo:"/veo template",voice:"Narrator voice",noNarrator:"No narrator",noMusic:"No music",manyScenes:"Many scenes",tr:"Translate",site:"Open site",
       voiceDef:"adult male off-screen narrator voice",loading:"Getting the book…",notGemini:"Open a book in Gemini first, then press the button",nobook:"There's no book on this page. Open the chat with the book or its link",nodata:"Gemini didn't give the book. Reload the book page and try again",err:"Didn't work. Reload the book page and try again",standalone:"This page works inside the extension"}
 };
 const LANGS = ["English","Русский","Bahasa Melayu","Bahasa Indonesia","Español","Deutsch","Français","Italiano","Português","Türkçe","中文","日本語","한국어"];
 const $ = s => document.querySelector(s);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let L = store.get("extLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en");
-const DEF = {short:true, veo:true, voice:true, noNarrator:false, noMusic:true, manyScenes:true, tr:false};
-let S = Object.assign({}, DEF, {voiceIdea:"", lang:"English"});
+const DEF = {short:true, veo:true, voice:true, noNarrator:false, noMusic:true, manyScenes:true, tr:false, tgAuto:true};
+let S = Object.assign({}, DEF, {voiceIdea:"", lang:"English", tgChat:""});
 try{ Object.assign(S, JSON.parse(store.get("extSettings")||"{}")); }catch(e){}
 $("#lang").innerHTML = LANGS.map(l => `<option>${l}</option>`).join("");
 function ui(){
   document.documentElement.lang = L;
   document.querySelectorAll("[data-t]").forEach(el => { if(T[L][el.dataset.t]) el.textContent = T[L][el.dataset.t]; });
   document.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l===L));
-  $("#voiceIdea").placeholder = T[L].voiceDef;
+  $("#voiceIdea").placeholder = T[L].voiceDef; $("#tgChat").placeholder = T[L].tgChatPh;
 }
 function load(){
   Object.keys(DEF).forEach(k => $("#"+k).checked = !!S[k]);
   $("#voiceIdea").value = S.voiceIdea || "";
   $("#lang").value = S.lang || "English";
+  $("#tgChat").value = S.tgChat || "";
   subs();
 }
 function subs(){ $("#voiceSub").hidden = !$("#voice").checked; $("#trSub").hidden = !$("#tr").checked; }
 function save(){
   Object.keys(DEF).forEach(k => S[k] = $("#"+k).checked);
-  S.voiceIdea = $("#voiceIdea").value.trim(); S.lang = $("#lang").value;
-  store.set("extSettings", JSON.stringify(S)); subs();
+  S.voiceIdea = $("#voiceIdea").value.trim(); S.lang = $("#lang").value; S.tgChat = $("#tgChat").value.trim();
+  store.set("extSettings", JSON.stringify(S)); subs(); share();
 }
-document.addEventListener("change", save); $("#voiceIdea").addEventListener("input", save);
+function share(){ if(window.parent !== window) window.parent.postMessage({sbSettings: S}, "*"); }
+document.addEventListener("change", save); $("#voiceIdea").addEventListener("input", save); $("#tgChat").addEventListener("input", save);
 document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { L = b.dataset.l; store.set("extLang", L); ui(); });
 function status(code, bad){ const s = $("#status"); s.textContent = T[L][code] || code; s.classList.toggle("err", !!bad); $("#go").disabled = code==="loading"; }
 $("#go").onclick = () => {
@@ -100,7 +104,7 @@ addEventListener("message", e => {
   if(!e.data || typeof e.data.sbStatus !== "string" || e.source !== window.parent) return;
   status(e.data.sbStatus, e.data.sbStatus !== "loading");
 });
-ui(); load();
+ui(); load(); share();
 </script>
 </body>
 </html>
