@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "4.4";
+SB.ver = "4.5";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -327,11 +327,14 @@ SB.state = () => SB.call({op: "state"}, 5000);
 
 /* ---------- the order of steps (was background.js of the extension) ---------- */
 async function send(msg){
-  const g = await SB.call({op: "get", keys: ["sbSettings"]});
+  const g = await SB.call({op: "get", keys: ["sbSettings", "sbTgAcc"]});
   const sbSettings = (g.data && g.data.sbSettings) || {};
+  // a new Telegram tab opens in the account that was used last (the extension notes it, e.g. Amanda's account=3)
+  const acc = (g.data && g.data.sbTgAcc) || "1";
+  const openTg = TG + (acc !== "1" ? "?account=" + acc : "");
   const autoSend = msg.force || sbSettings.tgAuto !== false;
   // reuses an open Telegram tab and brings it to the front, opens one if there is none
-  const r = await run(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: TG, show: true});
+  const r = await run(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: openTg, show: true});
   if(r.ok) return r.result || {status: "err"};
   return {status: bad(r) || "err"};
 }
