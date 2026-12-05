@@ -325,7 +325,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=4.1"></script>
+<script src="ext/logic.js?v=4.2"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -651,7 +651,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "4.1", SHELL_VER = "4.0", EXT_VER = "3.0";
+const SITE_VER = "4.2", SHELL_VER = "4.0", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -943,6 +943,11 @@ async function improvePictures(){
         await saveImproved(list.slice(0, parts.length), parts);
       }
     }else{
+      // the bot may still be on Nano Banana after an earlier run: put it on GPT Image first
+      const sw = await mediaAsk({text: "/set image_model gpt-image-2.6-sunburst"});
+      if(sw.status === "stopped") throw new Error(tx("impStopped"));
+      if(sw.status !== "sent") throw new Error(tx("tg_" + sw.status) || tx("tg_err"));
+      await sleepA(3000);
       const res = await botImage(grid, GRID_PROMPT.replace("{n}", list.length), tx("impGrid"));
       setProg(.9, tx("gridCut"));
       const parts = await cutGrid(res, list.length);
