@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "4.3";
+SB.ver = "4.4";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -375,7 +375,7 @@ if(!inFrame){
   // Runway: start a picture from the storyboard, then ask how it is going
   const RW = {find: "https://app.runwayml.com/*", open: "https://app.runwayml.com/video-tools/teams/Olga959595/ai-tools/generate?mode=tools&tool=image"};
   on("sbRw", q => {
-    const p = q.poll ? run(rwPoll, [q.poll], RW) : run(rwStart, [q.img, q.prompt], Object.assign({show: true, settle: 1500}, RW));
+    const p = q.poll ? run(rwPoll, [q.poll], RW) : run(rwStart, [q.img, q.prompt], RW);
     p.then(r => r.ok ? (r.result || {status: "err"}) : {status: bad(r) || (r.err === "notab" ? "rw_login" : "err"), msg: r.msg || ""}, () => ({status: "err"}))
      .then(r => reply("sbRwStatus", q.id, r));
   });
