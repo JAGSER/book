@@ -114,6 +114,20 @@ textarea{width:100%;resize:vertical;line-height:1.55}
 .keyrow{flex:1;min-width:260px}
 .keybox.ok{background:color-mix(in srgb,var(--mint-soft) 60%,var(--paper));border-color:color-mix(in srgb,var(--mint) 45%,var(--line))}
 .copy-final{align-self:flex-start}
+.install{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--berry-soft) 55%,var(--paper));border-color:color-mix(in srgb,var(--berry) 40%,var(--line))}
+.install .grow{flex:1;min-width:260px}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14px}
+.steps li{margin:3px 0}
+.steps code{font-family:var(--f-mono);font-size:12.5px;background:var(--code-bg);padding:1px 6px;border-radius:6px}
+.big-btn{font-size:16px;padding:12px 20px;text-decoration:none}
+details.more{border:2px dashed var(--line);border-radius:18px;padding:10px 16px;background:var(--paper)}
+details.more>summary{cursor:pointer;font-weight:800;color:var(--muted)}
+details.more[open]>summary{margin-bottom:12px}
+details.more>.panel,details.more>label.panel{margin-top:12px}
+.ready{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ready .grow{flex:1;min-width:240px}
+.ghost{background:transparent;border-style:dashed;color:var(--muted)}
+.morebox{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .langsw{display:inline-flex;border:2px solid var(--line);border-radius:999px;background:var(--paper);padding:3px;gap:2px;align-self:flex-start}
 .toprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;align-self:flex-start}
 .makebook{background:var(--sun);border-color:var(--sun);color:#33283f;text-decoration:none}
@@ -143,7 +157,30 @@ textarea{width:100%;resize:vertical;line-height:1.55}
     </div>
   </header>
 
-  <section class="panel keybox" id="keyBox" aria-labelledby="keyH">
+  <section class="panel install" aria-labelledby="instH">
+    <div class="grow">
+      <h2 id="instH" style="font-size:20px" data-i18n="instTitle">Install the extension</h2>
+      <ol class="steps">
+        <li data-i18n="inst1">Download the extension and unzip it.</li>
+        <li><span data-i18n="inst2">In Chrome open</span> <code>chrome://extensions</code></li>
+        <li data-i18n="inst3">Turn on "Developer mode" at the top right.</li>
+        <li data-i18n="inst4">Press "Load unpacked" and choose the Storybook Splitter folder.</li>
+      </ol>
+      <p class="lede" style="font-size:14px;margin-top:8px" data-i18n="instThen">Then open a book in Gemini, press the extension icon and "Send book".</p>
+    </div>
+    <a class="btn primary big-btn" href="storybook-splitter.zip" download data-i18n="instDl">⬇ Download extension</a>
+  </section>
+
+  <section class="panel ready" id="readyBar" hidden>
+    <div class="grow">
+      <h2 style="font-size:18px" id="readyTitle"></h2>
+      <p class="lede" style="font-size:13.5px;margin:2px 0 0" id="readyMsg"></p>
+      <div class="progress" id="prog2"><i></i></div>
+    </div>
+    <div class="row"><button class="primary" id="copyAll2" data-i18n="copyAll">Copy all prompts</button><button id="undoAll2" data-i18n="undoAll">Restore original texts</button></div>
+  </section>
+
+  <section class="panel keybox" id="keyBox" aria-labelledby="keyH" hidden>
     <div class="grow">
       <h2 id="keyH" style="font-size:18px" data-i18n="keyTitle">Claude API key</h2>
       <p class="lede" id="keyState" style="margin-top:2px;font-size:14px">Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.</p>
@@ -155,6 +192,7 @@ textarea{width:100%;resize:vertical;line-height:1.55}
     </div>
   </section>
 
+  <details class="more" id="otherWays"><summary data-i18n="otherWays">Other ways: book link or PDF</summary>
   <section class="panel linkbox" aria-labelledby="linkH">
     <h2 id="linkH" style="font-size:18px" data-i18n="linkTitle">Book link from Gemini</h2>
     <p class="lede" style="margin-top:2px;font-size:14px" data-i18n="linkHint">In Gemini open the book, press "Share book" and paste the link here. The full text of every page comes in, nothing is cut.</p>
@@ -173,6 +211,9 @@ textarea{width:100%;resize:vertical;line-height:1.55}
     <span class="btn primary" data-i18n="choosePdf">Choose PDF</span>
     <input id="file" type="file" accept="application/pdf,.pdf" hidden>
   </label>
+  </details>
+
+  <details class="more" id="allMore"><summary data-i18n="setupAll">Adjust all pages</summary>
 
   <section class="panel" id="allTools" aria-labelledby="allH">
     <h2 id="allH" style="margin-bottom:12px" data-i18n="forAll">For all pages</h2>
@@ -212,14 +253,15 @@ textarea{width:100%;resize:vertical;line-height:1.55}
     </div>
   </section>
 
+  </details>
+
   <section class="pages" id="pages" aria-label="Book pages">
     <div class="panel empty" id="emptyBook"><div class="big" data-i18n="noBook">No book yet</div><span data-i18n="noBookText">Your pages appear here as picture + text pairs.</span></div>
   </section>
 
-  <section aria-labelledby="ownH" style="display:flex;flex-direction:column;gap:12px">
-    <h2 id="ownH" data-i18n="ownText">Your own text</h2>
+  <details class="more" id="ownMore"><summary data-i18n="ownText">Your own text</summary>
     <div id="own"></div>
-  </section>
+  </details>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -235,7 +277,7 @@ const G = {veo:false, voice:false, p:{noNarrator:false,noMusic:false,manyScenes:
 
 /* ---------- language ---------- */
 const T = {
-en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and its text, ready to copy. Text tools turn each page into a 15-second Veo prompt.",
+en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
@@ -263,7 +305,7 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  e_unavailable:"Add your Claude API key at the top first",e_bad_key:"The API key doesn't work. Check it at the top",e_no_credit:"Your API balance is empty",
  e_overloaded:"Claude is busy right now. Try again in a minute",e_network:"No connection to Claude. Check the internet",
  e_invalid_json:"Claude answered in a wrong format. Try again",e_other:"Claude didn't answer. Try again"},
-ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая страница раскладывается на картинку и текст, готовые к копированию. Кнопки для текста превращают каждую страницу в 15-секундный промпт для Veo.",
+ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
@@ -339,6 +381,7 @@ function errText(e){
   const c = e && e.code;
   return T.en["e_"+c] ? tx("e_"+c) : tx("e_other");
 }
+const AI_PROXY = "https://storybook-fetch.j-a-g.workers.dev/ai";   // the key lives on the server, nobody types it
 let apiKey = "";
 try{ apiKey = localStorage.getItem("claudeKey") || ""; }catch(e){}
 // at most 3 requests at once, so a whole book doesn't hit the rate limit
@@ -354,8 +397,8 @@ async function callApi(prompt, images){
   try{
     let r;
     try{
-      r = await fetch("https://api.anthropic.com/v1/messages", {method:"POST", headers:{
-        "x-api-key":apiKey, "anthropic-version":"2023-06-01", "content-type":"application/json", "anthropic-dangerous-direct-browser-access":"true"},
+      r = await fetch(apiKey ? "https://api.anthropic.com/v1/messages" : AI_PROXY, {method:"POST", headers: apiKey ? {
+        "x-api-key":apiKey, "anthropic-version":"2023-06-01", "content-type":"application/json", "anthropic-dangerous-direct-browser-access":"true"} : {"content-type":"application/json"},
         body: JSON.stringify({model:HAIKU, max_tokens:4000, messages:[{role:"user", content}]})});
     }catch(e){ throw {code:"network"}; }
     const j = await r.json().catch(()=>({}));
@@ -368,13 +411,10 @@ async function callApi(prompt, images){
 }
 async function ask(prompt, opts={}){
   let text;
-  if(apiKey) text = await callApi(prompt, opts.images);
-  else if(sample) text = (await sample(prompt, {model:HAIKU, modelTier:"quick", ...opts})).text;
-  else throw {code:"unavailable"};
+  text = await callApi(prompt, opts.images);
   return text.trim().replace(/^["“]|["”]$/g,"");
 }
 async function askJSON(prompt){
-  if(!apiKey){ if(!sample) throw {code:"unavailable"}; return sample.json(prompt, {model:HAIKU, modelTier:"quick"}); }
   const t = await callApi(prompt + "\n\nReply with JSON only, no other text.");
   const m = t.match(/```(?:json)?\s*([\s\S]*?)```/); const body = m ? m[1] : t.slice(Math.min(...["[","{"].map(c=>{const i=t.indexOf(c);return i<0?1e9:i;})));
   try{ return JSON.parse(body.slice(0, Math.max(body.lastIndexOf("]"), body.lastIndexOf("}"))+1)); }catch(e){ throw {code:"invalid_json"}; }
@@ -405,13 +445,21 @@ function makeCard({index, labelKey, blob, text, example}){
   el.className = "panel spread" + (blob ? "" : " noimg");
   const imgName = `page-${String(index).padStart(2,"0")}.png`;
   el.innerHTML = `
-    ${blob ? `<div class="pic"><img alt=""><div class="row"><button data-a="cimg" data-i18n="copyPic">Copy picture</button><button data-a="simg" data-i18n="download">Download</button></div></div>` : ""}
+    ${blob ? `<div class="pic"><img alt=""></div>` : ""}
     <div class="side">
       <div class="pagehead"><h3 data-i18n="${labelKey}" data-n="${index}"></h3>${example?'<span class="ex" data-i18n="example"></span>':""}</div>
-      <textarea rows="5" id="t-${index}"></textarea>
+      <textarea rows="4" id="t-${index}"></textarea>
       <div class="meta"></div>
+      <div class="final"></div>
       <div class="row">
-        <button data-a="copytext" class="primary" data-i18n="copyText">Copy text</button>
+        <button data-a="copy" class="primary" data-i18n="copyPrompt">Copy prompt</button>
+        ${blob ? `<button data-a="cimg" data-i18n="copyPic">Copy picture</button>` : ""}
+        <button data-a="more" class="ghost" data-i18n="more">More ▾</button>
+      </div>
+      <div class="morebox" hidden>
+      <div class="row">
+        ${blob ? `<button data-a="simg" data-i18n="download">Download</button>` : ""}
+        <button data-a="copytext" data-i18n="copyText">Copy text</button>
         <button data-a="short" class="ai" data-i18n="short10">Shorten to 15 s</button>
         <button data-a="tr" class="ai" data-i18n="translateBtn">Translate</button>
         <button data-a="orig" data-i18n="original">Original</button>
@@ -423,9 +471,7 @@ function makeCard({index, labelKey, blob, text, example}){
         <button class="chip" data-p="manyScenes" aria-pressed="false" data-i18n="manyScenes">many scenes</button>
         <button class="chip" data-t="voice" aria-pressed="false" disabled data-i18n="voiceChip" data-i18n-title="voiceChipTitle">narrator voice</button>
       </div>
-      <div class="final-h"><span class="label" data-i18n="whatCopied">What gets copied</span></div>
-      <div class="final"></div>
-      <button data-a="copy" class="primary copy-final" data-i18n="copyPrompt">Copy prompt</button>
+      </div>
     </div>`;
   c.el = el;
   applyLang(el);
@@ -438,6 +484,7 @@ function makeCard({index, labelKey, blob, text, example}){
     if(b.dataset.p){ c.p[b.dataset.p] = !c.p[b.dataset.p]; return refresh(c); }
     if(b.dataset.t){ c[b.dataset.t] = !c[b.dataset.t]; return refresh(c); }
     const a = b.dataset.a;
+    if(a==="more"){ const m = el.querySelector(".morebox"); m.hidden = !m.hidden; return; }
     if(a==="copy") return copyText(compose(c), ta);
     if(a==="copytext") return copyText(c.text, ta);
     if(a==="cimg") return copyImage(c.blob);
@@ -534,7 +581,11 @@ const drop = $("#drop");
 drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if(f) openPdf(f); });
 $("#file").addEventListener("change", e => { const f = e.target.files[0]; if(f) openPdf(f); e.target.value=""; });
 
-function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const p=$("#prog"); p.hidden=false; p.firstElementChild.style.width=(frac*100).toFixed(1)+"%"; $("#dropHint").textContent = msg; }
+function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const p=$("#prog"); p.hidden=false; p.firstElementChild.style.width=(frac*100).toFixed(1)+"%"; $("#dropHint").textContent = msg;
+  const rb = $("#readyBar"); rb.hidden = false; $("#readyMsg").textContent = msg; $("#prog2").hidden = frac >= 1; $("#prog2").firstElementChild.style.width=(frac*100).toFixed(1)+"%";
+  const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
+$("#copyAll2").onclick = () => $("#copyAll").click();
+$("#undoAll2").onclick = () => $("#undoAll").click();
 
 // Find the illustration box: everything that is not plain paper. Paper is light and colourless; text lines barely dent it.
 function findPicture(small){
