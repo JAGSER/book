@@ -143,6 +143,23 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .bk .bt{padding:6px 10px 2px;font-weight:800;font-size:14px;line-height:1.25}
 .bk .bd{padding:0 10px 8px;font-size:12px;color:var(--muted)}
 .bk .bx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:26px;text-align:center;cursor:pointer;padding:0}
+.mwrap{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:16px;margin-top:12px;align-items:start}
+@media (max-width:760px){.mwrap{grid-template-columns:1fr}}
+.mplayer{position:sticky;top:10px}
+.mplayer video{width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;display:block}
+.mnow{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:64px 1fr;gap:10px;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--paper)}
+.mrow.on{border-color:var(--berry)}
+.mrow img{width:64px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--code-bg)}
+.mrow .mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:14px}
+.mrow .tk{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--ink)}
+.mrow .tk[aria-pressed="true"]{background:var(--berry);border-color:var(--berry);color:#fff}
+.mrow .tr{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
+.mrow .tr input{width:100%}
+.mrow .none{font-size:13px;color:var(--muted)}
+.mmusic{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.mmusic audio{height:36px;max-width:100%}
 .morebox{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .langsw{display:inline-flex;border:2px solid var(--line);border-radius:999px;background:var(--paper);padding:3px;gap:2px;align-self:flex-start}
 .toprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;align-self:flex-start}
@@ -198,6 +215,22 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <div class="progress" id="prog2"><i></i></div>
     </div>
     <div class="row"><button class="primary" id="copyAll2" data-i18n="copyAll">Copy all prompts</button><button id="undoAll2" data-i18n="undoAll">Restore original texts</button><button class="tgbtn" id="improve" data-i18n="improve">✨ Improve pictures</button><button id="origImgs" hidden data-i18n="origImgs">↺ Original pictures</button></div>
+  </section>
+
+  <section class="panel" id="montage" hidden>
+    <h2 style="font-size:20px" data-i18n="mTitle">🎬 Montage</h2>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button>
+      <button id="mPlay" data-i18n="mPlay">▶ Watch</button>
+      <button id="mMusic" data-i18n="mMusic">🎵 Music</button>
+      <button id="mExport" data-i18n="mExport">💾 Download video</button>
+    </div>
+    <p class="lede" id="mMsg" style="font-size:14px;margin:8px 0 0"></p>
+    <div class="mwrap">
+      <div class="mplayer"><video id="mPlayer" playsinline></video><div class="mnow" id="mNow"></div></div>
+      <div class="mlist" id="mList"></div>
+    </div>
+    <div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
   </section>
 
   <section class="panel keybox" id="keyBox" aria-labelledby="keyH" hidden>
@@ -302,7 +335,7 @@ const G = {veo:false, voice:false, p:{noNarrator:false,noMusic:false,manyScenes:
 
 /* ---------- language ---------- */
 const T = {
-en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",improve:"✨ Improve pictures",origImgs:"↺ Original pictures",gridSending:"Sending the storyboard to the bot…",gridWait:"The bot is drawing ({m} min). Keep Telegram open",gridCut:"Cutting the storyboard into pages…",gridDone:"Pictures improved",gridBusy:"The bot is busy or failed: {t}. Try again later",gridTimeout:"The bot didn't answer in 20 minutes. Try again later",gridNoPics:"No pictures in this book",origBack:"Original pictures are back",myBooks:"📚 My books",bookDel:"Delete this book from the list?",guideTitle:"How it works",g1:"Download and install the extension (the big button below).",g2:"In the extension press \"Make a book in Gemini\" and make a book.",g3:"When the book is ready, press \"Send book\" in the extension.",g4:"The book opens here. Under the scene you need press \"To Telegram\".",guideSkip:"Got it, hide",addrHint:"click to copy",addrCopied:"✓ Copied. Paste it into Chrome's address bar and press Enter",verSite:"Version {v}",verExt:"Extension {v}",verNoExt:"Extension not installed",verOld:"Extension {v}, new version {n} available: download it below",allShort:"All pages already read in 15 seconds or less",toTg:"✈ To Telegram",tgNoExt:"Install the extension first (top of the page)",tg_sent:"Sent to Telegram",tg_inserted:"Added to the Telegram chat, press Send there",tg_login:"Sign in to Telegram in this Chrome (web.telegram.org) and press again",tg_nochat:"Open the needed chat in Telegram and press again. Next time it opens by itself",tg_err:"Couldn't send to Telegram. Try again",dlCopied:"✓ The address chrome://extensions is copied. Unzip the downloaded file, paste the address into Chrome's address bar and press Enter.",dlNoCopy:"Unzip the downloaded file, then type chrome://extensions into Chrome's address bar.",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
+en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",mTitle:"🎬 Montage",mCollect:"⬇ Get videos from Telegram",mPlay:"▶ Watch",mStop:"■ Stop",mMusic:"🎵 Music",mExport:"💾 Download video",mMusicLbl:"Music",mVol:"Volume",mStart:"Start",mEnd:"End",mTake:"Take {n}",mNone:"No video yet",mMore:"✈ One more take",mScanning:"Looking for videos in the bot chat…",mGetting:"Downloading video {i} of {n}…",mFound:"Videos: {n}. New: {k}",mNoVid:"No videos for this book in the bot chat yet",mMusicAsk:"Writing the music plan…",mMusicSent:"Music request sent. Waiting for the track (up to 10 min)…",mMusicDone:"Music is ready",mMusicFail:"The track didn't come. Try again later",mRec:"Recording the video in real time: {s} s left. Don't switch the tab",mRecDone:"Video is saved to Downloads",mNothing:"Pick at least one scene with video",mScene:"Page {n}",improve:"✨ Improve pictures",origImgs:"↺ Original pictures",gridSending:"Sending the storyboard to the bot…",gridWait:"The bot is drawing ({m} min). Keep Telegram open",gridCut:"Cutting the storyboard into pages…",gridDone:"Pictures improved",gridBusy:"The bot is busy or failed: {t}. Try again later",gridTimeout:"The bot didn't answer in 20 minutes. Try again later",gridNoPics:"No pictures in this book",origBack:"Original pictures are back",myBooks:"📚 My books",bookDel:"Delete this book from the list?",guideTitle:"How it works",g1:"Download and install the extension (the big button below).",g2:"In the extension press \"Make a book in Gemini\" and make a book.",g3:"When the book is ready, press \"Send book\" in the extension.",g4:"The book opens here. Under the scene you need press \"To Telegram\".",guideSkip:"Got it, hide",addrHint:"click to copy",addrCopied:"✓ Copied. Paste it into Chrome's address bar and press Enter",verSite:"Version {v}",verExt:"Extension {v}",verNoExt:"Extension not installed",verOld:"Extension {v}, new version {n} available: download it below",allShort:"All pages already read in 15 seconds or less",toTg:"✈ To Telegram",tgNoExt:"Install the extension first (top of the page)",tg_sent:"Sent to Telegram",tg_inserted:"Added to the Telegram chat, press Send there",tg_login:"Sign in to Telegram in this Chrome (web.telegram.org) and press again",tg_nochat:"Open the needed chat in Telegram and press again. Next time it opens by itself",tg_err:"Couldn't send to Telegram. Try again",dlCopied:"✓ The address chrome://extensions is copied. Unzip the downloaded file, paste the address into Chrome's address bar and press Enter.",dlNoCopy:"Unzip the downloaded file, then type chrome://extensions into Chrome's address bar.",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
@@ -330,7 +363,7 @@ en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one 
  e_unavailable:"Add your Claude API key at the top first",e_bad_key:"The API key doesn't work. Check it at the top",e_no_credit:"Your API balance is empty",
  e_overloaded:"Claude is busy right now. Try again in a minute",e_network:"No connection to Claude. Check the internet",
  e_invalid_json:"Claude answered in a wrong format. Try again",e_other:"Claude didn't answer. Try again"},
-ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",improve:"✨ Улучшить картинки",origImgs:"↺ Исходные картинки",gridSending:"Отправляю раскадровку в бот…",gridWait:"Бот рисует ({m} мин). Не закрывайте Telegram",gridCut:"Нарезаю раскадровку по страницам…",gridDone:"Картинки улучшены",gridBusy:"Бот занят или не смог: {t}. Попробуйте позже",gridTimeout:"Бот не ответил за 20 минут. Попробуйте позже",gridNoPics:"В книге нет картинок",origBack:"Исходные картинки вернулись",myBooks:"📚 Мои книги",bookDel:"Удалить эту книгу из списка?",guideTitle:"Как это работает",g1:"Скачайте и установите расширение (большая кнопка ниже).",g2:"В расширении нажмите «Сделать книгу в Gemini» и сделайте книгу.",g3:"Когда книга готова, нажмите в расширении «Перенести книгу».",g4:"Книга откроется здесь. Под нужной сценой нажмите «В Telegram».",guideSkip:"Понятно, скрыть",addrHint:"нажмите, чтобы скопировать",addrCopied:"✓ Скопировано. Вставьте в адресную строку Chrome и нажмите Enter",verSite:"Версия {v}",verExt:"Расширение {v}",verNoExt:"Расширение не установлено",verOld:"Расширение {v}, есть новая версия {n}: скачайте её ниже",allShort:"Все страницы и так читаются не дольше 15 секунд",toTg:"✈ В Telegram",tgNoExt:"Сначала установите расширение (вверху страницы)",tg_sent:"Отправлено в Telegram",tg_inserted:"Вставлено в чат Telegram, нажмите там «Отправить»",tg_login:"Войдите в Telegram в этом Chrome (web.telegram.org) и нажмите ещё раз",tg_nochat:"Откройте нужный чат в Telegram и нажмите ещё раз. В следующий раз он откроется сам",tg_err:"Не получилось отправить в Telegram. Попробуйте ещё раз",dlCopied:"✓ Адрес chrome://extensions скопирован. Распакуйте скачанный архив, вставьте адрес в адресную строку Chrome и нажмите Enter.",dlNoCopy:"Распакуйте скачанный архив и введите chrome://extensions в адресную строку Chrome.",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
+ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",mTitle:"🎬 Монтаж",mCollect:"⬇ Забрать видео из Telegram",mPlay:"▶ Смотреть",mStop:"■ Стоп",mMusic:"🎵 Музыка",mExport:"💾 Скачать ролик",mMusicLbl:"Музыка",mVol:"Громкость",mStart:"Начало",mEnd:"Конец",mTake:"Дубль {n}",mNone:"Видео пока нет",mMore:"✈ Ещё дубль",mScanning:"Ищу видео в чате бота…",mGetting:"Скачиваю видео {i} из {n}…",mFound:"Видео: {n}. Новых: {k}",mNoVid:"Для этой книги в чате бота пока нет видео",mMusicAsk:"Расписываю музыку по сценам…",mMusicSent:"Запрос музыки отправлен. Жду трек (до 10 минут)…",mMusicDone:"Музыка готова",mMusicFail:"Трек не пришёл. Попробуйте позже",mRec:"Записываю ролик в реальном времени: осталось {s} с. Не переключайте вкладку",mRecDone:"Ролик сохранён в Загрузки",mNothing:"Выберите хотя бы одну сцену с видео",mScene:"Страница {n}",improve:"✨ Улучшить картинки",origImgs:"↺ Исходные картинки",gridSending:"Отправляю раскадровку в бот…",gridWait:"Бот рисует ({m} мин). Не закрывайте Telegram",gridCut:"Нарезаю раскадровку по страницам…",gridDone:"Картинки улучшены",gridBusy:"Бот занят или не смог: {t}. Попробуйте позже",gridTimeout:"Бот не ответил за 20 минут. Попробуйте позже",gridNoPics:"В книге нет картинок",origBack:"Исходные картинки вернулись",myBooks:"📚 Мои книги",bookDel:"Удалить эту книгу из списка?",guideTitle:"Как это работает",g1:"Скачайте и установите расширение (большая кнопка ниже).",g2:"В расширении нажмите «Сделать книгу в Gemini» и сделайте книгу.",g3:"Когда книга готова, нажмите в расширении «Перенести книгу».",g4:"Книга откроется здесь. Под нужной сценой нажмите «В Telegram».",guideSkip:"Понятно, скрыть",addrHint:"нажмите, чтобы скопировать",addrCopied:"✓ Скопировано. Вставьте в адресную строку Chrome и нажмите Enter",verSite:"Версия {v}",verExt:"Расширение {v}",verNoExt:"Расширение не установлено",verOld:"Расширение {v}, есть новая версия {n}: скачайте её ниже",allShort:"Все страницы и так читаются не дольше 15 секунд",toTg:"✈ В Telegram",tgNoExt:"Сначала установите расширение (вверху страницы)",tg_sent:"Отправлено в Telegram",tg_inserted:"Вставлено в чат Telegram, нажмите там «Отправить»",tg_login:"Войдите в Telegram в этом Chrome (web.telegram.org) и нажмите ещё раз",tg_nochat:"Откройте нужный чат в Telegram и нажмите ещё раз. В следующий раз он откроется сам",tg_err:"Не получилось отправить в Telegram. Попробуйте ещё раз",dlCopied:"✓ Адрес chrome://extensions скопирован. Распакуйте скачанный архив, вставьте адрес в адресную строку Chrome и нажмите Enter.",dlNoCopy:"Распакуйте скачанный архив и введите chrome://extensions в адресную строку Chrome.",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
@@ -613,7 +646,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "2.2", EXT_VER = "2.2";
+const SITE_VER = "2.3", EXT_VER = "2.3";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
@@ -723,6 +756,7 @@ async function showBook(raw, imgs){
   }
   setProg(1, tx("linkDone",{n:pages.length}));
   refreshAll();
+  curBookId = null; M.takes = {}; M.sel = {}; M.music = null; mRender();
 }
 let linkBusy = false;
 async function openLink(){
@@ -865,14 +899,215 @@ $("#origImgs").addEventListener("click", async () => {
   try{ const rec = await dbDo("readonly", st => st.get(curBookId)); if(rec){ delete rec.improved; await dbDo("readwrite", st => st.put(rec)); } }catch(e){}
 });
 
+/* ---------- montage: videos from the bot chat, takes, trimming, music, export ---------- */
+const M = {takes: {}, sel: {}, music: null, vol: .35, after: 0, playing: false};
+const mediaAsk = q => new Promise(ok => { const id = Math.random().toString(36).slice(2);
+  const f = e => { if(e.source === window && e.data && e.data.sbMediaStatus && e.data.id === id){ removeEventListener("message", f); ok(e.data.sbMediaStatus); } };
+  addEventListener("message", f); window.postMessage({sbMedia: Object.assign({id}, q)}, location.origin); });
+const mMsg = t => { $("#mMsg").textContent = t || ""; };
+async function dHash(blob){
+  try{ const im = await createImageBitmap(blob); const c = document.createElement("canvas"); c.width = 9; c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 9, 8);
+    const d = x.getImageData(0, 0, 9, 8).data; let h = ""; for(let y = 0; y < 8; y++) for(let k = 0; k < 8; k++){ const i = (y * 9 + k) * 4, j = i + 4; h += (d[i] + d[i+1] + d[i+2]) > (d[j] + d[j+1] + d[j+2]) ? "1" : "0"; } return h; }catch(e){ return ""; }
+}
+const ham = (a, b) => { if(!a || !b || a.length !== b.length) return 99; let n = 0; for(let i = 0; i < a.length; i++) if(a[i] !== b[i]) n++; return n; };
+const dataToBlob = async d => await (await fetch(d)).blob();
+const vidDur = url => new Promise(ok => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => ok(v.duration || 0); v.onerror = () => ok(0); v.src = url; });
+function sceneName(i){ const h = cards[i] && cards[i].el.querySelector(".pagehead h3"); return (h && h.textContent) || tx("mScene", {n: i}); }
+let mSaveT = null;
+function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
+  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), sel: M.sel, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after};
+  await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
+async function mLoad(rec){
+  M.takes = {}; M.sel = {}; M.music = null; M.vol = .35; M.after = 0;
+  const m = rec && rec.mont;
+  if(m){
+    M.sel = m.sel || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
+    for(const [k, list] of Object.entries(m.takes || {})){
+      M.takes[k] = [];
+      for(const t of list){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + t.mid), "media"); if(it) M.takes[k].push({mid: t.mid, dur: t.dur, blob: it.blob, url: URL.createObjectURL(it.blob)}); }
+    }
+    if(m.music){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + m.music), "media"); if(it) M.music = {mid: m.music, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
+  }
+  mRender();
+}
+function mRender(){
+  $("#montage").hidden = !cards.length;
+  const L = $("#mList"); L.innerHTML = "";
+  cards.forEach((c, i) => {
+    const takes = M.takes[i] || [], sel = M.sel[i];
+    const row = document.createElement("div"); row.className = "mrow"; row.dataset.i = i;
+    const pic = c.blob ? URL.createObjectURL(c.blob) : "";
+    row.innerHTML = `<img alt="" ${pic ? `src="${pic}"` : ""}><div><div class="mh"><span class="nm"></span></div><div class="body"></div></div>`;
+    row.querySelector(".nm").textContent = sceneName(i);
+    const mh = row.querySelector(".mh"), body = row.querySelector(".body");
+    takes.forEach((t, k) => { const b = document.createElement("button"); b.className = "tk"; b.textContent = tx("mTake", {n: k + 1}); b.setAttribute("aria-pressed", sel && sel.mid === t.mid);
+      b.onclick = () => { M.sel[i] = {mid: t.mid, in: 0, out: t.dur}; mSave(); mRender(); mPlayOne(i); }; mh.appendChild(b); });
+    const more = document.createElement("button"); more.className = "tk"; more.textContent = tx("mMore"); more.onclick = () => toTelegram(c, more); mh.appendChild(more);
+    if(!takes.length || !sel){ body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = tx("mNone"); }
+    else{
+      const t = takes.find(t => t.mid === sel.mid) || takes[0];
+      body.innerHTML = `<div class="tr"><span></span><input type="range" class="ri" min="0" step="0.1"><b class="vi"></b></div><div class="tr"><span></span><input type="range" class="ro" min="0" step="0.1"><b class="vo"></b></div>`;
+      const [s1, s2] = body.querySelectorAll(".tr > span"); s1.textContent = tx("mStart"); s2.textContent = tx("mEnd");
+      const ri = body.querySelector(".ri"), ro = body.querySelector(".ro");
+      ri.max = ro.max = t.dur; ri.value = sel.in; ro.value = sel.out;
+      const show = () => { body.querySelector(".vi").textContent = (+ri.value).toFixed(1) + " с"; body.querySelector(".vo").textContent = (+ro.value).toFixed(1) + " с"; };
+      show();
+      ri.oninput = () => { if(+ri.value > +ro.value - .5) ri.value = Math.max(0, +ro.value - .5); sel.in = +ri.value; show(); mSeek(i, sel.in); mSave(); };
+      ro.oninput = () => { if(+ro.value < +ri.value + .5) ro.value = Math.min(t.dur, +ri.value + .5); sel.out = +ro.value; show(); mSeek(i, sel.out); mSave(); };
+    }
+    row.querySelector("img").onclick = () => mPlayOne(i);
+    L.appendChild(row);
+  });
+  $("#mMusicRow").hidden = !M.music;
+  if(M.music && $("#mAudio").src !== M.music.url) $("#mAudio").src = M.music.url;
+  $("#mVol").value = M.vol;
+}
+const mPicked = () => cards.map((c, i) => { const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: s.in, b: s.out} : null; }).filter(Boolean);
+function mMark(i){ document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
+function mSeek(i, at){ const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); if(!t) return; const v = $("#mPlayer"); mStop();
+  if(v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; } v.currentTime = at; mMark(i); }
+function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
+function mStop(){ M.playing = false; const v = $("#mPlayer"); v.pause(); v.ontimeupdate = null; $("#mAudio").pause(); $("#mPlay").textContent = tx("mPlay"); }
+function mPlayList(list, withMusic){
+  mStop(); if(!list.length) return toast(tx("mNothing"));
+  const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
+  const go = () => {
+    if(!M.playing) return;
+    if(k >= list.length){ mStop(); mMark(null); return; }
+    const x = list[k]; mMark(x.i);
+    const start = () => { v.currentTime = x.a; v.play().catch(() => {}); };
+    if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
+    v.ontimeupdate = () => { if(v.currentTime >= x.b - .04){ v.ontimeupdate = null; acc += x.b - x.a; k++; go(); } };
+  };
+  if(withMusic && M.music){ au.volume = M.vol; au.currentTime = 0; au.play().catch(() => {}); }
+  go();
+}
+$("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
+$("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
+
+async function mCollect(){
+  if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
+  const b = $("#mCollect"); b.classList.add("busy"); b.disabled = true;
+  try{
+    mMsg(tx("mScanning"));
+    const r = await mediaAsk({op: "list", after: M.after || 0});
+    if(r.status !== "ok"){ mMsg(tx("tg_" + r.status) || tx("tg_err")); return; }
+    const hs = [];
+    for(let i = 0; i < cards.length; i++){ const c = cards[i]; hs.push([c.blob ? await dHash(c.blob) : "", c.origBlob ? await dHash(c.origBlob) : ""]); }
+    const have = new Set(Object.values(M.takes).flat().map(t => t.mid));
+    const todo = [];
+    for(const it of r.items){
+      if(it.kind !== "video" || !it.hash || have.has(it.id)) continue;
+      let best = -1, bd = 99; hs.forEach((h, i) => { const d = Math.min(ham(h[0], it.hash), ham(h[1], it.hash)); if(d < bd){ bd = d; best = i; } });
+      if(best >= 0 && bd <= 12) todo.push({it, i: best});
+    }
+    if(!M.after){ const ids = todo.map(t => t.it.id); if(ids.length) M.after = Math.min(...ids) - 1; }
+    const total = Object.values(M.takes).flat().length + todo.length;
+    if(!total){ mMsg(tx("mNoVid")); return; }
+    for(let n = 0; n < todo.length; n++){
+      const {it, i} = todo[n]; mMsg(tx("mGetting", {i: n + 1, n: todo.length}));
+      const g = await mediaAsk({op: "get", mid: it.id});
+      if(g.status !== "ok") continue;
+      const blob = await dataToBlob(g.data), url = URL.createObjectURL(blob), dur = await vidDur(url);
+      (M.takes[i] = M.takes[i] || []).push({mid: it.id, dur, blob, url});
+      if(!M.sel[i]) M.sel[i] = {mid: it.id, in: 0, out: dur};
+      if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + it.id, bookId: curBookId, blob}), "media"); }catch(e){}
+      mRender();
+    }
+    mMsg(tx("mFound", {n: total, k: todo.length})); mSave(); mRender();
+  }finally{ b.classList.remove("busy"); b.disabled = false; }
+}
+$("#mCollect").onclick = mCollect;
+
+const fmt = t => Math.floor(t / 60) + ":" + String(Math.round(t % 60)).padStart(2, "0");
+async function mMusic(){
+  if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
+  const list = mPicked(); if(!list.length) return toast(tx("mNothing"));
+  const b = $("#mMusic"); b.classList.add("busy"); b.disabled = true;
+  try{
+    mMsg(tx("mMusicAsk"));
+    let acc = 0; const plan = list.map(x => { const a = acc; acc += x.b - x.a; return {from: a, to: acc, text: (cards[x.i].text || "").trim()}; });
+    let lines = null;
+    try{
+      const ans = await ask("You are a film composer. For each scene of a children's story below, write one short line (max 18 words, English) describing the music for it: mood, instruments, energy and what changes. Keep one musical theme through the whole film. Reply with exactly one line per scene, same order, no numbering.\n\n" + plan.map((p, k) => (k + 1) + ". " + p.text).join("\n"), {cache: false});
+      const ls = ans.split("\n").map(x => x.replace(/^\s*\d+[\.\)]\s*/, "").trim()).filter(Boolean);
+      if(ls.length >= plan.length) lines = ls.slice(0, plan.length);
+    }catch(e){}
+    const body = plan.map((p, k) => fmt(p.from) + "-" + fmt(p.to) + ": " + (lines ? lines[k] : "music for this moment of the story: " + p.text.slice(0, 140))).join("\n");
+    const prompt = "/song Instrumental film score for an animated children's story, no vocals, no singing. Total length exactly " + fmt(acc) + ". One warm main theme that develops through the film. Follow this timeline precisely, changing the music at these exact times:\n" + body + "\nEnd with a clear gentle final chord at " + fmt(acc) + ".";
+    const st = await mediaAsk({text: prompt.slice(0, 4000)});
+    if(st.status !== "sent"){ mMsg(tx("tg_" + st.status) || tx("tg_err")); return; }
+    mMsg(tx("mMusicSent"));
+    const t0 = Date.now();
+    while(Date.now() - t0 < 10 * 60000){
+      await new Promise(r => setTimeout(r, 15000));
+      const r = await mediaAsk({op: "list", after: st.before || 0});
+      const it = r.status === "ok" && r.items.find(x => x.kind === "audio");
+      if(it){
+        const g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok") break;
+        const blob = await dataToBlob(g.data); M.music = {mid: it.id, blob, url: URL.createObjectURL(blob)};
+        if(curBookId) try{ await dbDo("readwrite", st2 => st2.put({key: curBookId + "|" + it.id, bookId: curBookId, blob}), "media"); }catch(e){}
+        mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return;
+      }
+    }
+    mMsg(tx("mMusicFail"));
+  }finally{ b.classList.remove("busy"); b.disabled = false; }
+}
+$("#mMusic").onclick = mMusic;
+
+// Export: play the cut in real time into a canvas and record it with the sound
+async function mExport(){
+  const list = mPicked(); if(!list.length) return toast(tx("mNothing"));
+  mStop();
+  const b = $("#mExport"); b.classList.add("busy"); b.disabled = true;
+  try{
+    const total = list.reduce((s, x) => s + x.b - x.a, 0);
+    const vids = [document.createElement("video"), document.createElement("video")];
+    vids.forEach(v => { v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; });
+    const load = (v, x) => new Promise(ok => { v.onloadeddata = null; v.src = x.url; v.onloadedmetadata = () => { v.currentTime = x.a; }; v.onseeked = () => { v.onseeked = null; ok(); }; });
+    await load(vids[0], list[0]);
+    const W = vids[0].videoWidth || 720, H = vids[0].videoHeight || 1280;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+    const ac = new AudioContext(), dest = ac.createMediaStreamDestination();
+    vids.forEach(v => { const s = ac.createMediaElementSource(v); s.connect(dest); });
+    let au = null;
+    if(M.music){ au = new Audio(M.music.url); const s = ac.createMediaElementSource(au); const gn = ac.createGain(); gn.gain.value = M.vol; s.connect(gn).connect(dest); }
+    const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+    const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+    const rec = new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]), {mimeType: mime, videoBitsPerSecond: 10e6});
+    const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const done = new Promise(ok => rec.onstop = ok);
+    await ac.resume(); rec.start(500); if(au){ au.currentTime = 0; au.play(); }
+    const t0 = performance.now();
+    let cur = 0, k = 0; let raf;
+    const draw = () => { const v = vids[cur]; if(v.readyState >= 2) g.drawImage(v, 0, 0, W, H); mMsg(tx("mRec", {s: Math.max(0, Math.round(total - (performance.now() - t0) / 1000))})); raf = requestAnimationFrame(draw); };
+    draw();
+    for(k = 0; k < list.length; k++){
+      const x = list[k], v = vids[cur], nx = list[k + 1], other = vids[1 - cur];
+      const pre = nx ? load(other, nx) : null;
+      await v.play();
+      await new Promise(ok => { const chk = () => { if(v.currentTime >= x.b - .03 || v.ended){ v.pause(); ok(); } else requestAnimationFrame(chk); }; chk(); });
+      if(pre){ await pre; cur = 1 - cur; }
+    }
+    cancelAnimationFrame(raf); rec.stop(); if(au) au.pause(); await done; ac.close();
+    const ext = /mp4/.test(mime) ? "mp4" : "webm";
+    const blob = new Blob(chunks, {type: mime || "video/webm"});
+    const nm = (curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nm + "." + ext; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 2000);
+    mMsg(tx("mRecDone")); toast(tx("mRecDone"));
+  }catch(e){ mMsg(tx("tg_err")); }
+  finally{ b.classList.remove("busy"); b.disabled = false; }
+}
+$("#mExport").onclick = mExport;
+
 /* ---------- my books: every book from the extension is kept in this browser ---------- */
-const bookDB = () => new Promise((ok, no) => { const r = indexedDB.open("sbBooks", 1); r.onupgradeneeded = () => r.result.createObjectStore("books", {keyPath: "id"}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-async function dbDo(mode, fn){ const db = await bookDB(); return new Promise((ok, no) => { const t = db.transaction("books", mode); const st = t.objectStore("books"); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); }
+const bookDB = () => new Promise((ok, no) => { const r = indexedDB.open("sbBooks", 2); r.onupgradeneeded = () => { const db = r.result; if(!db.objectStoreNames.contains("books")) db.createObjectStore("books", {keyPath: "id"}); if(!db.objectStoreNames.contains("media")) db.createObjectStore("media", {keyPath: "key"}); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function dbDo(mode, fn, store){ const db = await bookDB(); return new Promise((ok, no) => { const t = db.transaction(store || "books", mode); const st = t.objectStore(store || "books"); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); }
 async function thumbOf(blob){
   try{ const im = await createImageBitmap(blob); const k = 240 / im.width; const c = document.createElement("canvas"); c.width = 240; c.height = Math.round(im.height * k);
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .75); }catch(e){ return ""; }
 }
-let curBookId = null;
+let curBookId = null, curTitle = "";
 async function saveBook(d, s){
   try{
     const id = d.url || ("b" + Date.now());
@@ -880,7 +1115,7 @@ async function saveBook(d, s){
     const title = (d.title || "").trim() || ((cards[0] && cards[0].text) || "").slice(0, 60) || "Book";
     const thumb = first ? await thumbOf(first.blob) : "";
     await dbDo("readwrite", st => st.put({id, title, date: Date.now(), raw: d.raw, imgs: d.imgs || {}, thumb, texts: cards.map(c => c.text), s, voiceDesc}));
-    curBookId = id; listBooks();
+    curBookId = id; curTitle = title; listBooks(); mLoad(null);
   }catch(e){}
 }
 async function listBooks(){
@@ -911,7 +1146,8 @@ async function openSaved(id){
   if(b.improved){ for(const k of Object.keys(b.improved)){ const c = cards[+k]; if(!c) continue; c.origBlob = c.blob; setCardImg(c, await (await fetch(b.improved[k])).blob()); } $("#origImgs").hidden = false; }
   else $("#origImgs").hidden = true;
   all().forEach(c => refresh(c, true)); refreshAll(); setProg(1, tx("autoDone"));
-  curBookId = id;
+  curBookId = id; curTitle = b.title || "";
+  await mLoad(b);
   $("#pages").scrollIntoView({behavior: "smooth", block: "start"});
 }
 listBooks().then(() => { if(location.hash === "#books" && !$("#booksPanel").hidden) $("#booksPanel").scrollIntoView({block: "start"}); });
