@@ -110,7 +110,7 @@ $("#go").onclick = () => {
   window.parent.postMessage({sbGo: out}, "*");
 };
 function showVer(){
-  $("#ver").textContent = T[L].ver.replace("{v}", VER);
+  $("#ver").textContent = T[L].ver.replace("{v}", extVer || VER);
 }
 addEventListener("message", e => {
   if(e.data && typeof e.data.sbVer === "string" && e.source === window.parent){ extVer = e.data.sbVer; showVer(); return; }
