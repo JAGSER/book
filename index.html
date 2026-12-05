@@ -122,6 +122,14 @@ textarea{width:100%;resize:vertical;line-height:1.55}
 .steps li{margin:3px 0}
 .steps code{font-family:var(--f-mono);font-size:12.5px;background:var(--code-bg);padding:1px 6px;border-radius:6px}
 .big-btn{font-size:16px;padding:12px 20px;text-decoration:none;justify-content:center}
+#dlExt{font-size:22px;padding:18px 28px;animation:dlPulse 1.6s ease-in-out infinite}
+@keyframes dlPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--berry) 55%,transparent);transform:scale(1)}50%{box-shadow:0 0 0 14px transparent;transform:scale(1.04)}}
+.addr{font-family:var(--f-mono);font-size:20px;font-weight:800;padding:8px 14px;margin:6px 0 2px;border-radius:12px;background:var(--code-bg);border:2px dashed var(--berry);color:var(--ink);cursor:pointer}
+.addrHint{font-size:13px;color:var(--muted)}
+.guide h2{font-size:24px;margin-bottom:6px}
+.gsteps{margin:6px 0 14px;padding-left:28px;font-size:19px;font-weight:700;line-height:1.45}
+.gsteps li{margin:6px 0}
+#guideSkip{font-size:17px;padding:10px 22px}
 details.more{border:2px dashed var(--line);border-radius:18px;padding:10px 16px;background:var(--paper)}
 details.more>summary{cursor:pointer;font-weight:800;color:var(--muted)}
 details.more[open]>summary{margin-bottom:12px}
@@ -160,12 +168,23 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     </div>
   </header>
 
+  <section class="panel guide" id="guide" hidden>
+    <h2 data-i18n="guideTitle">How it works</h2>
+    <ol class="gsteps">
+      <li data-i18n="g1">Download and install the extension (button below).</li>
+      <li data-i18n="g2">In the extension press "Make a book in Gemini" and make a book.</li>
+      <li data-i18n="g3">When the book is ready, press "Send book" in the extension.</li>
+      <li data-i18n="g4">The book opens here. Under the scene you need press "To Telegram".</li>
+    </ol>
+    <button class="primary" id="guideSkip" data-i18n="guideSkip">Got it, hide</button>
+  </section>
+
   <section class="panel install" aria-labelledby="instH">
     <div class="grow">
       <h2 id="instH" style="font-size:20px" data-i18n="instTitle">Install the extension</h2>
       <ol class="steps">
         <li data-i18n="inst1">Download the extension and unzip it.</li>
-        <li><span data-i18n="inst2">In Chrome open</span> <code>chrome://extensions</code></li>
+        <li><span data-i18n="inst2">In Chrome open</span><br><button class="addr" id="addrCopy" type="button">chrome://extensions</button> <span class="addrHint" data-i18n="addrHint">click to copy</span></li>
         <li data-i18n="inst3">Turn on "Developer mode" at the top right.</li>
         <li data-i18n="inst4">Press "Load unpacked" and choose the Storybook Splitter folder.</li>
       </ol>
@@ -283,7 +302,7 @@ const G = {veo:false, voice:false, p:{noNarrator:false,noMusic:false,manyScenes:
 
 /* ---------- language ---------- */
 const T = {
-en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",verSite:"Site {v}",verExt:"Extension {v}",verNoExt:"Extension not installed",verOld:"Extension {v}, new version {n} available: download it below",allShort:"All pages already read in 15 seconds or less",toTg:"✈ To Telegram",tgNoExt:"Install the extension first (top of the page)",tg_sent:"Sent to Telegram",tg_inserted:"Added to the Telegram chat, press Send there",tg_login:"Sign in to Telegram in this Chrome (web.telegram.org) and press again",tg_nochat:"Open the needed chat in Telegram and press again. Next time it opens by itself",tg_err:"Couldn't send to Telegram. Try again",dlCopied:"✓ The address chrome://extensions is copied. Unzip the downloaded file, paste the address into Chrome's address bar and press Enter.",dlNoCopy:"Unzip the downloaded file, then type chrome://extensions into Chrome's address bar.",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
+en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",guideTitle:"How it works",g1:"Download and install the extension (the big button below).",g2:"In the extension press \"Make a book in Gemini\" and make a book.",g3:"When the book is ready, press \"Send book\" in the extension.",g4:"The book opens here. Under the scene you need press \"To Telegram\".",guideSkip:"Got it, hide",addrHint:"click to copy",addrCopied:"✓ Copied. Paste it into Chrome's address bar and press Enter",verSite:"Site {v}",verExt:"Extension {v}",verNoExt:"Extension not installed",verOld:"Extension {v}, new version {n} available: download it below",allShort:"All pages already read in 15 seconds or less",toTg:"✈ To Telegram",tgNoExt:"Install the extension first (top of the page)",tg_sent:"Sent to Telegram",tg_inserted:"Added to the Telegram chat, press Send there",tg_login:"Sign in to Telegram in this Chrome (web.telegram.org) and press again",tg_nochat:"Open the needed chat in Telegram and press again. Next time it opens by itself",tg_err:"Couldn't send to Telegram. Try again",dlCopied:"✓ The address chrome://extensions is copied. Unzip the downloaded file, paste the address into Chrome's address bar and press Enter.",dlNoCopy:"Unzip the downloaded file, then type chrome://extensions into Chrome's address bar.",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
@@ -311,7 +330,7 @@ en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one 
  e_unavailable:"Add your Claude API key at the top first",e_bad_key:"The API key doesn't work. Check it at the top",e_no_credit:"Your API balance is empty",
  e_overloaded:"Claude is busy right now. Try again in a minute",e_network:"No connection to Claude. Check the internet",
  e_invalid_json:"Claude answered in a wrong format. Try again",e_other:"Claude didn't answer. Try again"},
-ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",verSite:"Сайт {v}",verExt:"Расширение {v}",verNoExt:"Расширение не установлено",verOld:"Расширение {v}, есть новая версия {n}: скачайте её ниже",allShort:"Все страницы и так читаются не дольше 15 секунд",toTg:"✈ В Telegram",tgNoExt:"Сначала установите расширение (вверху страницы)",tg_sent:"Отправлено в Telegram",tg_inserted:"Вставлено в чат Telegram, нажмите там «Отправить»",tg_login:"Войдите в Telegram в этом Chrome (web.telegram.org) и нажмите ещё раз",tg_nochat:"Откройте нужный чат в Telegram и нажмите ещё раз. В следующий раз он откроется сам",tg_err:"Не получилось отправить в Telegram. Попробуйте ещё раз",dlCopied:"✓ Адрес chrome://extensions скопирован. Распакуйте скачанный архив, вставьте адрес в адресную строку Chrome и нажмите Enter.",dlNoCopy:"Распакуйте скачанный архив и введите chrome://extensions в адресную строку Chrome.",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
+ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",guideTitle:"Как это работает",g1:"Скачайте и установите расширение (большая кнопка ниже).",g2:"В расширении нажмите «Сделать книгу в Gemini» и сделайте книгу.",g3:"Когда книга готова, нажмите в расширении «Перенести книгу».",g4:"Книга откроется здесь. Под нужной сценой нажмите «В Telegram».",guideSkip:"Понятно, скрыть",addrHint:"нажмите, чтобы скопировать",addrCopied:"✓ Скопировано. Вставьте в адресную строку Chrome и нажмите Enter",verSite:"Сайт {v}",verExt:"Расширение {v}",verNoExt:"Расширение не установлено",verOld:"Расширение {v}, есть новая версия {n}: скачайте её ниже",allShort:"Все страницы и так читаются не дольше 15 секунд",toTg:"✈ В Telegram",tgNoExt:"Сначала установите расширение (вверху страницы)",tg_sent:"Отправлено в Telegram",tg_inserted:"Вставлено в чат Telegram, нажмите там «Отправить»",tg_login:"Войдите в Telegram в этом Chrome (web.telegram.org) и нажмите ещё раз",tg_nochat:"Откройте нужный чат в Telegram и нажмите ещё раз. В следующий раз он откроется сам",tg_err:"Не получилось отправить в Telegram. Попробуйте ещё раз",dlCopied:"✓ Адрес chrome://extensions скопирован. Распакуйте скачанный архив, вставьте адрес в адресную строку Chrome и нажмите Enter.",dlNoCopy:"Распакуйте скачанный архив и введите chrome://extensions в адресную строку Chrome.",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
@@ -458,18 +477,16 @@ function makeCard({index, labelKey, blob, text, example}){
       <div class="meta"></div>
       <div class="final"></div>
       <div class="row">
-        <button data-a="copy" class="primary" data-i18n="copyPrompt">Copy prompt</button>
-        ${blob ? `<button data-a="cimg" data-i18n="copyPic">Copy picture</button>` : ""}
         <button data-a="tg" class="tgbtn" data-i18n="toTg">✈ To Telegram</button>
         <button data-a="more" class="ghost" data-i18n="more">More ▾</button>
       </div>
       <div class="morebox" hidden>
       <div class="row">
+        <button data-a="copy" data-i18n="copyPrompt">Copy prompt</button>
+        ${blob ? `<button data-a="cimg" data-i18n="copyPic">Copy picture</button>` : ""}
         ${blob ? `<button data-a="simg" data-i18n="download">Download</button>` : ""}
-        <button data-a="copytext" data-i18n="copyText">Copy text</button>
         <button data-a="short" class="ai" data-i18n="short10">Shorten to 15 s</button>
         <button data-a="tr" class="ai" data-i18n="translateBtn">Translate</button>
-        <button data-a="orig" data-i18n="original">Original</button>
       </div>
       <div class="row">
         <button class="chip" data-t="veo" aria-pressed="false" data-i18n="veoTpl">/veo template</button>
@@ -596,7 +613,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "1.5", EXT_VER = "1.2";
+const SITE_VER = "1.6", EXT_VER = "1.3";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
@@ -610,6 +627,12 @@ $("#dlExt").addEventListener("click", () => {
   try{ navigator.clipboard.writeText("chrome://extensions").then(() => show(true), () => show(false)); }catch(e){ show(false); }
 });
 $("#undoAll2").onclick = () => $("#undoAll").click();
+$("#addrCopy").addEventListener("click", () => {
+  const ok = () => toast(tx("addrCopied")), no = () => toast(tx("dlNoCopy"));
+  try{ navigator.clipboard.writeText("chrome://extensions").then(ok, no); }catch(e){ no(); }
+});
+try{ if(localStorage.getItem("sbGuideSeen") !== "1") $("#guide").hidden = false; }catch(e){ $("#guide").hidden = false; }
+$("#guideSkip").onclick = () => { $("#guide").hidden = true; try{ localStorage.setItem("sbGuideSeen","1"); }catch(e){} };
 
 // Find the illustration box: everything that is not plain paper. Paper is light and colourless; text lines barely dent it.
 function findPicture(small){
