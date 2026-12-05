@@ -106,6 +106,9 @@ textarea{width:100%;resize:vertical;line-height:1.55}
 .empty .big{font-family:var(--f-display);font-size:20px;color:var(--ink)}
 .notice{background:var(--sun-soft);border:2px solid color-mix(in srgb,var(--sun) 55%,var(--line));border-radius:16px;padding:10px 14px;font-size:14px}
 .linkbox input{flex:1;min-width:200px}
+.bm{margin-top:12px;font-size:14px;line-height:1.5}
+.bm a.bmbtn{display:inline-block;margin:0 4px;padding:4px 12px;border-radius:999px;background:var(--accent,#f4a259);color:#fff;font-weight:700;text-decoration:none;cursor:grab}
+.bm.warn{background:rgba(244,162,89,.15);border-radius:12px;padding:10px 12px}
 .keybox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .keybox .grow{flex:1;min-width:240px}
 .keyrow{flex:1;min-width:260px}
@@ -159,6 +162,7 @@ textarea{width:100%;resize:vertical;line-height:1.55}
       <input type="text" id="bookLink" placeholder="https://share.gemini.google/..." aria-label="Book link" spellcheck="false">
       <button class="primary" id="bookGo" data-i18n="linkGo">Load book</button>
     </div>
+    <p class="bm" id="bmBox"><span data-i18n="bm1">Book won't load? Drag this button to your bookmarks bar:</span> <a class="bmbtn" id="bmLink" href="#" title="Drag me to the bookmarks bar">📖 Splitter</a> <span data-i18n="bm2">Then open the book link in Gemini and click the bookmark. The book will come here by itself.</span></p>
   </section>
 
   <label class="panel drop" id="drop" for="file">
@@ -236,7 +240,7 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
- linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",linkPrivate:"This is your private chat link, only you can open it. In the book press \"Share book\" and paste the link from there (share.gemini.google/...)",
+ linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",bm1:"Book won't load? Drag this button to your bookmarks bar:",bm2:"Then open the book link in Gemini and click the bookmark. The book will come here by itself.",linkClosed:"Google only shows this book to signed-in people. Open the link in Gemini and click the 📖 Splitter bookmark",linkPrivate:"This is your private chat link, only you can open it. In the book press \"Share book\" and paste the link from there (share.gemini.google/...)",
  dropBig:"Drop your storybook PDF here",dropHint:"or click to choose a file. Large files (200+ MB) take a minute to open.",choosePdf:"Choose PDF",
  forAll:"For all pages",lenFormat:"Length & format",shortAll:"Shorten all to 15 s",veoTpl:"/veo template",addBefore:"Add before text",
  noNarrator:"no narrator",noMusic:"no music",manyScenes:"many scenes",narrator:"Narrator voice (same everywhere)",
@@ -264,7 +268,7 @@ ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая стран
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
- linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",linkPrivate:"Это ссылка на ваш личный чат, её открываете только вы. В книге нажмите «Поделиться книгой» и вставьте ссылку оттуда (share.gemini.google/...)",
+ linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",bm1:"Книга не грузится? Перетащите эту кнопку на панель закладок:",bm2:"Потом откройте ссылку на книгу в Gemini и нажмите закладку. Книга сама придёт сюда.",linkClosed:"Google показывает эту книгу только тем, кто вошёл в аккаунт. Откройте ссылку в Gemini и нажмите закладку 📖 Splitter",linkPrivate:"Это ссылка на ваш личный чат, её открываете только вы. В книге нажмите «Поделиться книгой» и вставьте ссылку оттуда (share.gemini.google/...)",
  dropBig:"Перетащите сюда PDF-книгу",dropHint:"или нажмите, чтобы выбрать файл. Большие файлы (200+ МБ) открываются около минуты.",choosePdf:"Выбрать PDF",
  forAll:"Для всех страниц",lenFormat:"Длина и формат",shortAll:"Сократить все до 15 с",veoTpl:"шаблон /veo",addBefore:"Добавить перед текстом",
  noNarrator:"без диктора",noMusic:"без музыки",manyScenes:"много сцен",narrator:"Голос диктора (одинаковый везде)",
@@ -604,34 +608,62 @@ function parseBook(raw){
     return { img: img ? img.replace(/=[a-z0-9-]+$/i, "") + "=s0" : null, text };
   });
 }
+async function showBook(raw){
+  const pages = parseBook(raw);
+  cards.length = 0; $("#pages").innerHTML = "";
+  let i = 0;
+  for(const pg of pages){
+    i++;
+    setProg(i/pages.length, tx("splitting",{i, n:pages.length}));
+    let blob = null;
+    if(pg.img){ try{ blob = await fetch(pg.img).then(x => x.ok ? x.blob() : null); }catch(e){ blob = null; } }
+    const isCover = i===1 && !pg.text, num = pages[0].text ? i : i-1;
+    const c = makeCard({index: isCover ? 0 : num, labelKey: isCover ? "cover" : "page", blob, text: pg.text});
+    cards.push(c); $("#pages").appendChild(c.el);
+    c.veo = G.veo; Object.assign(c.p, G.p); c.voice = G.voice; refresh(c);
+  }
+  setProg(1, tx("linkDone",{n:pages.length}));
+  refreshAll();
+}
+let linkBusy = false;
 async function openLink(){
   const link = $("#bookLink").value.trim();
   if(!/gemini\.google|g\.co\//.test(link)) return toast(tx("linkBad"));
   if(/gemini\.google\.com\/(gem|app)\//.test(link)){ setProg(0, tx("linkPrivate")); return toast(tx("linkPrivate")); }
-  const b = $("#bookGo"); b.classList.add("busy"); b.disabled = true;
+  const b = $("#bookGo"); b.classList.add("busy"); b.disabled = true; linkBusy = true;
   setProg(.05, tx("linkLoading"));
   try{
     const r = await fetch(FETCHER + encodeURIComponent(link));
     const raw = await r.text();
     if(!r.ok) throw new Error(raw.slice(0,100));
-    const pages = parseBook(raw);
-    cards.length = 0; $("#pages").innerHTML = "";
-    let i = 0;
-    for(const pg of pages){
-      i++;
-      setProg(i/pages.length, tx("splitting",{i, n:pages.length}));
-      let blob = null;
-      if(pg.img){ try{ blob = await fetch(pg.img).then(x => x.ok ? x.blob() : null); }catch(e){ blob = null; } }
-      const isCover = i===1 && !pg.text, num = pages[0].text ? i : i-1;
-      const c = makeCard({index: isCover ? 0 : num, labelKey: isCover ? "cover" : "page", blob, text: pg.text});
-      cards.push(c); $("#pages").appendChild(c.el);
-      c.veo = G.veo; Object.assign(c.p, G.p); c.voice = G.voice; refresh(c);
-    }
-    setProg(1, tx("linkDone",{n:pages.length}));
-    refreshAll();
+    if(/"ujx1Bf",null,null,null,\[\d+\]/.test(raw)){ setProg(0, tx("linkClosed")); $("#bmBox").classList.add("warn"); toast(tx("linkClosed")); return; }
+    await showBook(raw);
   }catch(e){ setProg(0, tx("linkFail")); toast(tx("linkFail")); }
-  finally{ b.classList.remove("busy"); b.disabled = false; }
+  finally{ b.classList.remove("busy"); b.disabled = false; linkBusy = false; }
 }
+/* bookmarklet: runs on the signed-in Gemini share page and posts the book here */
+function bmCode(){
+  const m = location.pathname.match(/\/share\/([0-9a-f]+)/);
+  if(!m){ alert("Open the book link (share.gemini.google/...) in Gemini first"); return; }
+  const w = window.open("https://book.pomoshnik.ai/#gemini", "sbsplit");
+  const body = new URLSearchParams({"f.req": JSON.stringify([[["ujx1Bf", JSON.stringify([null, m[1]]), null, "generic"]]]), at: (window.WIZ_global_data||{}).SNlM0e || ""});
+  fetch("/_/BardChatUi/data/batchexecute?rpcids=ujx1Bf&rt=c", {method:"POST", body, headers:{"content-type":"application/x-www-form-urlencoded;charset=UTF-8"}})
+    .then(r => r.text()).then(t => {
+      let n = 0; const iv = setInterval(() => { try{ w.postMessage({sbBook:t}, "https://book.pomoshnik.ai"); }catch(e){} if(++n > 60) clearInterval(iv); }, 500);
+      addEventListener("message", e => { if(e.data === "sbGot") clearInterval(iv); });
+    }).catch(() => alert("Could not read the book"));
+}
+$("#bmLink").href = "javascript:(" + bmCode.toString().replace(/\s*\n\s*/g, " ") + ")()";
+$("#bmLink").addEventListener("click", e => { e.preventDefault(); toast(tx("bm1")); });
+let gotBook = false;
+addEventListener("message", async e => {
+  if(e.origin !== "https://gemini.google.com" || !e.data || typeof e.data.sbBook !== "string") return;
+  try{ e.source.postMessage("sbGot", e.origin); }catch(x){}
+  if(gotBook || linkBusy) return; gotBook = true; linkBusy = true;
+  setProg(.05, tx("linkLoading"));
+  try{ await showBook(e.data.sbBook); }catch(x){ setProg(0, tx("linkFail")); toast(tx("linkFail")); }
+  finally{ linkBusy = false; setTimeout(() => gotBook = false, 3000); }
+});
 $("#bookGo").addEventListener("click", openLink);
 $("#bookLink").addEventListener("keydown", e => { if(e.key==="Enter") openLink(); });
 
