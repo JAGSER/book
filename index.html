@@ -493,23 +493,24 @@ $("#copyAll").onclick = () => {
   if(!t) return toast(tx("loadFirst"));
   copyText(t);
 };
-async function runBatch(list, makePrompt){
-  const res = await askJSON(makePrompt(list.map(c=>c.text)));
-  if(!Array.isArray(res) || res.length!==list.length) throw {code:"shape"};
-  list.forEach((c,i)=>{ if(typeof res[i]==="string" && res[i].trim()){ c.text = res[i].trim(); refresh(c,true);} });
+// one request per page, three at a time: each page's answer is plain text, so nothing can come back in the wrong shape
+async function runEach(list, makePrompt){
+  let i = 0, fail = null;
+  const work = async () => { while(i < list.length){ const c = list[i++];
+    try{ const t = (await ask(makePrompt(c.text), {cache:false})).trim(); if(t){ c.text = t; refresh(c,true); } }catch(e){ fail = fail || e; } } };
+  await Promise.all([work(), work(), work()]);
+  if(fail) throw fail;
 }
 async function batch(btn, makePrompt){
   const list = all().filter(c=>c.text.trim());
   if(!list.length) return toast(tx("noTexts"));
   btn.classList.add("busy"); btn.disabled = true;
-  try{ await runBatch(list, makePrompt); toast(tx("done")); }
+  try{ await runEach(list, makePrompt); toast(tx("done")); }
   catch(e){ toast(errText(e)); }
   finally{ btn.classList.remove("busy"); btn.disabled = false; }
 }
-const shortAllP = texts => `You get a JSON array of storybook page texts. For each one: ${SHORT_RULE}\nReply with only a JSON array of strings, same order and same length (${texts.length}).\n\n${JSON.stringify(texts)}`;
-const trAllP = (texts, l) => `Translate each children's storybook text in this JSON array into ${l}. Keep names, tone and meaning, natural for reading aloud.\nReply with only a JSON array of strings, same order and same length (${texts.length}).\n\n${JSON.stringify(texts)}`;
-$("#shortAll").onclick = e => batch(e.currentTarget, shortAllP);
-$("#trAll").onclick = e => batch(e.currentTarget, texts => trAllP(texts, $("#lang").value));
+$("#shortAll").onclick = e => batch(e.currentTarget, shortenP);
+$("#trAll").onclick = e => batch(e.currentTarget, t => translateP(t, $("#lang").value));
 const VOICE_P = idea => `Write a detailed voice direction for an off-screen voiceover narrator of a children's story video, based on this short idea: "${idea}".
 Describe in English, in 2-3 sentences: apparent age and gender, timbre, pitch, pace, emotion and energy, accent or language, clarity and how close to the microphone it sounds. It must work as a consistent voice spec repeated in every video prompt so all clips sound like the same person. No quotes, no lists. Reply with only the description.`;
 $("#voiceGo").onclick = async e => {
@@ -660,8 +661,8 @@ async function autoBook(d){
     await showBook(d.raw);
     $("#pages").scrollIntoView({behavior:"smooth", block:"start"});
     const list = all().filter(c=>c.text.trim());
-    if(list.length && s.tr && s.lang){ setProg(.4, tx("autoTr")); await runBatch(list, t => trAllP(t, s.lang)); }
-    if(list.length && s.short){ setProg(.6, tx("autoShort")); await runBatch(list, shortAllP); }
+    if(list.length && s.tr && s.lang){ setProg(.4, tx("autoTr")); await runEach(list, t => translateP(t, s.lang)); }
+    if(list.length && s.short){ setProg(.6, tx("autoShort")); await runEach(list, shortenP); }
     if(s.voice && (s.voiceIdea||"").trim()){
       setProg(.85, tx("autoVoice"));
       voiceDesc = await makeVoice(s.voiceIdea.trim());
