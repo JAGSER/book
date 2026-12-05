@@ -602,7 +602,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "1.8", EXT_VER = "1.8";
+const SITE_VER = "1.9", EXT_VER = "1.9";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };

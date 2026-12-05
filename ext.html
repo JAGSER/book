@@ -66,7 +66,7 @@ const T = {
 const VOICES = {
   ru:["взрослый мужской дикторский закадровый голос","тёплый женский голос сказочницы","добрый голос бабушки-рассказчицы","спокойный голос дедушки","звонкий детский голос","весёлый мультяшный голос","таинственный низкий голос"],
   en:["adult male off-screen narrator voice","warm female storyteller voice","kind grandmother storyteller voice","calm grandfather voice","bright child's voice","cheerful cartoon voice","mysterious deep voice"]};
-const VER = "1.8";
+const VER = "1.9";
 let extVer = "";
 const LANGS = ["English","Русский","Bahasa Melayu","Bahasa Indonesia","Español","Deutsch","Français","Italiano","Português","Türkçe","中文","日本語","한국어"];
 const $ = s => document.querySelector(s);
@@ -110,7 +110,7 @@ $("#go").onclick = () => {
   window.parent.postMessage({sbGo: out}, "*");
 };
 function showVer(){
-  $("#ver").textContent = T[L].ver.replace("{v}", extVer || VER);
+  $("#ver").textContent = T[L].ver.replace("{v}", VER);
 }
 addEventListener("message", e => {
   if(e.data && typeof e.data.sbVer === "string" && e.source === window.parent){ extVer = e.data.sbVer; showVer(); return; }
