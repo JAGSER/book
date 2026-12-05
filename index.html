@@ -168,17 +168,6 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     </div>
   </header>
 
-  <section class="panel guide" id="guide" hidden>
-    <h2 data-i18n="guideTitle">How it works</h2>
-    <ol class="gsteps">
-      <li data-i18n="g1">Download and install the extension (button below).</li>
-      <li data-i18n="g2">In the extension press "Make a book in Gemini" and make a book.</li>
-      <li data-i18n="g3">When the book is ready, press "Send book" in the extension.</li>
-      <li data-i18n="g4">The book opens here. Under the scene you need press "To Telegram".</li>
-    </ol>
-    <button class="primary" id="guideSkip" data-i18n="guideSkip">Got it, hide</button>
-  </section>
-
   <section class="panel install" aria-labelledby="instH">
     <div class="grow">
       <h2 id="instH" style="font-size:20px" data-i18n="instTitle">Install the extension</h2>
@@ -631,8 +620,6 @@ $("#addrCopy").addEventListener("click", () => {
   const ok = () => toast(tx("addrCopied")), no = () => toast(tx("dlNoCopy"));
   try{ navigator.clipboard.writeText("chrome://extensions").then(ok, no); }catch(e){ no(); }
 });
-try{ if(localStorage.getItem("sbGuideSeen") !== "1") $("#guide").hidden = false; }catch(e){ $("#guide").hidden = false; }
-$("#guideSkip").onclick = () => { $("#guide").hidden = true; try{ localStorage.setItem("sbGuideSeen","1"); }catch(e){} };
 
 // Find the illustration box: everything that is not plain paper. Paper is light and colourless; text lines barely dent it.
 function findPicture(small){
