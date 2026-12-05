@@ -110,9 +110,7 @@ $("#go").onclick = () => {
   window.parent.postMessage({sbGo: out}, "*");
 };
 function showVer(){
-  const v = extVer || VER, old = extVer && extVer !== VER;
-  const el = $("#ver"); el.textContent = (old ? T[L].verOld : T[L].ver).replace("{v}", v).replace("{n}", VER);
-  el.style.color = old ? "var(--berry)" : ""; el.style.fontWeight = old ? "800" : "";
+  $("#ver").textContent = T[L].ver.replace("{v}", VER);
 }
 addEventListener("message", e => {
   if(e.data && typeof e.data.sbVer === "string" && e.source === window.parent){ extVer = e.data.sbVer; showVer(); return; }

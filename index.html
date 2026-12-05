@@ -606,8 +606,7 @@ const SITE_VER = "1.8", EXT_VER = "1.8";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
-  let ext = !ev ? " · " + tx("verNoExt") : newer(EXT_VER, ev) ? " · " + tx("verOld",{v:ev, n:EXT_VER}) : "";
-  $("#verLine").textContent = tx("verSite",{v:SITE_VER}) + ext;
+  $("#verLine").textContent = tx("verSite",{v:SITE_VER});
 }
 setTimeout(showVer, 800);
 $("#dlExt").addEventListener("click", () => {
