@@ -1,0 +1,326 @@
+// Storybook Splitter: all the extension's work, served by book.pomoshnik.ai.
+// The extension (4.0 and newer) is only a shell: it runs these functions in the Telegram and Gemini tabs as they are sent
+// from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
+(() => {
+const SB = window.SB = window.SB || {};
+SB.ver = "4.0";
+const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
+const GEMINI = "^https://gemini\\.google\\.com/";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- functions that run inside the Telegram / Gemini tab (each one is self-contained) ---------- */
+async function tgSend(img, text, autoSend, chat){
+  const wait = async (fn, ms) => { for(let t = 0; t < ms; t += 250){ const v = fn(); if(v) return v; await new Promise(r => setTimeout(r, 250)); } return null; };
+  if(!await wait(() => document.querySelector("#LeftColumn"), 30000)) return {status: "login"};
+  const title = () => ((document.querySelector(".MiddleHeader .fullName, .ChatInfo .fullName") || {}).textContent || "").trim();
+  const norm = s => (s || "").trim().replace(/^@/, "").toLowerCase();
+  if(chat){
+    // find the chat through Telegram's own search: by @username or by name; the first match is the person's own chat
+    const want = norm(chat);
+    const inp = await wait(() => document.querySelector("#telegram-search-input"), 10000);
+    if(!inp) return {status: "nochat"};
+    for(let k = 0; k < 5; k++){
+      inp.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, want);
+      inp.dispatchEvent(new Event("input", {bubbles: true}));
+      await new Promise(r => setTimeout(r, 900));
+      if(inp.value === want) break;
+    }
+    const results = () => [...document.querySelectorAll("#LeftColumn .LeftSearch .ListItem, #LeftColumn .search-content .ListItem")];
+    const item = await wait(() => { const r = results(); if(!r.length) return null;
+      // Telegram puts the exact @username match first; a visible handle that matches exactly wins too
+      return r.find(e => norm((e.querySelector(".status, .subtitle, .handle") || {}).textContent) === want) || r[0]; }, 8000);
+    if(!item) return {status: "nochat"};
+    const name = ((item.querySelector(".fullName, h3, .title") || {}).textContent || "").trim();
+    const b = item.querySelector(".ListItem-button") || item; b.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); b.click();
+    if(!await wait(() => document.querySelector("#editable-message-text") && title() === name, 8000)) return {status: "nochat"};
+  }
+  const box = await wait(() => document.querySelector("#editable-message-text"), 4000);
+  if(!box) return {status: "nochat"};
+  window.__sbBotHash = location.hash;
+  const before = Math.max(0, ...[...document.querySelectorAll(".Message[data-message-id]")].map(m => +m.dataset.messageId || 0));
+  if(img){
+    const dt = new DataTransfer();
+    (Array.isArray(img) ? img : [img]).forEach((one, n) => {
+      const [head, b64] = one.split(","); const bin = atob(b64); const arr = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const blob = new Blob([arr], {type: (head.match(/:(.*?);/) || [, "image/png"])[1]});
+      dt.items.add(new File([blob], "scene" + (n + 1) + "." + (blob.type.split("/")[1] || "png"), {type: blob.type}));
+    });
+    await new Promise(r => setTimeout(r, 800));
+    let cap = null;
+    for(let k = 0; k < 3 && !cap; k++){
+      const b2 = document.querySelector("#editable-message-text") || box;
+      b2.focus();
+      b2.dispatchEvent(new ClipboardEvent("paste", {clipboardData: dt, bubbles: true, cancelable: true}));
+      cap = await wait(() => document.querySelector("#editable-message-text-modal"), 3000);
+    }
+    if(!cap) return {status: "err"};
+    cap.focus(); document.execCommand("insertText", false, text);
+    if(autoSend){
+      // press Send until the picture window closes: click first, then Enter in the caption
+      for(let k = 0; k < 6 && document.querySelector("#editable-message-text-modal"); k++){
+        await new Promise(r => setTimeout(r, 1200));
+        const s = document.querySelector(".Modal button.primary");
+        if(k % 2 === 0 && s){ s.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); s.click(); }
+        else{ const c2 = document.querySelector("#editable-message-text-modal"); if(c2){ c2.focus(); ["keydown","keypress","keyup"].forEach(t => c2.dispatchEvent(new KeyboardEvent(t, {key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true}))); } }
+      }
+      if(document.querySelector("#editable-message-text-modal")) return {status: "inserted", title: title(), before};
+    }
+  }else{
+    // the search field can keep the focus after the chat opens: take it away, put the caret into the message field and check the text landed there
+    const si = document.querySelector("#telegram-search-input"); if(si && document.activeElement === si) si.blur();
+    const head = text.trim().slice(0, 24);
+    const has = () => { const b = document.querySelector("#editable-message-text"); return b && (b.innerText || "").includes(head); };
+    for(let k = 0; k < 4 && !has(); k++){
+      const b = document.querySelector("#editable-message-text") || box;
+      b.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); b.click(); b.focus();
+      const sel = window.getSelection(); sel.selectAllChildren(b); sel.collapseToEnd();
+      if(document.activeElement === b) document.execCommand("insertText", false, text);
+      await new Promise(r => setTimeout(r, 400));
+    }
+    if(!has()){ if(si && si.value){ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(si, ""); si.dispatchEvent(new Event("input", {bubbles: true})); } return {status: "err"}; }
+    if(autoSend){
+      // send and make sure our message really appeared in the chat
+      const mine = () => [...document.querySelectorAll(".Message.own[data-message-id]")].some(m => +m.dataset.messageId > before && ((m.querySelector(".text-content") || {}).innerText || "").includes(head));
+      for(let k = 0; k < 6 && !mine(); k++){
+        const s = document.querySelector(".Composer button.send, button.send"); if(s){ s.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); s.click(); }
+        for(let t = 0; t < 2000 && !mine(); t += 250) await new Promise(r => setTimeout(r, 250));
+        if(mine() || !has()) break;
+      }
+      if(!mine()) return {status: "err"};
+    }
+  }
+  return {status: autoSend ? "sent" : "inserted", title: title(), before};
+}
+async function gridPoll(after){
+  const sleep2 = ms => new Promise(r => setTimeout(r, ms));
+  const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
+  const mm = ms.find(m => m.querySelector(".File, .media-inner, img.full-media"));
+  if(!mm){
+    for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
+      if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
+    return {status: "wait"};
+  }
+  const target = mm.querySelector(".File .file-preview, .File .file-icon-container, .File, .media-inner, img.full-media");
+  target.scrollIntoView({block: "center"}); await sleep2(400);
+  target.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); target.click();
+  let best = null, last = 0;
+  for(let t = 0; t < 40000; t += 500){
+    const v = document.querySelector("#MediaViewer, .MediaViewer");
+    if(v){ const im = [...v.querySelectorAll("img")].filter(i => i.src.startsWith("blob:")).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
+      if(im && im.naturalWidth > 1000){ if(im.naturalWidth === last){ best = im; break; } last = im.naturalWidth; } }
+    await sleep2(500);
+  }
+  if(!best){
+    const v = document.querySelector("#MediaViewer, .MediaViewer");
+    if(v) best = [...v.querySelectorAll("img")].filter(i => i.src.startsWith("blob:")).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
+  }
+  let img = "";
+  if(best){ const b = await (await fetch(best.src)).blob();
+    img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
+  document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+  return img ? {status: "done", img, w: best.naturalWidth, h: best.naturalHeight} : {status: "wait"};
+}
+function gridPeek(after){
+  const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
+  if(ms.find(m => m.querySelector(".File, .media-inner, img.full-media"))) return {status: "ready"};
+  for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
+    if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
+  return {status: "wait"};
+}
+async function tgOpen(chat){
+  const wait = async (fn, ms) => { for(let t = 0; t < ms; t += 250){ const v = fn(); if(v) return v; await new Promise(r => setTimeout(r, 250)); } return null; };
+  if(!await wait(() => document.querySelector("#LeftColumn"), 30000)) return {status: "login"};
+  const title = () => ((document.querySelector(".MiddleHeader .fullName, .ChatInfo .fullName") || {}).textContent || "").trim();
+  const norm = s => (s || "").trim().replace(/^@/, "").toLowerCase();
+  if(window.__sbBotHash && location.hash === window.__sbBotHash && document.querySelector("#editable-message-text")) return {status: "ok", title: title()};
+  if(chat){
+    // find the chat through Telegram's own search: by @username or by name; the first match is the person's own chat
+    const want = norm(chat);
+    const inp = await wait(() => document.querySelector("#telegram-search-input"), 10000);
+    if(!inp) return {status: "nochat"};
+    for(let k = 0; k < 5; k++){
+      inp.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, want);
+      inp.dispatchEvent(new Event("input", {bubbles: true}));
+      await new Promise(r => setTimeout(r, 900));
+      if(inp.value === want) break;
+    }
+    const results = () => [...document.querySelectorAll("#LeftColumn .LeftSearch .ListItem, #LeftColumn .search-content .ListItem")];
+    const item = await wait(() => { const r = results(); if(!r.length) return null;
+      // Telegram puts the exact @username match first; a visible handle that matches exactly wins too
+      return r.find(e => norm((e.querySelector(".status, .subtitle, .handle") || {}).textContent) === want) || r[0]; }, 8000);
+    if(!item) return {status: "nochat"};
+    const name = ((item.querySelector(".fullName, h3, .title") || {}).textContent || "").trim();
+    const b = item.querySelector(".ListItem-button") || item; b.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); b.click();
+    if(!await wait(() => document.querySelector("#editable-message-text") && title() === name, 8000)) return {status: "nochat"};
+  }
+  window.__sbBotHash = location.hash;
+  return {status: "ok", title: title()};
+}
+async function tgMedia(op, after, id){
+  const sleep2 = ms => new Promise(r => setTimeout(r, ms));
+  const hashOf = im => { try{ const c = document.createElement("canvas"); c.width = 9; c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 9, 8);
+    const d = x.getImageData(0, 0, 9, 8).data; let h = ""; for(let y = 0; y < 8; y++) for(let k = 0; k < 8; k++){ const i = (y * 9 + k) * 4, j = i + 4; h += (d[i] + d[i+1] + d[i+2]) > (d[j] + d[j+1] + d[j+2]) ? "1" : "0"; } return h; }catch(e){ return ""; } };
+  const bot = () => [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > (after || 0) && !m.classList.contains("own"));
+  const ids = () => [...document.querySelectorAll(".Message[data-message-id]")].map(m => +m.dataset.messageId);
+  const list = document.querySelector(".MessageList");
+  const reach = async want => { for(let k = 0; k < (want ? 40 : 6) && list; k++){ const v = ids(); if(!v.length || Math.min(...v) <= want) return; list.scrollTop = 0; await sleep2(900); } };
+  if(op === "list"){
+    // older answers are not on screen until the chat is scrolled up to them
+    await reach(after || 0);
+    const out = [];
+    for(const m of bot()){
+      const isVid = !!m.querySelector(".message-media-duration") && !!m.querySelector(".media-inner");
+      const isAud = !!m.querySelector(".Audio, audio");
+      if(!isVid && !isAud) continue;
+      let th = m.querySelector(".EmbeddedMessage img");
+      if(m.querySelector(".EmbeddedMessage.with-thumb, .EmbeddedMessage") && (!th || !th.complete || !th.naturalWidth)){
+        m.scrollIntoView({block: "center"});
+        for(let t = 0; t < 2500; t += 250){ th = m.querySelector(".EmbeddedMessage img"); if(th && th.complete && th.naturalWidth) break; await sleep2(250); }
+      }
+      const quote = ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 200);
+      out.push({id: +m.dataset.messageId, kind: isVid ? "video" : "audio", dur: ((m.querySelector(".message-media-duration") || {}).innerText || "").trim(), hash: th && th.complete ? hashOf(th) : "", quote});
+    }
+    return {status: "ok", items: out};
+  }
+  let m = document.querySelector('.Message[data-message-id="' + id + '"]');
+  if(!m){ await reach(id); m = document.querySelector('.Message[data-message-id="' + id + '"]'); }
+  if(!m) return {status: "gone"};
+  m.scrollIntoView({block: "center"}); await sleep2(500);
+  let src = "";
+  if(m.querySelector(".message-media-duration")){
+    const mi = m.querySelector(".media-inner"); mi.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); mi.click();
+    for(let t = 0; t < 10000 && !src; t += 250){ const v = document.querySelector("#MediaViewer video, .MediaViewer video"); if(v && v.src) src = v.src; else await sleep2(250); }
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+  }else{
+    const b = m.querySelector(".Audio .toggle-play, .Audio button, .Audio .Button"); if(b) b.click();
+    for(let t = 0; t < 10000 && !src; t += 250){ const a = [...document.querySelectorAll("audio")].find(a => a.src && /progressive|blob:/.test(a.src)); if(a){ src = a.src; a.pause(); } else await sleep2(250); }
+    const b2 = m.querySelector(".Audio .toggle-play, .Audio button, .Audio .Button"); if(b2) b2.click();
+  }
+  if(!src) return {status: "nofile"};
+  // Telegram streams files in pieces; ask for every piece and glue them together
+  const parts = []; let pos = 0, total = Infinity, type = "";
+  while(pos < total){
+    const r = await fetch(src, {headers: {Range: "bytes=" + pos + "-"}});
+    if(r.status === 200){ const b = await r.blob(); parts.push(b); type = b.type; break; }
+    const cr = r.headers.get("content-range") || ""; const mm = cr.match(/\/(\d+)/); if(mm) total = +mm[1];
+    type = r.headers.get("content-type") || type;
+    const buf = await r.arrayBuffer(); if(!buf.byteLength) break; parts.push(buf); pos += buf.byteLength;
+  }
+  const blob = new Blob(parts, {type: type || (m.querySelector(".message-media-duration") ? "video/mp4" : "audio/mpeg")});
+  const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+  return {status: "ok", data, size: blob.size};
+}
+async function grab(){
+  try{
+    const base = (location.pathname.match(/^\/u\/\d+/) || [""])[0];
+    const at = (window.WIZ_global_data || {}).SNlM0e || "";
+    let m = location.pathname.match(/\/share\/([0-9a-f]{8,})/), rpc, arg;
+    if(m){ rpc = "ujx1Bf"; arg = [null, m[1]]; }
+    else{
+      m = location.pathname.match(/\/([0-9a-f]{12,})\/?$/);
+      if(!m) return {err: "nobook"};
+      rpc = "hNvQHb"; arg = ["c_" + m[1], 10, null, 1, [0], [4], null, 1];
+    }
+    const body = new URLSearchParams({"f.req": JSON.stringify([[[rpc, JSON.stringify(arg), null, "generic"]]]), at});
+    const r = await fetch(base + "/_/BardChatUi/data/batchexecute?rpcids=" + rpc + "&rt=c", {method: "POST", body, headers: {"content-type": "application/x-www-form-urlencoded;charset=UTF-8"}});
+    const t = await r.text();
+    if(!t.includes("lh3.googleusercontent")) return {err: "nodata"};
+    return {raw: t};
+  }catch(e){ return {err: "err"}; }
+}
+/* ---------- talking to the shell ---------- */
+const inFrame = window.parent !== window;
+let shellVer = document.documentElement.dataset.sbShell || "";
+SB.shell = () => shellVer || document.documentElement.dataset.sbShell || "";
+// one request to the shell; "dead" if it does not answer (extension reloaded: the page needs F5)
+SB.call = (q, ms) => new Promise(ok => {
+  const id = Math.random().toString(36).slice(2);
+  const src = inFrame ? window.parent : window;
+  let tm = null;
+  const f = e => { if(e.source === src && e.data && e.data.sbCallRes && e.data.sbCallRes.id === id){ removeEventListener("message", f); clearTimeout(tm); ok(e.data.sbCallRes.res || {err: "dead"}); } };
+  addEventListener("message", f);
+  tm = setTimeout(() => { removeEventListener("message", f); ok({err: "dead"}); }, ms || 15 * 60000);
+  const msg = {sbCall: Object.assign({}, q, {id})};
+  if(inFrame) window.parent.postMessage(msg, "*"); else window.postMessage(msg, location.origin);
+});
+// run one of the functions above in a tab
+const run = (fn, args, where) => SB.call(Object.assign({op: "run", code: fn.toString(), args}, where));
+const tgTab = {find: TG_FIND};
+// shell problems turn into the statuses the page already knows (+ us_off / us_old: the user scripts switch)
+const bad = r => /^us_/.test(r.err) ? r.err : r.err === "dead" ? "dead" : null;
+SB.state = () => SB.call({op: "state"}, 5000);
+
+/* ---------- the order of steps (was background.js of the extension) ---------- */
+async function send(msg){
+  const g = await SB.call({op: "get", keys: ["sbSettings"]});
+  const sbSettings = (g.data && g.data.sbSettings) || {};
+  const autoSend = msg.force || sbSettings.tgAuto !== false;
+  // reuses an open Telegram tab and brings it to the front, opens one if there is none
+  const r = await run(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: TG, show: true});
+  if(r.ok) return r.result || {status: "err"};
+  return {status: bad(r) || "err"};
+}
+async function poll(msg){
+  // Telegram draws new messages only while its tab is on screen: keep it in front for the whole wait
+  const pk = await run(gridPeek, [msg.after || 0], Object.assign({show: true, settle: 1500}, tgTab));
+  if(!pk.ok) return {status: bad(pk) || (pk.err === "notab" ? "login" : "wait")};
+  const peek = pk.result;
+  if(!peek || peek.status === "wait") return {status: "wait"};
+  if(peek.status === "busy") return peek;
+  const op = await run(tgOpen, [BOT], tgTab);
+  if(!op.ok || !op.result || op.result.status !== "ok") return {status: (!op.ok && bad(op)) || "wait"};
+  const r = await run(gridPoll, [msg.after || 0], tgTab);
+  if(!r.ok) return {status: bad(r) || "wait"};
+  return r.result || {status: "wait"};
+}
+async function media(msg){
+  const op = await run(tgOpen, [BOT], tgTab);
+  if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
+  if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
+  const r = await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], tgTab);
+  if(!r.ok) return {status: bad(r) || "err"};
+  return r.result || {status: "err"};
+}
+// when the whole job is done: back to the book page
+const back = () => SB.call({op: "show", sender: true}).then(() => ({status: "ok"}), () => ({status: "ok"}));
+
+// The page asks with the same messages as before ({sbTg}, {sbGrid}, {sbMedia}); with the shell they are answered here.
+// With an old extension (no shell mark on the page) its own bridge.js answers them, as before.
+if(!inFrame){
+  const on = (key, fn) => addEventListener("message", e => {
+    if(e.source !== window || !e.data || !e.data[key] || !SB.shell()) return;
+    fn(e.data[key]);
+  });
+  const reply = (key, id, v) => window.postMessage({[key]: v, id}, location.origin);
+  on("sbTg", q => send({img: q.img, text: q.text}).then(r => reply("sbTgStatus", q.id, (r && r.status) || "err"), () => reply("sbTgStatus", q.id, "err")));
+  on("sbGrid", q => {
+    const p = q.back ? back() : q.poll ? poll({after: q.after}).catch(() => ({status: "wait"})) : send({img: q.img, text: q.text, force: true}).catch(() => ({status: "err"}));
+    p.then(r => reply("sbGridStatus", q.id, r || {status: "err"}));
+  });
+  on("sbMedia", q => {
+    const p = q.text ? send({force: true, img: "", text: q.text}) : media({op: q.op, after: q.after, id: q.mid});
+    p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
+  });
+}
+
+/* ---------- popup: take the book from the open Gemini tab (was popup.js + background.js) ---------- */
+// status codes for the popup: loading / notGemini / nobook / nodata / err / us_off / us_old
+SB.grabBook = async (settings, say) => {
+  if(!inFrame) return say("standalone");
+  say("loading");
+  const r = await run(grab, [], {active: true, match: GEMINI});
+  if(!r.ok) return say(bad(r) || (r.err === "nomatch" || r.err === "notab" ? "notGemini" : "err"));
+  const res = r.result;
+  if(!res || !res.raw) return say((res && res.err) || "err");
+  // book pictures in a person's own chat sit behind their sign-in and a redirect, so the extension downloads them itself
+  const flat = res.raw.replace(/\\+\//g, "/");
+  const urls = [...new Set((flat.match(/https:\/\/lh3\.googleusercontent\.com\/gg[A-Za-z0-9_\-\/]*/g) || []).map(u => u + "=s0"))];
+  const t = r.tab || {};
+  // the shell downloads the pictures and opens the site, so closing the popup doesn't break anything
+  SB.call({op: "handoff", url: "https://book.pomoshnik.ai/?from=ext", urls, cred: ["include", "omit"], type: "^image/", conc: 4,
+    data: {raw: res.raw, settings, title: (t.title || "").replace(/\s*[-–]\s*Google Gemini\s*$/i, "").replace(/^Gemini$/, ""), url: (t.url || "").split("?")[0]}});
+};
+if(inFrame) addEventListener("message", e => { if(e.source === window.parent && e.data && typeof e.data.sbShell === "string") shellVer = e.data.sbShell; });
+})();
