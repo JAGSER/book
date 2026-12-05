@@ -646,7 +646,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "2.8", EXT_VER = "2.8";
+const SITE_VER = "2.9", EXT_VER = "2.9";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
@@ -857,7 +857,7 @@ const extAsk = (key, ans, q, ms) => new Promise(ok => { const id = Math.random()
   const f = e => { if(e.source === window && e.data && e.data[ans] && e.data.id === id) fin(e.data[ans]); };
   const tm = setTimeout(() => fin({status: "dead"}), ms);
   addEventListener("message", f); window.postMessage({[key]: Object.assign({id}, q)}, location.origin); });
-const gridAsk = q => extAsk("sbGrid", "sbGridStatus", q, q.poll ? 120000 : 240000);
+const gridAsk = q => extAsk("sbGrid", "sbGridStatus", q, 600000);
 let gridBusy = false, impAbort = false;
 const NANO_SHEET = "/imagen These are all the pages of one illustrated children's book. Draw a clean character reference sheet: every recurring character of the book drawn once, full body, front view, standing side by side on a plain white background, in the same art style as the book but more detailed and beautiful, with consistent proportions and heights. No text, no names, no labels. --ar 16:9 --size 2k --nocompress";
 const NANO_PAGE = "/imagen Redraw the first image. Keep exactly the same scene, composition, camera angle, poses, actions and background. Make every character look exactly like on the character reference sheet (the second image): same face, eyes, hair, skin, clothes, body proportions and height. Make the illustration richer, more detailed and beautiful in one consistent style. No text. --ar 9:16 --size 2k --nocompress";
@@ -927,10 +927,11 @@ async function improvePictures(){
       await saveImproved(list, parts);
     }
     if(impAbort) throw new Error(tx("impStopped"));
+    // only after the whole job is done the bot goes back to its usual model; on an error it stays on Nano Banana
+    if(switched){ try{ await mediaAsk({text: "/set image_model gpt-image-2.6-sunburst"}); }catch(e){} switched = false; }
     setProg(1, tx("gridDone")); toast(tx("gridDone"));
   }catch(e){ const m = (e && e.message) || tx("tg_err"); toast(m); setProg(1, m); }
   finally{
-    if(switched) try{ await mediaAsk({text: "/set image_model gpt-image-2.6-sunburst"}); }catch(e){}
     gridBusy = false; b.classList.remove("busy"); b.disabled = false; $("#impStop").hidden = true;
   }
 }
