@@ -646,7 +646,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "2.9", EXT_VER = "2.9";
+const SITE_VER = "3.0", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
@@ -932,6 +932,8 @@ async function improvePictures(){
     setProg(1, tx("gridDone")); toast(tx("gridDone"));
   }catch(e){ const m = (e && e.message) || tx("tg_err"); toast(m); setProg(1, m); }
   finally{
+    // Telegram stayed in front while the bot was drawing: come back to the book page
+    try{ await gridAsk({back: true}); }catch(e){}
     gridBusy = false; b.classList.remove("busy"); b.disabled = false; $("#impStop").hidden = true;
   }
 }
