@@ -137,6 +137,12 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .ready{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .ready .grow{flex:1;min-width:240px}
 .ghost{background:transparent;border-style:dashed;color:var(--muted)}
+.booklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.bk{position:relative;border:2px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:var(--ink)}
+.bk img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--code-bg)}
+.bk .bt{padding:6px 10px 2px;font-weight:800;font-size:14px;line-height:1.25}
+.bk .bd{padding:0 10px 8px;font-size:12px;color:var(--muted)}
+.bk .bx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:26px;text-align:center;cursor:pointer;padding:0}
 .morebox{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .langsw{display:inline-flex;border:2px solid var(--line);border-radius:999px;background:var(--paper);padding:3px;gap:2px;align-self:flex-start}
 .toprow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;align-self:flex-start}
@@ -204,6 +210,11 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <button class="primary" id="keySave" data-i18n="saveKey">Save key</button>
       <button id="keyForget" hidden data-i18n="remove">Remove</button>
     </div>
+  </section>
+
+  <section class="panel" id="booksPanel" hidden>
+    <h2 style="font-size:20px" data-i18n="myBooks">📚 My books</h2>
+    <div class="booklist" id="bookList"></div>
   </section>
 
   <details class="more" id="otherWays"><summary data-i18n="otherWays">Other ways: book link or PDF</summary>
@@ -291,7 +302,7 @@ const G = {veo:false, voice:false, p:{noNarrator:false,noMusic:false,manyScenes:
 
 /* ---------- language ---------- */
 const T = {
-en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",guideTitle:"How it works",g1:"Download and install the extension (the big button below).",g2:"In the extension press \"Make a book in Gemini\" and make a book.",g3:"When the book is ready, press \"Send book\" in the extension.",g4:"The book opens here. Under the scene you need press \"To Telegram\".",guideSkip:"Got it, hide",addrHint:"click to copy",addrCopied:"✓ Copied. Paste it into Chrome's address bar and press Enter",verSite:"Version {v}",verExt:"Extension {v}",verNoExt:"Extension not installed",verOld:"Extension {v}, new version {n} available: download it below",allShort:"All pages already read in 15 seconds or less",toTg:"✈ To Telegram",tgNoExt:"Install the extension first (top of the page)",tg_sent:"Sent to Telegram",tg_inserted:"Added to the Telegram chat, press Send there",tg_login:"Sign in to Telegram in this Chrome (web.telegram.org) and press again",tg_nochat:"Open the needed chat in Telegram and press again. Next time it opens by itself",tg_err:"Couldn't send to Telegram. Try again",dlCopied:"✓ The address chrome://extensions is copied. Unzip the downloaded file, paste the address into Chrome's address bar and press Enter.",dlNoCopy:"Unzip the downloaded file, then type chrome://extensions into Chrome's address bar.",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
+en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one click.",instTitle:"Install the extension",inst1:"Download the extension and unzip it.",inst2:"In Chrome open",inst3:"Turn on \"Developer mode\" at the top right.",inst4:"Press \"Load unpacked\" and choose the Storybook Splitter folder.",instThen:"Then open a book in Gemini, press the extension icon and \"Send book\".",instDl:"⬇ Download extension",myBooks:"📚 My books",bookDel:"Delete this book from the list?",guideTitle:"How it works",g1:"Download and install the extension (the big button below).",g2:"In the extension press \"Make a book in Gemini\" and make a book.",g3:"When the book is ready, press \"Send book\" in the extension.",g4:"The book opens here. Under the scene you need press \"To Telegram\".",guideSkip:"Got it, hide",addrHint:"click to copy",addrCopied:"✓ Copied. Paste it into Chrome's address bar and press Enter",verSite:"Version {v}",verExt:"Extension {v}",verNoExt:"Extension not installed",verOld:"Extension {v}, new version {n} available: download it below",allShort:"All pages already read in 15 seconds or less",toTg:"✈ To Telegram",tgNoExt:"Install the extension first (top of the page)",tg_sent:"Sent to Telegram",tg_inserted:"Added to the Telegram chat, press Send there",tg_login:"Sign in to Telegram in this Chrome (web.telegram.org) and press again",tg_nochat:"Open the needed chat in Telegram and press again. Next time it opens by itself",tg_err:"Couldn't send to Telegram. Try again",dlCopied:"✓ The address chrome://extensions is copied. Unzip the downloaded file, paste the address into Chrome's address bar and press Enter.",dlNoCopy:"Unzip the downloaded file, then type chrome://extensions into Chrome's address bar.",otherWays:"Other ways: book link or PDF",setupAll:"Adjust all pages",more:"More ▾",bookPages:"Book · {n} pages",bookLoading:"Loading the book",
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
@@ -319,7 +330,7 @@ en:{lede:"A Gemini storybook turns into pictures and ready video prompts in one 
  e_unavailable:"Add your Claude API key at the top first",e_bad_key:"The API key doesn't work. Check it at the top",e_no_credit:"Your API balance is empty",
  e_overloaded:"Claude is busy right now. Try again in a minute",e_network:"No connection to Claude. Check the internet",
  e_invalid_json:"Claude answered in a wrong format. Try again",e_other:"Claude didn't answer. Try again"},
-ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",guideTitle:"Как это работает",g1:"Скачайте и установите расширение (большая кнопка ниже).",g2:"В расширении нажмите «Сделать книгу в Gemini» и сделайте книгу.",g3:"Когда книга готова, нажмите в расширении «Перенести книгу».",g4:"Книга откроется здесь. Под нужной сценой нажмите «В Telegram».",guideSkip:"Понятно, скрыть",addrHint:"нажмите, чтобы скопировать",addrCopied:"✓ Скопировано. Вставьте в адресную строку Chrome и нажмите Enter",verSite:"Версия {v}",verExt:"Расширение {v}",verNoExt:"Расширение не установлено",verOld:"Расширение {v}, есть новая версия {n}: скачайте её ниже",allShort:"Все страницы и так читаются не дольше 15 секунд",toTg:"✈ В Telegram",tgNoExt:"Сначала установите расширение (вверху страницы)",tg_sent:"Отправлено в Telegram",tg_inserted:"Вставлено в чат Telegram, нажмите там «Отправить»",tg_login:"Войдите в Telegram в этом Chrome (web.telegram.org) и нажмите ещё раз",tg_nochat:"Откройте нужный чат в Telegram и нажмите ещё раз. В следующий раз он откроется сам",tg_err:"Не получилось отправить в Telegram. Попробуйте ещё раз",dlCopied:"✓ Адрес chrome://extensions скопирован. Распакуйте скачанный архив, вставьте адрес в адресную строку Chrome и нажмите Enter.",dlNoCopy:"Распакуйте скачанный архив и введите chrome://extensions в адресную строку Chrome.",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
+ru:{lede:"Книга из Gemini превращается в картинки и готовые промпты для видео одной кнопкой.",instTitle:"Установить расширение",inst1:"Скачайте расширение и распакуйте архив.",inst2:"Откройте в Chrome адрес",inst3:"Справа вверху включите «Режим разработчика».",inst4:"Нажмите «Загрузить распакованное» и выберите папку Storybook Splitter.",instThen:"Дальше: откройте книгу в Gemini, нажмите значок расширения и «Перенести книгу».",instDl:"⬇ Скачать расширение",myBooks:"📚 Мои книги",bookDel:"Удалить эту книгу из списка?",guideTitle:"Как это работает",g1:"Скачайте и установите расширение (большая кнопка ниже).",g2:"В расширении нажмите «Сделать книгу в Gemini» и сделайте книгу.",g3:"Когда книга готова, нажмите в расширении «Перенести книгу».",g4:"Книга откроется здесь. Под нужной сценой нажмите «В Telegram».",guideSkip:"Понятно, скрыть",addrHint:"нажмите, чтобы скопировать",addrCopied:"✓ Скопировано. Вставьте в адресную строку Chrome и нажмите Enter",verSite:"Версия {v}",verExt:"Расширение {v}",verNoExt:"Расширение не установлено",verOld:"Расширение {v}, есть новая версия {n}: скачайте её ниже",allShort:"Все страницы и так читаются не дольше 15 секунд",toTg:"✈ В Telegram",tgNoExt:"Сначала установите расширение (вверху страницы)",tg_sent:"Отправлено в Telegram",tg_inserted:"Вставлено в чат Telegram, нажмите там «Отправить»",tg_login:"Войдите в Telegram в этом Chrome (web.telegram.org) и нажмите ещё раз",tg_nochat:"Откройте нужный чат в Telegram и нажмите ещё раз. В следующий раз он откроется сам",tg_err:"Не получилось отправить в Telegram. Попробуйте ещё раз",dlCopied:"✓ Адрес chrome://extensions скопирован. Распакуйте скачанный архив, вставьте адрес в адресную строку Chrome и нажмите Enter.",dlNoCopy:"Распакуйте скачанный архив и введите chrome://extensions в адресную строку Chrome.",otherWays:"Другие способы: ссылка на книгу или PDF",setupAll:"Настроить все страницы",more:"Ещё ▾",bookPages:"Книга · страниц: {n}",bookLoading:"Загружаю книгу",
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
@@ -602,7 +613,7 @@ function setProg(frac, msg){ $("#dropHint").removeAttribute("data-i18n"); const 
   const n = cards.length; $("#readyTitle").textContent = n ? tx("bookPages",{n}) : tx("bookLoading"); }
 $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
-const SITE_VER = "1.9", EXT_VER = "1.9";
+const SITE_VER = "2.0", EXT_VER = "2.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt;
   const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0) > (y[i]||0); } return false; };
@@ -746,6 +757,55 @@ addEventListener("message", e => {
   const f = tgWait[e.data.id]; if(f){ delete tgWait[e.data.id]; f(e.data.sbTgStatus); }
 });
 
+/* ---------- my books: every book from the extension is kept in this browser ---------- */
+const bookDB = () => new Promise((ok, no) => { const r = indexedDB.open("sbBooks", 1); r.onupgradeneeded = () => r.result.createObjectStore("books", {keyPath: "id"}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function dbDo(mode, fn){ const db = await bookDB(); return new Promise((ok, no) => { const t = db.transaction("books", mode); const st = t.objectStore("books"); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); }
+async function thumbOf(blob){
+  try{ const im = await createImageBitmap(blob); const k = 240 / im.width; const c = document.createElement("canvas"); c.width = 240; c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .75); }catch(e){ return ""; }
+}
+let curBookId = null;
+async function saveBook(d, s){
+  try{
+    const id = d.url || ("b" + Date.now());
+    const first = cards.find(c => c.blob);
+    const title = (d.title || "").trim() || ((cards[0] && cards[0].text) || "").slice(0, 60) || "Book";
+    const thumb = first ? await thumbOf(first.blob) : "";
+    await dbDo("readwrite", st => st.put({id, title, date: Date.now(), raw: d.raw, imgs: d.imgs || {}, thumb, texts: cards.map(c => c.text), s, voiceDesc}));
+    curBookId = id; listBooks();
+  }catch(e){}
+}
+async function listBooks(){
+  let books = [];
+  try{ books = (await dbDo("readonly", st => st.getAll())) || []; }catch(e){}
+  books.sort((a, b) => b.date - a.date);
+  $("#booksPanel").hidden = !books.length;
+  const L = document.documentElement.lang === "ru" ? "ru-RU" : "en-GB";
+  $("#bookList").innerHTML = "";
+  for(const b of books){
+    const el = document.createElement("div"); el.className = "bk"; el.setAttribute("role", "button"); el.tabIndex = 0;
+    el.innerHTML = `${b.thumb ? `<img alt="" src="${b.thumb}">` : `<img alt="">`}<div class="bt"></div><div class="bd"></div><button class="bx" aria-label="✕">✕</button>`;
+    el.querySelector(".bt").textContent = b.title;
+    el.querySelector(".bd").textContent = new Date(b.date).toLocaleDateString(L, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+    el.onclick = ev => { if(ev.target.closest(".bx")) return; openSaved(b.id); };
+    el.querySelector(".bx").onclick = async () => { if(!confirm(tx("bookDel"))) return; await dbDo("readwrite", st => st.delete(b.id)); listBooks(); };
+    $("#bookList").appendChild(el);
+  }
+}
+async function openSaved(id){
+  const b = await dbDo("readonly", st => st.get(id)); if(!b) return;
+  const s = b.s || {};
+  G.veo = !!s.veo; G.p.noNarrator = !!s.noNarrator; G.p.noMusic = !!s.noMusic; G.p.manyScenes = !!s.manyScenes; G.voice = false;
+  await showBook(b.raw, b.imgs);
+  (b.texts || []).forEach((t, i) => { if(cards[i] && typeof t === "string") cards[i].text = t; });
+  if(b.voiceDesc){ voiceDesc = b.voiceDesc; G.voice = true; all().forEach(c => c.voice = true);
+    if(s.voiceIdea) $("#voiceShort").value = s.voiceIdea; const vd = $("#voiceDesc"); vd.value = voiceDesc; vd.hidden = false; $("#voiceRow").hidden = false; }
+  all().forEach(c => refresh(c, true)); refreshAll(); setProg(1, tx("autoDone"));
+  curBookId = id;
+  $("#pages").scrollIntoView({behavior: "smooth", block: "start"});
+}
+listBooks().then(() => { if(location.hash === "#books" && !$("#booksPanel").hidden) $("#booksPanel").scrollIntoView({block: "start"}); });
+
 /* ---------- book from the Chrome extension: load and process in one go ---------- */
 let extBusy = false;
 async function makeVoice(idea){
@@ -775,7 +835,8 @@ async function autoBook(d){
       G.voice = true; all().forEach(c => c.voice = true);
     }
     refreshAll(); setProg(1, tx("autoDone")); toast(tx("autoDone"));
-  }catch(e){ refreshAll(); setProg(1, errText(e)); toast(errText(e)); }
+    await saveBook(d, s);
+  }catch(e){ refreshAll(); setProg(1, errText(e)); toast(errText(e)); if(cards.length) await saveBook(d, s); }
   finally{ extBusy = false; }
 }
 addEventListener("message", e => {
