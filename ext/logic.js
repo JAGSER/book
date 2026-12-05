@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "4.0";
+SB.ver = "4.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -92,34 +92,45 @@ async function tgSend(img, text, autoSend, chat){
   }
   return {status: autoSend ? "sent" : "inserted", title: title(), before};
 }
-async function gridPoll(after){
+async function gridPoll(after, last){
   const sleep2 = ms => new Promise(r => setTimeout(r, ms));
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
-  const mm = ms.find(m => m.querySelector(".File, .media-inner, img.full-media"));
+  const media = ms.filter(m => m.querySelector(".File, .media-inner, img.full-media"));
+  // last = true: the newest picture from the bot (an answer that is already in the chat), otherwise the first one after our message
+  const mm = last ? media[media.length - 1] : media[0];
   if(!mm){
     for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
       if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
     return {status: "wait"};
   }
-  const target = mm.querySelector(".File .file-preview, .File .file-icon-container, .File, .media-inner, img.full-media");
-  target.scrollIntoView({block: "center"}); await sleep2(400);
-  target.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); target.click();
-  let best = null, last = 0;
-  for(let t = 0; t < 40000; t += 500){
-    const v = document.querySelector("#MediaViewer, .MediaViewer");
+  const viewer = () => document.querySelector("#MediaViewer, .MediaViewer");
+  // a picture sent as a file (--nocompress) gets its thumbnail only once the message is on screen; a click on the thumbnail opens the viewer
+  mm.scrollIntoView({block: "center"});
+  // for a file the viewer opens from the eye icon on its thumbnail; a photo opens from the photo itself
+  const pick = () => mm.querySelector(".File .icon-eye, .File .action-icon") || mm.querySelector(".File") ? mm.querySelector(".File .icon-eye, .File .action-icon") : mm.querySelector(".media-inner, img.full-media");
+  for(let t = 0; t < 4000 && !pick(); t += 250) await sleep2(250);
+  await sleep2(400);
+  for(let k = 0; k < 3 && !viewer(); k++){
+    const target = pick() || mm.querySelector(".File");
+    target.scrollIntoView({block: "center"});
+    target.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); target.click();
+    for(let t = 0; t < 3000 && !viewer(); t += 250) await sleep2(250);
+  }
+  if(!viewer()) return {status: "noview"};
+  let best = null, lastW = 0;
+  for(let t = 0; t < 60000; t += 500){
+    const v = viewer();
     if(v){ const im = [...v.querySelectorAll("img")].filter(i => i.src.startsWith("blob:")).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
-      if(im && im.naturalWidth > 1000){ if(im.naturalWidth === last){ best = im; break; } last = im.naturalWidth; } }
+      if(im && im.naturalWidth > 1000){ if(im.naturalWidth === lastW){ best = im; break; } lastW = im.naturalWidth; } }
     await sleep2(500);
   }
-  if(!best){
-    const v = document.querySelector("#MediaViewer, .MediaViewer");
-    if(v) best = [...v.querySelectorAll("img")].filter(i => i.src.startsWith("blob:")).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
-  }
+  if(!best){ const v = viewer(); if(v) best = [...v.querySelectorAll("img")].filter(i => i.src.startsWith("blob:")).sort((a, b) => b.naturalWidth - a.naturalWidth)[0]; }
   let img = "";
   if(best){ const b = await (await fetch(best.src)).blob();
     img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
-  document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
-  return img ? {status: "done", img, w: best.naturalWidth, h: best.naturalHeight} : {status: "wait"};
+  // close only the viewer: Escape with no viewer open would close the chat itself
+  if(viewer()) document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+  return img ? {status: "done", img, w: best.naturalWidth, h: best.naturalHeight, id: +mm.dataset.messageId} : {status: "wait"};
 }
 function gridPeek(after){
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
@@ -271,7 +282,7 @@ async function poll(msg){
   if(peek.status === "busy") return peek;
   const op = await run(tgOpen, [BOT], tgTab);
   if(!op.ok || !op.result || op.result.status !== "ok") return {status: (!op.ok && bad(op)) || "wait"};
-  const r = await run(gridPoll, [msg.after || 0], tgTab);
+  const r = await run(gridPoll, [msg.after || 0, !!msg.last], tgTab);
   if(!r.ok) return {status: bad(r) || "wait"};
   return r.result || {status: "wait"};
 }
@@ -296,7 +307,7 @@ if(!inFrame){
   const reply = (key, id, v) => window.postMessage({[key]: v, id}, location.origin);
   on("sbTg", q => send({img: q.img, text: q.text}).then(r => reply("sbTgStatus", q.id, (r && r.status) || "err"), () => reply("sbTgStatus", q.id, "err")));
   on("sbGrid", q => {
-    const p = q.back ? back() : q.poll ? poll({after: q.after}).catch(() => ({status: "wait"})) : send({img: q.img, text: q.text, force: true}).catch(() => ({status: "err"}));
+    const p = q.back ? back() : q.poll ? poll({after: q.after, last: q.last}).catch(() => ({status: "wait"})) : send({img: q.img, text: q.text, force: true}).catch(() => ({status: "err"}));
     p.then(r => reply("sbGridStatus", q.id, r || {status: "err"}));
   });
   on("sbMedia", q => {
