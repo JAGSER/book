@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "4.1";
+SB.ver = "4.2";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -55,7 +55,26 @@ async function tgSend(img, text, autoSend, chat){
       cap = await wait(() => document.querySelector("#editable-message-text-modal"), 3000);
     }
     if(!cap) return {status: "err"};
-    cap.focus(); document.execCommand("insertText", false, text);
+    // put the caption in and check it is really there: a caption that silently failed would send the picture without the command
+    const chead = (text || "").trim().slice(0, 24);
+    const capHas = () => { const c = document.querySelector("#editable-message-text-modal"); return !chead || (c && (c.innerText || "").includes(chead)); };
+    for(let k = 0; k < 5 && !capHas(); k++){
+      const c = document.querySelector("#editable-message-text-modal") || cap;
+      c.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); c.click(); c.focus();
+      const sel = window.getSelection(); sel.selectAllChildren(c); sel.collapseToEnd();
+      if(k < 3) document.execCommand("insertText", false, text);
+      else{
+        // fallback: a paste of plain text into the caption field
+        const d2 = new DataTransfer(); d2.setData("text/plain", text);
+        c.dispatchEvent(new ClipboardEvent("paste", {clipboardData: d2, bubbles: true, cancelable: true}));
+      }
+      await new Promise(r => setTimeout(r, 500));
+    }
+    if(!capHas()){
+      // never send a bare picture: close the window and report the failure
+      document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+      return {status: "err"};
+    }
     if(autoSend){
       // press Send until the picture window closes: click first, then Enter in the caption
       for(let k = 0; k < 6 && document.querySelector("#editable-message-text-modal"); k++){
@@ -100,7 +119,7 @@ async function gridPoll(after, last){
   const mm = last ? media[media.length - 1] : media[0];
   if(!mm){
     for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
-      if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
+      if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|нельзя|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
     return {status: "wait"};
   }
   const viewer = () => document.querySelector("#MediaViewer, .MediaViewer");
@@ -136,7 +155,7 @@ function gridPeek(after){
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
   if(ms.find(m => m.querySelector(".File, .media-inner, img.full-media"))) return {status: "ready"};
   for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
-    if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
+    if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|нельзя|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
   return {status: "wait"};
 }
 async function tgOpen(chat){
