@@ -236,7 +236,7 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
- linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",
+ linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",linkPrivate:"This is your private chat link, only you can open it. In the book press \"Share book\" and paste the link from there (share.gemini.google/...)",
  dropBig:"Drop your storybook PDF here",dropHint:"or click to choose a file. Large files (200+ MB) take a minute to open.",choosePdf:"Choose PDF",
  forAll:"For all pages",lenFormat:"Length & format",shortAll:"Shorten all to 15 s",veoTpl:"/veo template",addBefore:"Add before text",
  noNarrator:"no narrator",noMusic:"no music",manyScenes:"many scenes",narrator:"Narrator voice (same everywhere)",
@@ -264,7 +264,7 @@ ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая стран
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
- linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",
+ linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",linkPrivate:"Это ссылка на ваш личный чат, её открываете только вы. В книге нажмите «Поделиться книгой» и вставьте ссылку оттуда (share.gemini.google/...)",
  dropBig:"Перетащите сюда PDF-книгу",dropHint:"или нажмите, чтобы выбрать файл. Большие файлы (200+ МБ) открываются около минуты.",choosePdf:"Выбрать PDF",
  forAll:"Для всех страниц",lenFormat:"Длина и формат",shortAll:"Сократить все до 15 с",veoTpl:"шаблон /veo",addBefore:"Добавить перед текстом",
  noNarrator:"без диктора",noMusic:"без музыки",manyScenes:"много сцен",narrator:"Голос диктора (одинаковый везде)",
@@ -606,7 +606,8 @@ function parseBook(raw){
 }
 async function openLink(){
   const link = $("#bookLink").value.trim();
-  if(!/gemini\.google/.test(link)) return toast(tx("linkBad"));
+  if(!/gemini\.google|g\.co\//.test(link)) return toast(tx("linkBad"));
+  if(/gemini\.google\.com\/(gem|app)\//.test(link)){ setProg(0, tx("linkPrivate")); return toast(tx("linkPrivate")); }
   const b = $("#bookGo"); b.classList.add("busy"); b.disabled = true;
   setProg(.05, tx("linkLoading"));
   try{
