@@ -47,7 +47,7 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
   <div class="row"><label for="short" data-t="short">Сократить до 15 секунд</label><input type="checkbox" class="sw" id="short"></div>
   <div class="row"><label for="veo" data-t="veo">Шаблон /veo</label><input type="checkbox" class="sw" id="veo"></div>
   <div class="row"><label for="voice" data-t="voice">Голос диктора</label><input type="checkbox" class="sw" id="voice"></div>
-  <div class="sub" id="voiceSub"><input type="text" id="voiceIdea" spellcheck="false"></div>
+  <div class="sub" id="voiceSub"><select id="voicePreset"></select><input type="text" id="voiceIdea" spellcheck="false" style="margin-top:6px"></div>
   <div class="row"><label for="noNarrator" data-t="noNarrator">Без диктора</label><input type="checkbox" class="sw" id="noNarrator"></div>
   <div class="row"><label for="noMusic" data-t="noMusic">Без музыки</label><input type="checkbox" class="sw" id="noMusic"></div>
   <div class="row"><label for="manyScenes" data-t="manyScenes">Много сцен</label><input type="checkbox" class="sw" id="manyScenes"></div>
@@ -58,11 +58,14 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
 <div class="foot"><a href="https://book.pomoshnik.ai/" target="_blank" data-t="site">Открыть сайт</a><span class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></span></div>
 <script>
 const T = {
-  ru:{tgAuto:"Сразу отправлять в Telegram",make:"✦ Сделать книгу в Gemini",go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
+  ru:{tgAuto:"Сразу отправлять в Telegram",make:"✦ Сделать книгу в Gemini",voiceOwn:"Опишите свой голос",voiceOwnOpt:"✎ Свой голос…",go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
       voiceDef:"взрослый мужской дикторский закадровый голос",loading:"Забираю книгу…",notGemini:"Сначала откройте книгу в Gemini, потом нажмите кнопку",nobook:"На этой странице нет книги. Откройте чат с книгой или ссылку на неё",nodata:"Gemini не отдал книгу. Обновите страницу с книгой и попробуйте ещё раз",err:"Не получилось. Обновите страницу с книгой и попробуйте ещё раз",standalone:"Эта страница работает внутри расширения"},
-  en:{tgAuto:"Send to Telegram right away",make:"✦ Make a book in Gemini",go:"📖 Send book",hint:"Open a book in Gemini and press the button",short:"Shorten to 15 seconds",veo:"/veo template",voice:"Narrator voice",noNarrator:"No narrator",noMusic:"No music",manyScenes:"Many scenes",tr:"Translate",site:"Open site",
+  en:{tgAuto:"Send to Telegram right away",make:"✦ Make a book in Gemini",voiceOwn:"Describe your voice",voiceOwnOpt:"✎ Custom voice…",go:"📖 Send book",hint:"Open a book in Gemini and press the button",short:"Shorten to 15 seconds",veo:"/veo template",voice:"Narrator voice",noNarrator:"No narrator",noMusic:"No music",manyScenes:"Many scenes",tr:"Translate",site:"Open site",
       voiceDef:"adult male off-screen narrator voice",loading:"Getting the book…",notGemini:"Open a book in Gemini first, then press the button",nobook:"There's no book on this page. Open the chat with the book or its link",nodata:"Gemini didn't give the book. Reload the book page and try again",err:"Didn't work. Reload the book page and try again",standalone:"This page works inside the extension"}
 };
+const VOICES = {
+  ru:["взрослый мужской дикторский закадровый голос","тёплый женский голос сказочницы","добрый голос бабушки-рассказчицы","спокойный голос дедушки","звонкий детский голос","весёлый мультяшный голос","таинственный низкий голос"],
+  en:["adult male off-screen narrator voice","warm female storyteller voice","kind grandmother storyteller voice","calm grandfather voice","bright child's voice","cheerful cartoon voice","mysterious deep voice"]};
 const LANGS = ["English","Русский","Bahasa Melayu","Bahasa Indonesia","Español","Deutsch","Français","Italiano","Português","Türkçe","中文","日本語","한국어"];
 const $ = s => document.querySelector(s);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -75,7 +78,9 @@ function ui(){
   document.documentElement.lang = L;
   document.querySelectorAll("[data-t]").forEach(el => { if(T[L][el.dataset.t]) el.textContent = T[L][el.dataset.t]; });
   document.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l===L));
-  $("#voiceIdea").placeholder = T[L].voiceDef;
+  $("#voiceIdea").placeholder = T[L].voiceOwn;
+  $("#voicePreset").innerHTML = VOICES[L].map((v,i) => `<option value="${i}">${v}</option>`).join("") + `<option value="own">${T[L].voiceOwnOpt}</option>`;
+  $("#voicePreset").value = S.voicePreset == null ? "0" : String(S.voicePreset);
 }
 function load(){
   Object.keys(DEF).forEach(k => $("#"+k).checked = !!S[k]);
@@ -83,10 +88,10 @@ function load(){
   $("#lang").value = S.lang || "English";
   subs();
 }
-function subs(){ $("#voiceSub").hidden = !$("#voice").checked; $("#trSub").hidden = !$("#tr").checked; }
+function subs(){ $("#voiceIdea").hidden = $("#voicePreset").value !== "own"; $("#voiceSub").hidden = !$("#voice").checked; $("#trSub").hidden = !$("#tr").checked; }
 function save(){
   Object.keys(DEF).forEach(k => S[k] = $("#"+k).checked);
-  S.voiceIdea = $("#voiceIdea").value.trim(); S.lang = $("#lang").value;
+  S.voiceIdea = $("#voiceIdea").value.trim(); S.voicePreset = $("#voicePreset").value; S.lang = $("#lang").value;
   store.set("extSettings", JSON.stringify(S)); subs(); share();
 }
 function share(){ if(window.parent !== window) window.parent.postMessage({sbSettings: S}, "*"); }
@@ -96,7 +101,8 @@ function status(code, bad){ const s = $("#status"); s.textContent = T[L][code] |
 $("#go").onclick = () => {
   if(window.parent === window) return status("standalone", true);
   save();
-  const out = Object.assign({}, S, {voiceIdea: S.voiceIdea || T[L].voiceDef});
+  const pv = S.voicePreset == null ? "0" : String(S.voicePreset);
+  const out = Object.assign({}, S, {voiceIdea: pv === "own" ? (S.voiceIdea || T[L].voiceDef) : (VOICES[L][+pv] || T[L].voiceDef)});
   status("loading");
   window.parent.postMessage({sbGo: out}, "*");
 };
