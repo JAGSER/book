@@ -22,7 +22,7 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
 #status{min-height:20px;margin:8px 2px 10px;color:var(--muted);font-size:13px}
 #status.err{color:var(--berry)}
 .box{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:6px 12px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row label{flex:1;cursor:pointer}
 .sw{appearance:none;width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s}
@@ -32,7 +32,7 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
 .sub{padding:0 0 8px;border-bottom:1px solid var(--line)}
 .sub input,.sub select{width:100%;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;background:var(--bg);color:var(--ink)}
 .sub[hidden]{display:none}
-.foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
 .foot a{color:var(--muted)}
 .lang button{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:0 3px}
 .lang button[aria-pressed="true"]{color:var(--ink);font-weight:800}
@@ -55,17 +55,19 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
   <div class="sub" id="trSub"><select id="lang"></select></div>
   <div class="row"><label for="tgAuto" data-t="tgAuto">Сразу отправлять в Telegram</label><input type="checkbox" class="sw" id="tgAuto"></div>
 </div>
-<div class="foot"><a href="https://book.pomoshnik.ai/" target="_blank" data-t="site">Открыть сайт</a><span class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></span></div>
+<div class="foot"><a href="https://book.pomoshnik.ai/" target="_blank" data-t="site">Открыть сайт</a><span id="ver"></span><span class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></span></div>
 <script>
 const T = {
-  ru:{tgAuto:"Сразу отправлять в Telegram",make:"✦ Сделать книгу в Gemini",voiceOwn:"Опишите свой голос",voiceOwnOpt:"✎ Свой голос…",go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
+  ru:{tgAuto:"Сразу отправлять в Telegram",make:"✦ Сделать книгу в Gemini",ver:"Версия {v}",verOld:"Версия {v} · есть {n}, скачайте на сайте",voiceOwn:"Опишите свой голос",voiceOwnOpt:"✎ Свой голос…",go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
       voiceDef:"взрослый мужской дикторский закадровый голос",loading:"Забираю книгу…",notGemini:"Сначала откройте книгу в Gemini, потом нажмите кнопку",nobook:"На этой странице нет книги. Откройте чат с книгой или ссылку на неё",nodata:"Gemini не отдал книгу. Обновите страницу с книгой и попробуйте ещё раз",err:"Не получилось. Обновите страницу с книгой и попробуйте ещё раз",standalone:"Эта страница работает внутри расширения"},
-  en:{tgAuto:"Send to Telegram right away",make:"✦ Make a book in Gemini",voiceOwn:"Describe your voice",voiceOwnOpt:"✎ Custom voice…",go:"📖 Send book",hint:"Open a book in Gemini and press the button",short:"Shorten to 15 seconds",veo:"/veo template",voice:"Narrator voice",noNarrator:"No narrator",noMusic:"No music",manyScenes:"Many scenes",tr:"Translate",site:"Open site",
+  en:{tgAuto:"Send to Telegram right away",make:"✦ Make a book in Gemini",ver:"Version {v}",verOld:"Version {v} · {n} is out, download it on the site",voiceOwn:"Describe your voice",voiceOwnOpt:"✎ Custom voice…",go:"📖 Send book",hint:"Open a book in Gemini and press the button",short:"Shorten to 15 seconds",veo:"/veo template",voice:"Narrator voice",noNarrator:"No narrator",noMusic:"No music",manyScenes:"Many scenes",tr:"Translate",site:"Open site",
       voiceDef:"adult male off-screen narrator voice",loading:"Getting the book…",notGemini:"Open a book in Gemini first, then press the button",nobook:"There's no book on this page. Open the chat with the book or its link",nodata:"Gemini didn't give the book. Reload the book page and try again",err:"Didn't work. Reload the book page and try again",standalone:"This page works inside the extension"}
 };
 const VOICES = {
   ru:["взрослый мужской дикторский закадровый голос","тёплый женский голос сказочницы","добрый голос бабушки-рассказчицы","спокойный голос дедушки","звонкий детский голос","весёлый мультяшный голос","таинственный низкий голос"],
   en:["adult male off-screen narrator voice","warm female storyteller voice","kind grandmother storyteller voice","calm grandfather voice","bright child's voice","cheerful cartoon voice","mysterious deep voice"]};
+const VER = "1.8";
+let extVer = "";
 const LANGS = ["English","Русский","Bahasa Melayu","Bahasa Indonesia","Español","Deutsch","Français","Italiano","Português","Türkçe","中文","日本語","한국어"];
 const $ = s => document.querySelector(s);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -78,6 +80,7 @@ function ui(){
   document.documentElement.lang = L;
   document.querySelectorAll("[data-t]").forEach(el => { if(T[L][el.dataset.t]) el.textContent = T[L][el.dataset.t]; });
   document.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l===L));
+  showVer();
   $("#voiceIdea").placeholder = T[L].voiceOwn;
   $("#voicePreset").innerHTML = VOICES[L].map((v,i) => `<option value="${i}">${v}</option>`).join("") + `<option value="own">${T[L].voiceOwnOpt}</option>`;
   $("#voicePreset").value = S.voicePreset == null ? "0" : String(S.voicePreset);
@@ -106,7 +109,13 @@ $("#go").onclick = () => {
   status("loading");
   window.parent.postMessage({sbGo: out}, "*");
 };
+function showVer(){
+  const v = extVer || VER, old = extVer && extVer !== VER;
+  const el = $("#ver"); el.textContent = (old ? T[L].verOld : T[L].ver).replace("{v}", v).replace("{n}", VER);
+  el.style.color = old ? "var(--berry)" : ""; el.style.fontWeight = old ? "800" : "";
+}
 addEventListener("message", e => {
+  if(e.data && typeof e.data.sbVer === "string" && e.source === window.parent){ extVer = e.data.sbVer; showVer(); return; }
   if(!e.data || typeof e.data.sbStatus !== "string" || e.source !== window.parent) return;
   status(e.data.sbStatus, e.data.sbStatus !== "loading");
 });
