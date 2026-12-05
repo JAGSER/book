@@ -239,7 +239,7 @@ en:{lede:"Drop a Gemini storybook PDF. Every page splits into its picture and it
  makeBook:"Make a book in Gemini",keyTitle:"Claude API key",saveKey:"Save key",remove:"Remove",
  keyOff:"Text reading, shortening, voice and translation run on Claude Haiku with your key. The key stays in this browser and goes only to Anthropic.",
  keyOn:"Key saved in this browser. Haiku reads the texts and runs the buttons with it.",keySaved:"Saved: sk-ant-…",
- linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",linkClosed:"Google only shows this book to signed-in people. Open it for everyone in Gemini and copy a new link",linkPrivate:"This is your private chat link, only you can open it. In the book press \"Share book\" and paste the link from there (share.gemini.google/...)",
+ linkTitle:"Book link from Gemini",linkHint:"In Gemini open the book, press \"Share book\" and paste the link here. The full text of every page comes in, nothing is cut.",linkGo:"Load book",linkBad:"This doesn't look like a Gemini book link",linkLoading:"Loading the book…",linkFail:"Couldn't load the book. Check that the link is public and try again",linkDone:"{n} pages loaded",autoTr:"Translating…",autoShort:"Shortening to 15 seconds…",autoVoice:"Adding the narrator voice…",autoDone:"Book is ready",linkClosed:"Google only shows this book to signed-in people. Open it for everyone in Gemini and copy a new link",linkPrivate:"This is your private chat link, only you can open it. In the book press \"Share book\" and paste the link from there (share.gemini.google/...)",
  dropBig:"Drop your storybook PDF here",dropHint:"or click to choose a file. Large files (200+ MB) take a minute to open.",choosePdf:"Choose PDF",
  forAll:"For all pages",lenFormat:"Length & format",shortAll:"Shorten all to 15 s",veoTpl:"/veo template",addBefore:"Add before text",
  noNarrator:"no narrator",noMusic:"no music",manyScenes:"many scenes",narrator:"Narrator voice (same everywhere)",
@@ -267,7 +267,7 @@ ru:{lede:"Загрузите PDF-книгу из Gemini. Каждая стран
  makeBook:"Сделать книгу в Gemini",keyTitle:"API-ключ Claude",saveKey:"Сохранить ключ",remove:"Удалить",
  keyOff:"Распознавание текста, сокращение, голос и перевод работают на Claude Haiku с вашим ключом. Ключ хранится только в этом браузере и уходит только в Anthropic.",
  keyOn:"Ключ сохранён в этом браузере. Haiku с ним читает тексты и выполняет команды кнопок.",keySaved:"Сохранён: sk-ant-…",
- linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",linkClosed:"Google показывает эту книгу только тем, кто вошёл в аккаунт. Откройте её для всех в Gemini и скопируйте новую ссылку",linkPrivate:"Это ссылка на ваш личный чат, её открываете только вы. В книге нажмите «Поделиться книгой» и вставьте ссылку оттуда (share.gemini.google/...)",
+ linkTitle:"Ссылка на книгу из Gemini",linkHint:"Откройте книгу в Gemini, нажмите «Поделиться книгой» и вставьте ссылку сюда. Текст каждой страницы придёт целиком, без обрезки.",linkGo:"Загрузить книгу",linkBad:"Это не похоже на ссылку на книгу Gemini",linkLoading:"Загружаю книгу…",linkFail:"Не удалось загрузить книгу. Проверьте, что ссылка общедоступная, и попробуйте ещё раз",linkDone:"Загружено страниц: {n}",autoTr:"Перевожу…",autoShort:"Сокращаю до 15 секунд…",autoVoice:"Добавляю голос диктора…",autoDone:"Книга готова",linkClosed:"Google показывает эту книгу только тем, кто вошёл в аккаунт. Откройте её для всех в Gemini и скопируйте новую ссылку",linkPrivate:"Это ссылка на ваш личный чат, её открываете только вы. В книге нажмите «Поделиться книгой» и вставьте ссылку оттуда (share.gemini.google/...)",
  dropBig:"Перетащите сюда PDF-книгу",dropHint:"или нажмите, чтобы выбрать файл. Большие файлы (200+ МБ) открываются около минуты.",choosePdf:"Выбрать PDF",
  forAll:"Для всех страниц",lenFormat:"Длина и формат",shortAll:"Сократить все до 15 с",veoTpl:"шаблон /veo",addBefore:"Добавить перед текстом",
  noNarrator:"без диктора",noMusic:"без музыки",manyScenes:"много сцен",narrator:"Голос диктора (одинаковый везде)",
@@ -493,29 +493,31 @@ $("#copyAll").onclick = () => {
   if(!t) return toast(tx("loadFirst"));
   copyText(t);
 };
+async function runBatch(list, makePrompt){
+  const res = await askJSON(makePrompt(list.map(c=>c.text)));
+  if(!Array.isArray(res) || res.length!==list.length) throw {code:"shape"};
+  list.forEach((c,i)=>{ if(typeof res[i]==="string" && res[i].trim()){ c.text = res[i].trim(); refresh(c,true);} });
+}
 async function batch(btn, makePrompt){
   const list = all().filter(c=>c.text.trim());
   if(!list.length) return toast(tx("noTexts"));
   btn.classList.add("busy"); btn.disabled = true;
-  try{
-    const res = await askJSON(makePrompt(list.map(c=>c.text)));
-    if(!Array.isArray(res) || res.length!==list.length) throw {code:"shape"};
-    list.forEach((c,i)=>{ if(typeof res[i]==="string" && res[i].trim()){ c.text = res[i].trim(); refresh(c,true);} });
-    toast(tx("done"));
-  }catch(e){ toast(errText(e)); }
+  try{ await runBatch(list, makePrompt); toast(tx("done")); }
+  catch(e){ toast(errText(e)); }
   finally{ btn.classList.remove("busy"); btn.disabled = false; }
 }
-$("#shortAll").onclick = e => batch(e.currentTarget, texts =>
-  `You get a JSON array of storybook page texts. For each one: ${SHORT_RULE}\nReply with only a JSON array of strings, same order and same length (${texts.length}).\n\n${JSON.stringify(texts)}`);
-$("#trAll").onclick = e => batch(e.currentTarget, texts =>
-  `Translate each children's storybook text in this JSON array into ${$("#lang").value}. Keep names, tone and meaning, natural for reading aloud.\nReply with only a JSON array of strings, same order and same length (${texts.length}).\n\n${JSON.stringify(texts)}`);
+const shortAllP = texts => `You get a JSON array of storybook page texts. For each one: ${SHORT_RULE}\nReply with only a JSON array of strings, same order and same length (${texts.length}).\n\n${JSON.stringify(texts)}`;
+const trAllP = (texts, l) => `Translate each children's storybook text in this JSON array into ${l}. Keep names, tone and meaning, natural for reading aloud.\nReply with only a JSON array of strings, same order and same length (${texts.length}).\n\n${JSON.stringify(texts)}`;
+$("#shortAll").onclick = e => batch(e.currentTarget, shortAllP);
+$("#trAll").onclick = e => batch(e.currentTarget, texts => trAllP(texts, $("#lang").value));
+const VOICE_P = idea => `Write a detailed voice direction for an off-screen voiceover narrator of a children's story video, based on this short idea: "${idea}".
+Describe in English, in 2-3 sentences: apparent age and gender, timbre, pitch, pace, emotion and energy, accent or language, clarity and how close to the microphone it sounds. It must work as a consistent voice spec repeated in every video prompt so all clips sound like the same person. No quotes, no lists. Reply with only the description.`;
 $("#voiceGo").onclick = async e => {
   const b = e.currentTarget, idea = $("#voiceShort").value.trim();
   if(!idea) { $("#voiceShort").focus(); return toast(tx("voiceFirst")); }
   b.classList.add("busy"); b.disabled = true;
   try{
-    voiceDesc = await ask(`Write a detailed voice direction for an off-screen voiceover narrator of a children's story video, based on this short idea: "${idea}".
-Describe in English, in 2-3 sentences: apparent age and gender, timbre, pitch, pace, emotion and energy, accent or language, clarity and how close to the microphone it sounds. It must work as a consistent voice spec repeated in every video prompt so all clips sound like the same person. No quotes, no lists. Reply with only the description.`, {cache:false});
+    voiceDesc = await ask(VOICE_P(idea), {cache:false});
     const vd = $("#voiceDesc"); vd.value = voiceDesc; vd.hidden = false; $("#voiceRow").hidden = false;
     G.voice = true; all().forEach(c=>c.voice=true); refreshAll();
     toast(tx("voiceAdded"));
@@ -640,14 +642,40 @@ async function openLink(){
   }catch(e){ setProg(0, tx("linkFail")); toast(tx("linkFail")); }
   finally{ b.classList.remove("busy"); b.disabled = false; linkBusy = false; }
 }
-let gotBook = false;
-addEventListener("message", async e => {
-  if(e.origin !== "https://gemini.google.com" || !e.data || typeof e.data.sbBook !== "string") return;
-  try{ e.source.postMessage("sbGot", e.origin); }catch(x){}
-  if(gotBook || linkBusy) return; gotBook = true; linkBusy = true;
-  setProg(.05, tx("linkLoading"));
-  try{ await showBook(e.data.sbBook); }catch(x){ setProg(0, tx("linkFail")); toast(tx("linkFail")); }
-  finally{ linkBusy = false; setTimeout(() => gotBook = false, 3000); }
+/* ---------- book from the Chrome extension: load and process in one go ---------- */
+let extBusy = false;
+async function makeVoice(idea){
+  let cache = {}; try{ cache = JSON.parse(localStorage.getItem("voiceCache")||"{}"); }catch(e){}
+  if(cache[idea]) return cache[idea];
+  const d = await ask(VOICE_P(idea), {cache:false});
+  cache[idea] = d; try{ localStorage.setItem("voiceCache", JSON.stringify(cache)); }catch(e){}
+  return d;
+}
+async function autoBook(d){
+  if(extBusy) return; extBusy = true;
+  const s = Object.assign({short:true, veo:true, voice:true, voiceIdea:"adult male off-screen narrator voice", noNarrator:false, noMusic:true, manyScenes:true, tr:false, lang:""}, d.settings||{});
+  try{
+    G.veo = !!s.veo; G.p.noNarrator = !!s.noNarrator; G.p.noMusic = !!s.noMusic; G.p.manyScenes = !!s.manyScenes; G.voice = false;
+    setProg(.05, tx("linkLoading"));
+    await showBook(d.raw);
+    $("#pages").scrollIntoView({behavior:"smooth", block:"start"});
+    const list = all().filter(c=>c.text.trim());
+    if(list.length && s.tr && s.lang){ setProg(.4, tx("autoTr")); await runBatch(list, t => trAllP(t, s.lang)); }
+    if(list.length && s.short){ setProg(.6, tx("autoShort")); await runBatch(list, shortAllP); }
+    if(s.voice && (s.voiceIdea||"").trim()){
+      setProg(.85, tx("autoVoice"));
+      voiceDesc = await makeVoice(s.voiceIdea.trim());
+      $("#voiceShort").value = s.voiceIdea.trim();
+      const vd = $("#voiceDesc"); vd.value = voiceDesc; vd.hidden = false; $("#voiceRow").hidden = false;
+      G.voice = true; all().forEach(c => c.voice = true);
+    }
+    refreshAll(); setProg(1, tx("autoDone")); toast(tx("autoDone"));
+  }catch(e){ refreshAll(); setProg(1, errText(e)); toast(errText(e)); }
+  finally{ extBusy = false; }
+}
+addEventListener("message", e => {
+  if(e.source !== window || !e.data || !e.data.sbExt || typeof e.data.sbExt.raw !== "string") return;
+  autoBook(e.data.sbExt);
 });
 $("#bookGo").addEventListener("click", openLink);
 $("#bookLink").addEventListener("keydown", e => { if(e.key==="Enter") openLink(); });
