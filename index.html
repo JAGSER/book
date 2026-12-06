@@ -155,6 +155,17 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .mrow .mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:14px}
 .mrow .tk{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:2px 10px;font-size:12px;cursor:pointer;color:var(--ink)}
 .mrow .tk[aria-pressed="true"]{background:var(--berry);border-color:var(--berry);color:#fff}
+.vbox{border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:var(--paper)}
+.vbox input{border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;background:var(--bg);color:var(--ink);flex:1 1 160px}
+.vlist{list-style:none;margin:8px 0 0;padding:0;max-height:380px;overflow:auto}
+.vlist .vg{font-weight:800;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.vlist .vi{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}
+.vlist .vi > button{border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.vlist .vn{flex:1;text-align:left;display:flex;gap:8px;align-items:baseline;padding:4px 2px}
+.vlist .vn small{color:var(--muted)}
+.vlist .vi.on .vn{color:var(--berry);font-weight:800}
+.vlist .vs{font-size:18px;width:32px}
+.mrow .tk.vo[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#fff}
 .mrow .tr{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
 .mrow .tr input{width:100%}
 .mrow .none{font-size:13px;color:var(--muted)}
@@ -227,12 +238,18 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <button id="mMusic" data-i18n="mMusic">🎵 Music</button>
       <button id="mExport" data-i18n="mExport">💾 Download video</button>
     </div>
+    <div class="row" style="margin-top:8px"><button id="vPick">🎙</button><button id="vAll" data-i18n="vAll">🎙 Re-voice all scenes</button></div>
+    <div class="vbox" id="vBox" hidden>
+      <div class="row" id="vLogin" hidden><span data-i18n="vLoginT">Sign in with your Помощник AI name and password</span><input id="vUser" autocomplete="username" data-i18n-ph="vUserPh" placeholder="name"><input id="vPass" type="password" autocomplete="current-password" data-i18n-ph="vPassPh" placeholder="password"><button class="primary" id="vIn" data-i18n="vIn">Sign in</button></div>
+      <div class="row" id="vAddRow"><input id="vAdd" data-i18n-ph="vAddPh" placeholder="Fish Audio voice link"><button id="vAddGo" data-i18n="vAddGo">＋ Add to favorites</button></div>
+      <ul class="vlist" id="vList"></ul>
+    </div>
     <p class="lede" id="mMsg" style="font-size:14px;margin:8px 0 0"></p>
     <div class="mwrap">
       <div class="mplayer"><video id="mPlayer" playsinline></video><div class="mnow" id="mNow"></div></div>
       <div class="mlist" id="mList"></div>
     </div>
-    <div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
+    <audio id="mVoice" hidden></audio><div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
   </details>
 
   <section class="panel keybox" id="keyBox" aria-labelledby="keyH" hidden>
@@ -325,7 +342,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=4.5"></script>
+<script src="ext/logic.js?v=4.6"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -401,6 +418,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
+Object.assign(T.en, {vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -651,7 +670,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "4.5", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "4.6", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -773,7 +792,7 @@ async function showBook(raw, imgs){
   }
   setProg(1, tx("linkDone",{n:pages.length}));
   refreshAll();
-  curBookId = null; M.takes = {}; M.sel = {}; M.music = null; mRender();
+  curBookId = null; M.takes = {}; M.sel = {}; M.vo = {}; M.music = null; mRender();
 }
 let linkBusy = false;
 async function openLink(){
@@ -1017,7 +1036,7 @@ $("#origImgs").addEventListener("click", async () => {
 });
 
 /* ---------- montage: videos from the bot chat, takes, trimming, music, export ---------- */
-const M = {takes: {}, sel: {}, music: null, vol: .35, after: 0, playing: false};
+const M = {takes: {}, sel: {}, vo: {}, music: null, vol: .35, after: 0, playing: false};
 const mediaAsk = q => extAsk("sbMedia", "sbMediaStatus", q, q.op === "get" || q.mid ? 600000 : 240000);
 const mMsg = t => { $("#mMsg").textContent = t || ""; };
 async function dHash(blob){
@@ -1030,10 +1049,10 @@ const vidDur = url => new Promise(ok => { const v = document.createElement("vide
 function sceneName(i){ const h = cards[i] && cards[i].el.querySelector(".pagehead h3"); return (h && h.textContent) || tx("mScene", {n: i}); }
 let mSaveT = null;
 function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
-  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), sel: M.sel, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after};
+  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), sel: M.sel, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
   await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
 async function mLoad(rec){
-  M.takes = {}; M.sel = {}; M.music = null; M.vol = .35; M.after = 0;
+  M.takes = {}; M.sel = {}; M.vo = {}; M.music = null; M.vol = .35; M.after = 0;
   const m = rec && rec.mont;
   if(m){
     M.sel = m.sel || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
@@ -1041,6 +1060,7 @@ async function mLoad(rec){
       M.takes[k] = [];
       for(const t of list){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + t.mid), "media"); if(it) M.takes[k].push({mid: t.mid, dur: t.dur, blob: it.blob, url: URL.createObjectURL(it.blob)}); }
     }
+    for(const [k, v] of Object.entries(m.vo || {})){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + v.mid), "media"); if(it) M.vo[k] = {...v, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
     if(m.music){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + m.music), "media"); if(it) M.music = {mid: m.music, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
   }
   mRender();
@@ -1058,6 +1078,12 @@ function mRender(){
     takes.forEach((t, k) => { const b = document.createElement("button"); b.className = "tk"; b.textContent = tx("mTake", {n: k + 1}); b.setAttribute("aria-pressed", sel && sel.mid === t.mid);
       b.onclick = () => { M.sel[i] = {mid: t.mid, in: 0, out: t.dur}; mSave(); mRender(); mPlayOne(i); }; mh.appendChild(b); });
     const more = document.createElement("button"); more.className = "tk"; more.textContent = tx("mMore"); more.onclick = () => toTelegram(c, more); mh.appendChild(more);
+    if(takes.length){
+      const vb = document.createElement("button"); vb.className = "tk vo"; vb.textContent = tx("vBtn"); vb.setAttribute("aria-pressed", !!M.vo[i]);
+      if(M.vo[i]) vb.title = vLabel(M.vo[i].voice);
+      vb.onclick = () => vScenes([i], vb); mh.appendChild(vb);
+      if(M.vo[i]){ const x = document.createElement("button"); x.className = "tk"; x.textContent = tx("vOff"); x.title = tx("vOffT"); x.onclick = () => { delete M.vo[i]; mSave(); mRender(); }; mh.appendChild(x); }
+    }
     if(!takes.length || !sel){ body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = tx("mNone"); }
     else{
       const t = takes.find(t => t.mid === sel.mid) || takes[0];
@@ -1077,12 +1103,13 @@ function mRender(){
   if(M.music && $("#mAudio").src !== M.music.url) $("#mAudio").src = M.music.url;
   $("#mVol").value = M.vol;
 }
+const voRate = (vo, x) => Math.min(1.25, Math.max(1, vo.dur / Math.max(.5, x.b - x.a)));
 const mPicked = () => cards.map((c, i) => { const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: s.in, b: s.out} : null; }).filter(Boolean);
 function mMark(i){ document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
 function mSeek(i, at){ const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); if(!t) return; const v = $("#mPlayer"); mStop();
   if(v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; } v.currentTime = at; mMark(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
-function mStop(){ M.playing = false; const v = $("#mPlayer"); v.pause(); v.ontimeupdate = null; $("#mAudio").pause(); $("#mPlay").textContent = tx("mPlay"); }
+function mStop(){ M.playing = false; const v = $("#mPlayer"); v.pause(); v.muted = false; v.ontimeupdate = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
 function mPlayList(list, withMusic){
   mStop(); if(!list.length) return toast(tx("mNothing"));
   const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
@@ -1090,13 +1117,119 @@ function mPlayList(list, withMusic){
     if(!M.playing) return;
     if(k >= list.length){ mStop(); mMark(null); return; }
     const x = list[k]; mMark(x.i);
-    const start = () => { v.currentTime = x.a; v.play().catch(() => {}); };
+    const vo = M.vo[x.i], va = $("#mVoice");
+    v.muted = !!vo; va.pause();
+    const start = () => { v.currentTime = x.a; v.play().catch(() => {}); if(vo){ va.src = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = 0; va.play().catch(() => {}); } };
     if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
     v.ontimeupdate = () => { if(v.currentTime >= x.b - .04){ v.ontimeupdate = null; acc += x.b - x.a; k++; go(); } };
   };
   if(withMusic && M.music){ au.volume = M.vol; au.currentTime = 0; au.play().catch(() => {}); }
   go();
 }
+/* ---------- voices from Помощник AI: favorites, Gemini and Fish Audio, re-voicing scenes ---------- */
+const POM = "https://pomoshnik.jagser.deno.net";
+const V = {gem: [], fish: [], favs: [], names: {}, loaded: false, preview: null};
+const lsGet = (k, d) => { try{ const x = localStorage.getItem(k); return x == null ? d : JSON.parse(x); }catch(e){ return d; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+V.names = lsGet("sbVoiceNames", {}); V.favs = lsGet("sbVoiceFavs", []);
+const vAuth = () => lsGet("pomAuth", null);
+const vCur = () => lsGet("sbVoice", "Algieba");
+function vLabel(v){ const g = V.gem.find(x => x[0] === v); if(g) return g[0]; const f = V.fish.find(x => x[0] === v); return (f && f[2]) || V.names[v] || (String(v).startsWith("fish:") ? "Fish " + v.slice(5, 11) : v); }
+const vDesc = v => { const g = V.gem.find(x => x[0] === v); return g ? g[1] : V.fish.some(x => x[0] === v) || String(v).startsWith("fish:") ? "Fish Audio" : ""; };
+async function pom(path, body, raw){
+  const a = vAuth(); if(!a) throw new Error(tx("vNeedLogin"));
+  let r; try{ r = await fetch(POM + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({user: a.user, password: a.password, ...body})}); }catch(e){ throw new Error(tx("vNet")); }
+  if(r.status === 401){ lsSet("pomAuth", null); vShowLogin(); throw new Error(tx("vBadPass")); }
+  if(!r.ok){ let m = "HTTP " + r.status; try{ const d = await r.json(); m = d.error || d.message || m; }catch(e){} if(r.status === 403) m = tx("vFavOnly"); throw new Error(m); }
+  return raw ? r : r.json();
+}
+async function vLoadLists(){
+  if(V.loaded) return;
+  const t = await (await fetch("https://pomoshnik.ai/app.js", {cache: "no-cache"})).text();
+  const arr = name => { const i = t.indexOf("const " + name + " = ["); if(i < 0) return []; const j = t.indexOf("\n];", i); const src = t.slice(t.indexOf("[", i), j + 2).replace(/\/\/[^\n]*/g, "").replace(/,\s*\]$/, "]");
+    try{ return JSON.parse(src); }catch(e){ return []; } };
+  V.gem = arr("VOICES"); V.fish = arr("FISH_VOICES"); V.loaded = true;
+}
+async function vLoadFavs(){ if(!vAuth()) return; try{ const d = await pom("/voice-favs", {}); if(Array.isArray(d.favs)){ V.favs = d.favs; lsSet("sbVoiceFavs", V.favs); } }catch(e){} }
+async function vFishName(v){
+  if(V.names[v] || V.fish.some(x => x[0] === v) || !v.startsWith("fish:")) return;
+  try{ const d = await (await fetch("https://api.fish.audio/model/" + v.slice(5))).json(); if(d && d.title){ V.names[v] = d.title; lsSet("sbVoiceNames", V.names); } }catch(e){}
+}
+function vShowLogin(){ $("#vLogin").hidden = !!vAuth(); }
+function vBtn(){ $("#vPick").textContent = tx("vPick", {v: vLabel(vCur())}); }
+function vRender(){
+  vShowLogin(); vBtn();
+  const L = $("#vList"); L.innerHTML = ""; const cur = vCur();
+  const group = t => { const g = document.createElement("li"); g.className = "vg"; g.textContent = t; L.appendChild(g); };
+  const row = v => {
+    const li = document.createElement("li"); li.className = "vi" + (v === cur ? " on" : "");
+    const n = document.createElement("button"); n.className = "vn"; n.innerHTML = "<span></span><small></small>";
+    n.firstChild.textContent = vLabel(v) + (v === cur ? " ✓" : ""); n.lastChild.textContent = vDesc(v);
+    n.onclick = () => { lsSet("sbVoice", v); vRender(); toast(tx("vChosen", {v: vLabel(v)})); };
+    const pl = document.createElement("button"); pl.className = "vs"; pl.textContent = "▶"; pl.setAttribute("aria-label", "▶ " + vLabel(v));
+    pl.onclick = async () => {
+      const was = pl.textContent; if(V.preview){ V.preview.pause(); V.preview = null; document.querySelectorAll(".vlist .vs").forEach(b => b.textContent = "▶"); } if(was !== "▶") return;
+      pl.textContent = "⏳";
+      try{ const r = await pom("/sample", {voice: v}, true); const a = new Audio(URL.createObjectURL(await r.blob())); V.preview = a; pl.textContent = "⏹"; a.onended = () => { pl.textContent = "▶"; V.preview = null; }; a.play(); }
+      catch(e){ pl.textContent = "▶"; toast(e.message); }
+    };
+    const st = document.createElement("button"); st.className = "vs"; const fav = V.favs.includes(v); st.textContent = fav ? "★" : "☆";
+    st.setAttribute("aria-label", (fav ? "− " : "+ ") + vLabel(v)); st.onclick = () => vToggle(v);
+    li.append(n, pl, st); L.appendChild(li);
+  };
+  if(V.favs.length){ group(tx("vFav")); V.favs.forEach(row); }
+  if(V.fish.length){ group(tx("vFish")); V.fish.forEach(x => row(x[0])); }
+  if(V.gem.length){ group(tx("vGem")); V.gem.forEach(x => row(x[0])); }
+  if(!V.loaded){ const li = document.createElement("li"); li.className = "vg"; li.textContent = tx("vLoading"); L.appendChild(li); }
+}
+async function vToggle(v){
+  try{ const d = await pom("/voice-favs", {action: "toggle", voice: v}); V.favs = d.favs || []; lsSet("sbVoiceFavs", V.favs); toast(tx(V.favs.includes(v) ? "vAdded" : "vRemoved")); vRender(); }
+  catch(e){ toast(e.message); }
+}
+$("#vPick").onclick = async () => {
+  const box = $("#vBox"); box.hidden = !box.hidden; if(box.hidden){ if(V.preview) V.preview.pause(); return; }
+  vRender();
+  try{ await vLoadLists(); }catch(e){}
+  await vLoadFavs(); await Promise.all(V.favs.map(vFishName)); vRender();
+};
+$("#vIn").onclick = async () => {
+  const user = $("#vUser").value.trim(), password = $("#vPass").value; if(!user || !password) return;
+  lsSet("pomAuth", {user, password});
+  try{ await pom("/voice-favs", {}).then(d => { V.favs = d.favs || []; lsSet("sbVoiceFavs", V.favs); }); $("#vPass").value = ""; await Promise.all(V.favs.map(vFishName)); vRender(); }
+  catch(e){ toast(e.message); }
+};
+$("#vAddGo").onclick = async () => {
+  const m = $("#vAdd").value.match(/[0-9a-f]{32}/i); if(!m) return toast(tx("vBadLink"));
+  const v = "fish:" + m[0].toLowerCase(); await vFishName(v);
+  if(!V.favs.includes(v)) await vToggle(v);
+  if(V.favs.includes(v)){ lsSet("sbVoice", v); $("#vAdd").value = ""; vRender(); }
+};
+// re-voice: the scene text is read by the chosen voice and replaces the clip's own sound
+async function vScenes(list, btn){
+  if(!vAuth()){ $("#vBox").hidden = false; vRender(); return toast(tx("vNeedLogin")); }
+  const voice = vCur(); let ok = 0;
+  if(btn){ btn.classList.add("busy"); btn.disabled = true; }
+  try{
+    for(let n = 0; n < list.length; n++){
+      const i = list[n], text = (cards[i].text || "").trim();
+      if(!text){ if(list.length === 1) toast(tx("vNoText")); continue; }
+      mMsg(tx("vMaking", {i: n + 1, n: list.length}));
+      try{
+        const r = await pom("/tts", {text, voice, purpose: "video", model: "gemini-3.8-flash-tts"}, true);
+        const blob = await r.blob(), url = URL.createObjectURL(blob), dur = await new Promise(res => { const a = new Audio(); a.onloadedmetadata = () => res(a.duration || 0); a.onerror = () => res(0); a.src = url; });
+        const mid = "vo" + i + "_" + Date.now();
+        if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
+        M.vo[i] = {mid, voice, dur, blob, url}; ok++;
+        const s = M.sel[i]; if(s && dur > (s.out - s.in) + .3) toast(tx("vLong", {s: (dur - (s.out - s.in)).toFixed(1)}));
+        mSave(); mRender();
+      }catch(e){ mMsg(tx("vFail", {t: e.message})); if(list.length === 1) toast(tx("vFail", {t: e.message})); if(/401|пароль|password|Помощник/i.test(e.message)) break; }
+    }
+    if(ok) mMsg(tx("vDone", {n: ok}));
+    if(list.length === 1 && ok) mPlayOne(list[0]);
+  }finally{ if(btn){ btn.classList.remove("busy"); btn.disabled = false; } }
+}
+$("#vAll").onclick = e => vScenes(mPicked().map(x => x.i), e.currentTarget);
+vBtn();
 $("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
 
@@ -1184,7 +1317,9 @@ async function mExport(){
     const W = vids[0].videoWidth || 720, H = vids[0].videoHeight || 1280;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
     const ac = new AudioContext(), dest = ac.createMediaStreamDestination();
-    vids.forEach(v => { const s = ac.createMediaElementSource(v); s.connect(dest); });
+    const gains = vids.map(v => { const s = ac.createMediaElementSource(v), gn = ac.createGain(); s.connect(gn).connect(dest); return gn; });
+    const va = new Audio(); ac.createMediaElementSource(va).connect(dest);
+    const vaLoad = vo => new Promise(ok => { va.oncanplaythrough = () => { va.oncanplaythrough = null; ok(); }; va.src = vo.url; va.load(); setTimeout(ok, 3000); });
     let au = null;
     if(M.music){ au = new Audio(M.music.url); const s = ac.createMediaElementSource(au); const gn = ac.createGain(); gn.gain.value = M.vol; s.connect(gn).connect(dest); }
     const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
@@ -1200,11 +1335,13 @@ async function mExport(){
     for(k = 0; k < list.length; k++){
       const x = list[k], v = vids[cur], nx = list[k + 1], other = vids[1 - cur];
       const pre = nx ? load(other, nx) : null;
+      const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
+      if(vo){ await vaLoad(vo); va.currentTime = 0; va.playbackRate = voRate(vo, x); va.play().catch(() => {}); } else va.pause();
       await v.play();
       await new Promise(ok => { const chk = () => { if(v.currentTime >= x.b - .03 || v.ended){ v.pause(); ok(); } else requestAnimationFrame(chk); }; chk(); });
       if(pre){ await pre; cur = 1 - cur; }
     }
-    cancelAnimationFrame(raf); rec.stop(); if(au) au.pause(); await done; ac.close();
+    cancelAnimationFrame(raf); va.pause(); rec.stop(); if(au) au.pause(); await done; ac.close();
     const ext = /mp4/.test(mime) ? "mp4" : "webm";
     const blob = new Blob(chunks, {type: mime || "video/webm"});
     const nm = (curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook";
