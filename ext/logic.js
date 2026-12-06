@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "6.5";
+SB.ver = "6.6";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -33,6 +33,8 @@ async function tgSend(img, text, autoSend, chat){
   if(!box) return {status: "nochat"};
   window.__sbBotHash = location.hash;
   const before = Math.max(0, ...[...document.querySelectorAll(".Message[data-message-id]")].map(m => +m.dataset.messageId || 0));
+  // Telegram takes at most 1024 characters under a picture; a longer text would go out as a separate message
+  if(img && (text || "").length > 1024) return {status: "toolong"};
   if(img){
     const dt = new DataTransfer();
     (Array.isArray(img) ? img : [img]).forEach((one, n) => {
@@ -46,7 +48,8 @@ async function tgSend(img, text, autoSend, chat){
       const b2 = document.querySelector("#editable-message-text") || box;
       b2.focus();
       b2.dispatchEvent(new ClipboardEvent("paste", {clipboardData: dt, bubbles: true, cancelable: true}));
-      cap = await wait(() => document.querySelector("#editable-message-text-modal"), 3000);
+      // a big picture can take several seconds to open: wait before pasting again, or it becomes an album of two
+      cap = await wait(() => document.querySelector("#editable-message-text-modal"), k ? 4000 : 10000);
     }
     if(!cap) return {status: "err"};
     // put the caption in and check it is really there: a caption that silently failed would send the picture without the command
@@ -174,6 +177,14 @@ async function tgOpen(chat){
   }
   window.__sbBotHash = location.hash;
   return {status: "ok", title: title()};
+}
+function tgFeed(n){
+  return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
+    const dur = m.querySelector(".message-media-duration");
+    return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : m.querySelector("img.full-media, .media-inner img") ? "photo" : "text",
+      dur: dur ? dur.innerText.trim() : "", quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
+      text: ((m.querySelector(".text-content") || {}).innerText || "").replace(/\s*\d\d:\d\d\s*$/, "").slice(0, 160).replace(/\n/g, " ")};
+  })};
 }
 async function tgMedia(op, after, id){
   const sleep2 = ms => new Promise(r => setTimeout(r, ms));
@@ -405,7 +416,7 @@ async function media(msg){
   const op = await runTg(tgOpen, [BOT], tgTab);
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
-  const r = await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], tgTab);
+  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], tgTab);
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
 }
