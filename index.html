@@ -403,6 +403,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
+const OPUS = "claude-opus-5-5";
 const $ = s => document.querySelector(s);
 const cards = [];            // book pages
 let ownCard = null;
@@ -526,7 +527,7 @@ let running = 0; const waiting = [];
 function slot(){ return new Promise(r => { if(running<3){running++; r();} else waiting.push(r); }); }
 function release(){ const n = waiting.shift(); if(n) n(); else running--; }
 const blobToB64 = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(b); });
-async function callApi(prompt, images){
+async function callApi(prompt, images, model){
   const content = [];
   for(const im of [].concat(images||[])) content.push({type:"image", source:{type:"base64", media_type: im.type || "image/jpeg", data: await blobToB64(im)}});
   content.push({type:"text", text:prompt});
@@ -536,7 +537,7 @@ async function callApi(prompt, images){
     try{
       r = await fetch(apiKey ? "https://api.anthropic.com/v1/messages" : AI_PROXY, {method:"POST", headers: apiKey ? {
         "x-api-key":apiKey, "anthropic-version":"2023-06-01", "content-type":"application/json", "anthropic-dangerous-direct-browser-access":"true"} : {"content-type":"application/json"},
-        body: JSON.stringify({model:HAIKU, max_tokens:4000, messages:[{role:"user", content}]})});
+        body: JSON.stringify({model:model||HAIKU, max_tokens:model===OPUS?8000:4000, messages:[{role:"user", content}]})});
     }catch(e){ throw {code:"network"}; }
     const j = await r.json().catch(()=>({}));
     if(!r.ok){
@@ -727,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "6.8", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "6.9", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1631,7 +1632,7 @@ Reply with JSON only: {"say":"optional short reply to the person in Russian","ac
 async function aimPlan(extra){
   const st = await aimState();
   const hist = AIM.log.filter(e => e.what !== tx("aimThink")).slice(-40).map(e => (e.who === "me" ? "PERSON: " : e.who === "ai" ? "YOU SAID: " : e.undone ? "UNDONE BY THE PERSON: " : "") + e.what + (e.why ? " (" + e.why + ")" : "")).join("\n");
-  const r = await callApi(AIM_RULES + (extra ? "\n\n" + extra : "") + (AIM.botBlocked ? "\n\nTHE BOT REFUSED NEW TAKES: no more \"take\" actions." : "") + "\n\nWHAT HAPPENED SO FAR (oldest first):\n" + (hist || "nothing yet") + "\n\nCURRENT STATE:\n" + st.text, st.imgs);
+  const r = await callApi(AIM_RULES + (extra ? "\n\n" + extra : "") + (AIM.botBlocked ? "\n\nTHE BOT REFUSED NEW TAKES: no more \"take\" actions." : "") + "\n\nWHAT HAPPENED SO FAR (oldest first):\n" + (hist || "nothing yet") + "\n\nCURRENT STATE:\n" + st.text, st.imgs, OPUS);
   const m = r.match(/\{[\s\S]*\}/); if(!m) return {actions: []};
   try{ const o = JSON.parse(m[0]); return {say: o.say || "", actions: o.actions || []}; }catch(e){ return {actions: []}; }
 }
@@ -1743,7 +1744,7 @@ ${said ? "\nTHE PERSON SAID (follow it):\n" + said + "\n" : ""}
 OPTIONS:
 ${options.map(o => "- " + o[0] + ": " + o[1]).join("\n")}
 
-Reply with JSON only: {"choice":"<option id>","thought":"one or two short sentences in Russian: what you see and why"}`);
+Reply with JSON only: {"choice":"<option id>","thought":"one or two short sentences in Russian: what you see and why"}`, null, OPUS);
     const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
     const ok = options.find(x => x[0] === o.choice);
     if(o.thought) aimSay("💭 " + o.thought, "");
@@ -1760,7 +1761,7 @@ async function apVoice(){
   const seen = new Set(), list = opts.filter(o => !seen.has(o[0]) && seen.add(o[0]));
   const book = cards.map((c, i) => (i + 1) + ". " + (c.text || "").slice(0, 200)).join("\n");
   try{
-    const r = await callApi(`Pick the best narrator voice for this children's storybook film. Prefer the person's favorites when one fits. Voices (id | name | note):\n${list.map(o => o.join(" | ")).join("\n")}\n\nBook:\n${book}\n\nReply with JSON only: {"voice":"<id>","why":"short reason in Russian"}`);
+    const r = await callApi(`Pick the best narrator voice for this children's storybook film. Prefer the person's favorites when one fits. Voices (id | name | note):\n${list.map(o => o.join(" | ")).join("\n")}\n\nBook:\n${book}\n\nReply with JSON only: {"voice":"<id>","why":"short reason in Russian"}`, null, OPUS);
     const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
     if(o.voice && list.some(x => x[0] === o.voice)){ lsSet("sbVoice", o.voice); aimSay("🎙 " + tx("apVoicePick", {v: vLabel(o.voice)}), o.why || ""); return o.voice; }
   }catch(e){}
