@@ -398,7 +398,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=6.4"></script>
+<script src="ext/logic.js?v=6.5"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -726,7 +726,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "6.4", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "6.5", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -958,7 +958,7 @@ const NANO_SHEET = "/imagen These are all the pages of one illustrated children'
 const NANO_PAGE = "/imagen Redraw the first image. Keep exactly the same scene, composition, camera angle, poses, actions and background. Make every character look exactly like on the character reference sheet (the second image): same face, eyes, hair, skin, clothes, body proportions and height. Make the illustration richer, more detailed and beautiful in one consistent style. No text. --ar 9:16 --size 2k --nocompress";
 const sleepA = async ms => { for(let t = 0; t < ms && !impAbort; t += 500) await new Promise(r => setTimeout(r, 500)); };
 // one picture request to the bot: send, wait for the answer, resend every minute (up to 5 min) while the bot is overloaded
-async function botImage(img, text, label){
+async function botImage(img, text, label, noRetry){
   const T0 = Date.now(); let tries = 0, lastBusy = "";
   while(!impAbort && Date.now() - T0 < 5 * 60000){
     tries++;
@@ -975,7 +975,7 @@ async function botImage(img, text, label){
       if(p.status === "busy"){ busy = lastBusy = (p.text || "").replace(/\s*\d\d:\d\d\s*$/, "").trim(); break; }
     }
     if(impAbort) break;
-    if(busy && /перегружен|overload|попробуйте позже|try again later/i.test(busy) && Date.now() - T0 < 4 * 60000){
+    if(busy && !noRetry && /перегружен|overload|попробуйте позже|try again later/i.test(busy) && Date.now() - T0 < 4 * 60000){
       for(let w = 60; w > 0 && !impAbort; w -= 5){ setProg(.05, label + " · " + tx("gridRetry", {s: w, n: tries + 1})); await sleepA(5000); }
       continue;
     }
@@ -984,7 +984,9 @@ async function botImage(img, text, label){
   if(impAbort) throw new Error(tx("impStopped"));
   throw new Error(lastBusy ? tx("gridBusy", {t: lastBusy}) : tx("gridTimeout"));
 }
-async function improvePictures(){
+let impErr = "";
+async function improvePictures(opt){
+  opt = opt && opt.noRetry !== undefined ? opt : {}; impErr = "";
   if(gridBusy) return false;
   if(!document.documentElement.dataset.sbExt){ toast(tx("tgNoExt")); return false; }
   const mode = $("#impMode").value;
@@ -1056,7 +1058,7 @@ async function improvePictures(){
       if(sw.status === "stopped") throw new Error(tx("impStopped"));
       if(sw.status !== "sent") throw new Error(tx("tg_" + sw.status) || tx("tg_err"));
       await sleepA(3000);
-      const res = await botImage(grid, GRID_PROMPT.replace("{n}", list.length), tx("impGrid"));
+      const res = await botImage(grid, GRID_PROMPT.replace("{n}", list.length), tx("impGrid"), !!opt.noRetry);
       setProg(.9, tx("gridCut"));
       const parts = await cutGrid(res, list.length);
       list.forEach((c, i) => setCardImg(c, parts[i]));
@@ -1068,7 +1070,7 @@ async function improvePictures(){
     if(switched){ try{ await mediaAsk({text: "/set image_model gpt-image-2.6-sunburst"}); }catch(e){} switched = false; }
     setProg(1, tx("gridDone")); toast(tx("gridDone"));
     return true;
-  }catch(e){ const m = (e && e.message) || tx("tg_err"); toast(m); setProg(1, m); return false; }
+  }catch(e){ const m = (e && e.message) || tx("tg_err"); impErr = m; toast(m); setProg(1, m); return false; }
   finally{
     // Telegram stayed in front while the bot was drawing: come back to the book page
     try{ await gridAsk({back: true}); }catch(e){}
@@ -1619,13 +1621,13 @@ async function aimTake(i){
   let img = ""; if(c.blob){ try{ img = await blobToData(c.blob); }catch(e){} }
   const st = await gridAsk({img, text: compose(c)});
   if(st.status !== "sent") return st;
-  M.sent[i] = Date.now(); mSave();
+  M.sent[i] = Date.now(); mSave(); AP.lastBefore = st.before || AP.lastBefore || 0;
   // the bot answers within seconds when it cannot take the job (queue full, daily limit): then no more takes
   const t0 = Date.now();
   while(Date.now() - t0 < 25000){
     await new Promise(r => setTimeout(r, 5000));
     const p = await gridAsk({poll: true, after: st.before || 0});
-    if(p.status === "busy") return {status: "refused", text: p.text || ""};
+    if(p.status === "busy"){ delete M.sent[i]; mSave(); return {status: "refused", text: p.text || ""}; }
     if(p.status === "ready") break;
   }
   return {status: "sent"};
@@ -1700,6 +1702,24 @@ $("#aimStop").onclick = () => { AIM.on = false; AIM.paused = false; if(AP.on){ A
 /* ---------- autopilot: after the book comes in, the whole job runs by itself: pictures, videos, montage, voice, music ---------- */
 const AP = {on: false};
 const apSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms){ if(!AP.on) throw "stop"; await new Promise(r => setTimeout(r, 300)); } };
+// at every fork the AI looks at the situation and decides, and says why; the person's comments count first
+async function apThink(situation, options){
+  const said = AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
+  try{
+    const r = await callApi(`You run the automatic production of a short children's storybook film (pictures improved through a Telegram bot or Runway, videos from the bot, montage, voice, music). Decide the next step like a sensible producer: do not wait for nothing, do not spam the bot when it is overloaded or its queue is full, use the fallbacks, keep the film moving.
+SITUATION:
+${situation}
+${said ? "\nTHE PERSON SAID (follow it):\n" + said + "\n" : ""}
+OPTIONS:
+${options.map(o => "- " + o[0] + ": " + o[1]).join("\n")}
+
+Reply with JSON only: {"choice":"<option id>","thought":"one or two short sentences in Russian: what you see and why"}`);
+    const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
+    const ok = options.find(x => x[0] === o.choice);
+    if(o.thought) aimSay("💭 " + o.thought, "");
+    return ok ? ok[0] : options[0][0];
+  }catch(e){ return options[0][0]; }
+}
 async function apVoice(){
   // the voice the person chose (or already used) is kept; otherwise the AI picks one that suits the book
   const used = voiceInUse(); if(used) return used;
@@ -1718,7 +1738,7 @@ async function apVoice(){
 }
 async function apRun(){
   if(AP.on || !cards.length) return;
-  AP.on = true; $("#montage").hidden = false; $("#montage").open = true; $("#aimBox").hidden = false; AIM.botBlocked = false;
+  AP.on = true; AP.refused = []; $("#montage").hidden = false; $("#montage").open = true; $("#aimBox").hidden = false; AIM.botBlocked = false;
   aimSay("🚀 " + tx("apStart"), ""); aimRender();
   try{
     // 1. pictures: through the bot, and if the bot cannot, through Runway
@@ -1727,8 +1747,15 @@ async function apRun(){
     if(improved) aimSay("✓ " + tx("apPicsHave"), "");
     else if(cards.some(c => c.blob)){
       aimSay("✨ " + tx("apPics"), tx("apPicsWhy"));
-      $("#impMode").value = "gpt"; let ok = await improvePictures();
-      if(!ok && AP.on){ aimSay("↪ " + tx("apPicsRw"), ""); $("#impMode").value = "runway"; ok = await improvePictures(); }
+      $("#impMode").value = "gpt"; let ok = await improvePictures({noRetry: true});
+      for(let k = 0; !ok && AP.on && k < 3; k++){
+        const was = $("#impMode").value;
+        const c = await apThink(`Improving the book pictures (one storyboard of ${cards.filter(c => c.blob).length} pages) failed in ${was === "gpt" ? "the Telegram bot" : "Runway"}: "${impErr}".`,
+          [["runway", "make the storyboard in Runway now (one picture, 7 credits, through Yuri's laptop queue)"], ["bot", "send it to the Telegram bot again"], ["skip", "keep the original pictures and go on with the film"]]);
+        if(c === "skip" || !AP.on) break;
+        if(c === "runway") aimSay("↪ " + tx("apPicsRw"), "");
+        $("#impMode").value = c === "runway" ? "runway" : "gpt"; ok = await improvePictures({noRetry: true});
+      }
       if(!AP.on) throw "stop";
       aimSay(ok ? "✓ " + tx("gridDone") : "⚠ " + tx("apPicsFail"), "");
     }
@@ -1744,16 +1771,28 @@ async function apRun(){
       aimSay("✈ " + tx("apTake", {p: sceneName(i)}), "");
       const st = await aimTake(i);
       if(st.status === "sent") sent.push(i);
-      else{ AIM.botBlocked = true; aimSay("⛔ " + tx("aimBotNo"), (st.text || (st.status === "noext" ? tx("tgNoExt") : (T[UI]["tg_" + st.status] || T.en["tg_" + st.status]) ? tx("tg_" + st.status) : tx("tg_err"))).slice(0, 200)); }
+      else{ AIM.botBlocked = true; AP.refused = need.slice(need.indexOf(i)); aimSay("⛔ " + tx("aimBotNo"), (st.text || (st.status === "noext" ? tx("tgNoExt") : (T[UI]["tg_" + st.status] || T.en["tg_" + st.status]) ? tx("tg_" + st.status) : tx("tg_err"))).slice(0, 200)); }
       await apSleep(3000);
     }
-    if(sent.length){
+    if(sent.length || (AP.refused || []).length){
       aimSay("⏳ " + tx("apWaitVid", {n: sent.length}), "");
       const t0 = Date.now();
-      while(Date.now() - t0 < 25 * 60000){
+      for(let tick = 1; Date.now() - t0 < 40 * 60000; tick++){
         await apSleep(60000);
         await mCollect();
-        if(sent.every(i => (M.takes[i] || []).length)) break;
+        const waitingFor = [...sent, ...(AP.refused || [])].filter(i => !(M.takes[i] || []).length);
+        if(!waitingFor.length) break;
+        if(tick % 3) continue;
+        // every 3 minutes the AI looks: the bot's last answer, what came, what is missing
+        let bot = ""; try{ const p = await gridAsk({poll: true, after: AP.lastBefore || 0}); if(p.status === "busy") bot = p.text || ""; else if(p.status === "ready") bot = "a new video or picture arrived"; }catch(e){}
+        const c = await apThink(`Waiting for videos from the Telegram bot for ${Math.round((Date.now() - t0) / 60000)} min. Pages with video: ${cards.filter((x, i) => (M.takes[i] || []).length).length} of ${cards.length}. Still waiting for: ${waitingFor.map(i => sceneName(i)).join(", ")}. Pages the bot refused (not in its queue): ${(AP.refused || []).filter(i => !(M.takes[i] || []).length).map(i => sceneName(i)).join(", ") || "none"}. The bot's latest answer: ${bot || "nothing new"}.`,
+          [["wait", "keep waiting, the bot is working on them"], ["send", "send the refused or missing pages to the bot again now (its queue may be free)"], ["go", "stop waiting and go on to the montage with what is there"]]);
+        if(c === "go") break;
+        if(c === "send"){
+          AIM.botBlocked = false; const again = (AP.refused || []).filter(i => !(M.takes[i] || []).length); AP.refused = [];
+          for(const i of again){ if(AIM.botBlocked || !AP.on) break; aimSay("✈ " + tx("apTake", {p: sceneName(i)}), ""); const st = await aimTake(i);
+            if(st.status === "sent") sent.push(i); else{ AIM.botBlocked = true; AP.refused = again.slice(again.indexOf(i)); aimSay("⛔ " + tx("aimBotNo"), (st.text || "").slice(0, 200)); } await apSleep(3000); }
+        }
       }
       while(mDetBusy) await apSleep(1000);
     }
