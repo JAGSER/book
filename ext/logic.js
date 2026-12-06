@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "6.6";
+SB.ver = "6.7";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -181,7 +181,7 @@ async function tgOpen(chat){
 function tgFeed(n){
   return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
     const dur = m.querySelector(".message-media-duration");
-    return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : m.querySelector("img.full-media, .media-inner img") ? "photo" : "text",
+    return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
       dur: dur ? dur.innerText.trim() : "", quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
       text: ((m.querySelector(".text-content") || {}).innerText || "").replace(/\s*\d\d:\d\d\s*$/, "").slice(0, 160).replace(/\n/g, " ")};
   })};
