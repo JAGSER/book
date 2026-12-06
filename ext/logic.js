@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.7";
+SB.ver = "7.8";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -463,7 +463,9 @@ async function media(msg){
   const op = await runTg(tgOpen, [BOT], tgTab);
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
-  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], tgTab);
+  // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
+  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], {find: TG_FIND, show: true, settle: 300});
+  if(msg.op !== "feed") await back();
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
 }
@@ -517,7 +519,7 @@ if(!inFrame){
     p.catch(() => ({status: "gem_err"})).then(r => reply("sbGemStatus", q.id, r || {status: "gem_err"}));
   });
   on("sbMedia", q => {
-    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel().then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid});
+    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel().then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n});
     p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
   });
 }
