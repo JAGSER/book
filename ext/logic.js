@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "6.4";
+SB.ver = "6.5";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -113,7 +113,7 @@ async function gridPoll(after, last){
   const mm = last ? media[media.length - 1] : media[0];
   if(!mm){
     for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
-      if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|нельзя|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
+      if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|нельзя|error|ошибк|слишком много|попробуйте позже|в очереди уже|too many|try again later/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
     return {status: "wait"};
   }
   const viewer = () => document.querySelector("#MediaViewer, .MediaViewer");
@@ -149,7 +149,7 @@ function gridPeek(after){
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
   if(ms.find(m => m.querySelector(".File, .media-inner, img.full-media"))) return {status: "ready"};
   for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
-    if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|нельзя|error|ошибк/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
+    if(/перегружен|overload|не удалось|failed|недостаточно|лимит|неверн|не поддерживается|неизвестн|нельзя|error|ошибк|слишком много|попробуйте позже|в очереди уже|too many|try again later/i.test(t)) return {status: "busy", text: t.slice(0, 300)}; }
   return {status: "wait"};
 }
 async function tgOpen(chat){
