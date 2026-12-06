@@ -341,7 +341,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=4.8"></script>
+<script src="ext/logic.js?v=4.9"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -669,7 +669,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "4.8", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "4.9", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1086,14 +1086,7 @@ function mRender(){
     if(!takes.length || !sel){ body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = tx("mNone"); }
     else{
       const t = takes.find(t => t.mid === sel.mid) || takes[0];
-      body.innerHTML = `<div class="tr"><span></span><input type="range" class="ri" min="0" step="0.1"><b class="vi"></b></div><div class="tr"><span></span><input type="range" class="ro" min="0" step="0.1"><b class="vo"></b></div>`;
-      const [s1, s2] = body.querySelectorAll(".tr > span"); s1.textContent = tx("mStart"); s2.textContent = tx("mEnd");
-      const ri = body.querySelector(".ri"), ro = body.querySelector(".ro");
-      ri.max = ro.max = t.dur; ri.value = sel.in; ro.value = sel.out;
-      const show = () => { body.querySelector(".vi").textContent = (+ri.value).toFixed(1) + " с"; body.querySelector(".vo").textContent = (+ro.value).toFixed(1) + " с"; };
-      show();
-      ri.oninput = () => { if(+ri.value > +ro.value - .5) ri.value = Math.max(0, +ro.value - .5); sel.in = +ri.value; show(); mSeek(i, sel.in); mSave(); };
-      ro.oninput = () => { if(+ro.value < +ri.value + .5) ro.value = Math.min(t.dur, +ri.value + .5); sel.out = +ro.value; show(); mSeek(i, sel.out); mSave(); };
+      body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = (t.dur || 0).toFixed(1) + " с";
     }
     row.querySelector("img").onclick = () => mPlayOne(i);
     L.appendChild(row);
@@ -1103,12 +1096,12 @@ function mRender(){
   $("#mVol").value = M.vol;
 }
 const voRate = (vo, x) => Math.min(1.25, Math.max(1, vo.dur / Math.max(.5, x.b - x.a)));
-const mPicked = () => cards.map((c, i) => { const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: s.in, b: s.out} : null; }).filter(Boolean);
+const mPicked = () => cards.map((c, i) => { const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: 0, b: t.dur || 999} : null; }).filter(Boolean);
 function mMark(i){ document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
 function mSeek(i, at){ const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); if(!t) return; const v = $("#mPlayer"); mStop();
   if(v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; } v.currentTime = at; mMark(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
-function mStop(){ M.playing = false; const v = $("#mPlayer"); v.pause(); v.muted = false; v.ontimeupdate = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
+function mStop(){ M.playing = false; const v = $("#mPlayer"); v.pause(); v.muted = false; v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
 function mPlayList(list, withMusic){
   mStop(); if(!list.length) return toast(tx("mNothing"));
   const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
@@ -1120,7 +1113,8 @@ function mPlayList(list, withMusic){
     v.muted = !!vo; va.pause();
     const start = () => { v.currentTime = x.a; v.play().catch(() => {}); if(vo){ va.src = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = 0; va.play().catch(() => {}); } };
     if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
-    v.ontimeupdate = () => { if(v.currentTime >= x.b - .04){ v.ontimeupdate = null; acc += x.b - x.a; k++; go(); } };
+    let done = false; const next = () => { if(done) return; done = true; v.ontimeupdate = null; v.onended = null; acc += x.b - x.a; k++; go(); };
+    v.ontimeupdate = () => { if(v.currentTime >= x.b - .04) next(); }; v.onended = next;
   };
   if(withMusic && M.music){ au.volume = M.vol; au.currentTime = 0; au.play().catch(() => {}); }
   go();
@@ -1208,7 +1202,7 @@ async function vScenes(list, btn){
         const mid = "vo" + i + "_" + Date.now();
         if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
         M.vo[i] = {mid, voice, dur, blob, url}; ok++;
-        const s = M.sel[i]; if(s && dur > (s.out - s.in) + .3) toast(tx("vLong", {s: (dur - (s.out - s.in)).toFixed(1)}));
+        const tk = M.sel[i] && (M.takes[i] || []).find(t => t.mid === M.sel[i].mid); if(tk && tk.dur && dur > tk.dur + .3) toast(tx("vLong", {s: (dur - tk.dur).toFixed(1)}));
         mSave(); mRender();
       }catch(e){ mMsg(tx("vFail", {t: e.message})); if(list.length === 1) toast(tx("vFail", {t: e.message})); }
     }
@@ -1217,6 +1211,11 @@ async function vScenes(list, btn){
   }finally{ if(btn){ btn.classList.remove("busy"); btn.disabled = false; } }
 }
 vBtn();
+// the page itself can come from the browser cache: if the site already has a newer version, load it at once
+(async () => { try{
+  const t = await (await fetch(location.pathname, {cache: "reload"})).text(), v = (t.match(/const SITE_VER = "([\d.]+)"/) || [])[1];
+  if(v && v !== SITE_VER && sessionStorage.sbVerTry !== v){ sessionStorage.sbVerTry = v; location.reload(); }
+}catch(e){} })();
 $("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
 
