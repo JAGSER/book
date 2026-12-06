@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.3";
+SB.ver = "7.4";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -229,8 +229,11 @@ async function tgMedia(op, after, id){
     }
     return {status: "ok", items: out};
   }
+  // the message may be below or above what is on screen now: from the bottom, go up until it is there
   let m = document.querySelector('.Message[data-message-id="' + id + '"]');
-  if(!m){ await reach(id); m = document.querySelector('.Message[data-message-id="' + id + '"]'); }
+  if(!m){ for(let k = 0; k < 30 && list; k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; await sleep2(500); if(Math.abs(list.scrollTop - h) < 5) break; }
+    for(let k = 0; k < 30 && list; k++){ m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) break; const v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(900); }
+    m = document.querySelector('.Message[data-message-id="' + id + '"]'); }
   if(!m) return {status: "gone"};
   m.scrollIntoView({block: "center"}); await sleep2(500);
   let src = "";
@@ -251,12 +254,15 @@ async function tgMedia(op, after, id){
   if(!src) return {status: "nofile"};
   // Telegram streams files in pieces; ask for every piece and glue them together
   const parts = []; let pos = 0, total = Infinity, type = "";
+  const t0 = Date.now();
   while(pos < total){
-    const r = await fetch(src, {headers: {Range: "bytes=" + pos + "-"}});
-    if(r.status === 200){ const b = await r.blob(); parts.push(b); type = b.type; break; }
+    if(Date.now() - t0 > 150000) return {status: "slow"};
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 40000);
+    let r; try{ r = await fetch(src, {headers: {Range: "bytes=" + pos + "-"}, signal: ac.signal}); }catch(e){ clearTimeout(to); return {status: "slow"}; }
+    if(r.status === 200){ let b; try{ b = await r.blob(); }catch(e){ return {status: "slow"}; } clearTimeout(to); parts.push(b); type = b.type; break; }
     const cr = r.headers.get("content-range") || ""; const mm = cr.match(/\/(\d+)/); if(mm) total = +mm[1];
     type = r.headers.get("content-type") || type;
-    const buf = await r.arrayBuffer(); if(!buf.byteLength) break; parts.push(buf); pos += buf.byteLength;
+    let buf; try{ buf = await r.arrayBuffer(); }catch(e){ return {status: "slow"}; } clearTimeout(to); if(!buf.byteLength) break; parts.push(buf); pos += buf.byteLength;
   }
   const blob = new Blob(parts, {type: type || (m.querySelector(".message-media-duration") ? "video/mp4" : "audio/mpeg")});
   const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });

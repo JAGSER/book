@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=7.3"></script>
+<script src="ext/logic.js?v=7.4"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -728,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "7.3", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "7.4", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
@@ -1108,7 +1108,7 @@ $("#origImgs").addEventListener("click", async () => {
 
 /* ---------- montage: videos from the bot chat, takes, trimming, music, export ---------- */
 const M = {takes: {}, sent: {}, lanes: {}, act: {}, shots: {}, hide: {}, vo: {}, off: {}, music: null, vol: .35, after: 0, playing: false};
-const mediaAsk = q => extAsk("sbMedia", "sbMediaStatus", q, q.op === "get" || q.mid ? 600000 : 240000);
+const mediaAsk = q => extAsk("sbMedia", "sbMediaStatus", q, q.op === "get" || q.mid ? 200000 : 240000);
 const mMsg = t => { $("#mMsg").textContent = t || ""; const a = $("#aimNow"); if(a) a.textContent = t || ""; };
 async function dHash(blob){
   try{ const im = await createImageBitmap(blob); const c = document.createElement("canvas"); c.width = 9; c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 9, 8);
