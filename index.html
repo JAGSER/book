@@ -172,16 +172,21 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .lane.on{border-color:var(--berry);background:var(--bg)}
 .lane .lh{flex:0 0 auto;border:0;background:none;font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
 .lane .ld{flex:0 0 auto;border:0;background:none;cursor:pointer;font-size:15px}
-.segs{flex:1;display:flex;gap:3px;overflow-x:auto;min-height:62px;align-items:stretch;border-radius:8px;padding:2px}
+.segs{flex:1;position:relative;display:flex;gap:0;overflow-x:auto;min-height:62px;align-items:flex-start;border-radius:8px;padding:2px 0}
+.segs.withvo{padding-bottom:24px}
+.vob{position:absolute;bottom:2px;height:18px;border-radius:9px;background:var(--mint);color:#fff;font:700 11px system-ui,sans-serif;padding:0 8px;line-height:18px;white-space:nowrap;cursor:ew-resize;touch-action:none;user-select:none;overflow:hidden;box-sizing:border-box}
+.seg .hl,.seg .hr{position:absolute;top:-3px;bottom:-3px;width:10px;background:rgba(255,255,255,.85);cursor:ew-resize;display:none;touch-action:none;z-index:2}
+.seg .hl{left:-3px}.seg .hr{right:-3px}
+.seg:hover .hl,.seg:hover .hr{display:block}
 .segs.drop{outline:2px dashed var(--berry)}
-.seg{position:relative;flex:0 0 auto;height:58px;border:3px solid;border-radius:8px;background:#222 center/cover;cursor:grab;overflow:hidden;touch-action:none;user-select:none}
+.seg{position:relative;flex:0 0 auto;height:58px;border:3px solid;border-radius:6px;box-sizing:border-box;background:#222 center/cover;cursor:grab;overflow:hidden;touch-action:none;user-select:none}
 .seg.lift{opacity:.25}
 .seg.ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.9;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:scale(1.08)}
 .ph{flex:0 0 auto;height:58px;border:2px dashed var(--berry);border-radius:8px;background:rgba(226,85,122,.12)}
 .segwait{align-self:center;color:var(--muted);font-size:12px;padding:0 6px}
 .addlane.drop{outline:2px dashed var(--berry)}
 .seg span{position:absolute;left:0;bottom:0;color:#fff;font:700 10px system-ui,sans-serif;padding:1px 4px;border-top-right-radius:6px}
-.seg .x{position:absolute;right:2px;top:0;color:#fff;text-shadow:0 0 3px #000;cursor:pointer;display:none;font-size:15px}
+.seg .x{position:absolute;right:9px;top:0;color:#fff;text-shadow:0 0 3px #000;cursor:pointer;display:none;font-size:15px}
 .seg:hover .x{display:block}
 .addlane{align-self:flex-start}
 .mrow .tr{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
@@ -359,7 +364,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=5.4"></script>
+<script src="ext/logic.js?v=5.5"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -435,8 +440,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -687,7 +692,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "5.4", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.5", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1164,11 +1169,11 @@ function laneLen(l){ return l.segs.reduce((a, s) => a + (s.b - s.a), 0); }
 function playLane(i, li){ const l = (M.lanes[i] || [])[li]; if(!l) return; mPlayList(laneItems(i, l), false); }
 function laneItems(i, l){
   let off = 0; const plen = laneLen(l);
-  return l.segs.map((s, k) => { const t = takeOf(s.mid); if(!t) return null; const it = {i, url: t.url, blob: t.blob, a: s.a, b: s.b, first: k === 0, off, plen, mid: s.mid}; off += s.b - s.a; return it; }).filter(Boolean);
+  return l.segs.map((s, k) => { const t = takeOf(s.mid); if(!t) return null; const it = {i, url: t.url, blob: t.blob, a: s.a, b: s.b, first: k === 0, off, plen, mid: s.mid, voOff: l.vo || 0}; off += s.b - s.a; return it; }).filter(Boolean);
 }
 function mLanes(i, box){
   const ls = M.lanes[i] || []; box.innerHTML = "";
-  const PX = 16;
+  const PX = MPX;
   ls.forEach((l, li) => {
     const lane = document.createElement("div"); lane.className = "lane" + (M.act[i] === li ? " on" : ""); lane.dataset.i = i; lane.dataset.l = li;
     const col = l.src ? takeColor(l.src) : "var(--muted)";
@@ -1179,9 +1184,11 @@ function mLanes(i, box){
     if(l.src && !M.shots[l.src]){ const w = document.createElement("div"); w.className = "segwait"; w.textContent = tx("mCutting"); segs.appendChild(w); }
     l.segs.forEach((s, k) => {
       const e = document.createElement("div"); e.className = "seg"; e.dataset.k = k;
-      e.style.width = Math.max(34, (s.b - s.a) * PX) + "px"; e.style.borderColor = takeColor(s.mid);
+      e.style.width = (s.b - s.a) * PX + "px"; e.style.borderColor = takeColor(s.mid);
       const im = shotImg(s); if(im) e.style.backgroundImage = `url(${im})`;
-      e.innerHTML = `<span></span><b class="x" title="${tx("mSegDel")}">×</b>`;
+      e.innerHTML = `<span></span><b class="x" title="${tx("mSegDel")}">×</b><i class="hl" title="${tx("mTrim")}"></i><i class="hr" title="${tx("mTrim")}"></i>`;
+      e.querySelector(".hl").onpointerdown = ev => mTrimStart(ev, e, l, k, "a");
+      e.querySelector(".hr").onpointerdown = ev => mTrimStart(ev, e, l, k, "b");
       e.firstChild.textContent = (s.b - s.a).toFixed(1); e.firstChild.style.background = takeColor(s.mid);
       e.querySelector(".x").onpointerdown = ev => ev.stopPropagation();
       e.querySelector(".x").onclick = ev => { ev.stopPropagation(); l.segs.splice(k, 1); mSave(); mRender(); };
@@ -1189,6 +1196,12 @@ function mLanes(i, box){
       segs.appendChild(e);
     });
     lane.append(h, segs);
+    if(M.vo[i]){
+      const vb = document.createElement("div"); vb.className = "vob"; vb.style.left = (l.vo || 0) * PX + "px"; vb.style.width = M.vo[i].dur * PX + "px";
+      vb.textContent = "🎙 " + M.vo[i].dur.toFixed(1) + " с"; vb.title = tx("mVoMove");
+      vb.onpointerdown = ev => mVoDrag(ev, vb, l, i);
+      segs.appendChild(vb); segs.classList.add("withvo");
+    }
     if(l.src){ const rs = document.createElement("button"); rs.className = "ld"; rs.textContent = "↺"; rs.title = tx("mLaneReset");
       rs.onclick = () => { const t = takeOf(l.src); l.segs = (M.shots[l.src] || [{a: 0, b: (t && t.dur) || 0}]).map(s => ({mid: l.src, a: s.a, b: s.b})); mSave(); mRender(); }; lane.appendChild(rs); }
     const del = document.createElement("button"); del.className = "ld"; del.textContent = "🗑"; del.title = tx("mLaneDel");
@@ -1199,6 +1212,30 @@ function mLanes(i, box){
   const add = document.createElement("button"); add.className = "tk addlane"; add.textContent = tx("mLaneAdd"); add.title = tx("mLaneAddT"); add.dataset.i = i;
   add.onclick = () => { ls.push({src: null, segs: []}); M.lanes[i] = ls; mSave(); mRender(); };
   box.appendChild(add);
+}
+const MPX = 28;
+// edge handles: the start or the end of a piece moves by a fraction of a second, the player shows the frame at the edge
+function mTrimStart(ev, el, l, k, side){
+  ev.stopPropagation(); ev.preventDefault();
+  const s = l.segs[k], t = takeOf(s.mid), max = (t && t.dur) || s.b, x0 = ev.clientX, v0 = s[side], v = $("#mPlayer");
+  mStop(); if(t && v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; }
+  M.dragging = true;
+  const move = e => {
+    let val = v0 + (e.clientX - x0) / MPX;
+    val = side === "a" ? Math.min(Math.max(0, val), s.b - .2) : Math.max(Math.min(max, val), s.a + .2);
+    s[side] = +val.toFixed(3); el.style.width = (s.b - s.a) * MPX + "px"; el.querySelector("span").textContent = (s.b - s.a).toFixed(2);
+    try{ v.currentTime = side === "a" ? s.a : Math.max(s.a, s.b - .04); }catch(err){}
+  };
+  const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); M.dragging = false; mSave(); mRender(); };
+  addEventListener("pointermove", move); addEventListener("pointerup", up);
+}
+// the voice bar slides along the lane: where it starts is where the voice begins in this lane
+function mVoDrag(ev, el, l, i){
+  ev.stopPropagation(); ev.preventDefault();
+  const x0 = ev.clientX, o0 = l.vo || 0, max = Math.max(0, laneLen(l) - .2); M.dragging = true;
+  const move = e => { l.vo = +Math.min(max, Math.max(0, o0 + (e.clientX - x0) / MPX)).toFixed(2); el.style.left = l.vo * MPX + "px"; el.textContent = "🎙 " + M.vo[i].dur.toFixed(1) + " с · " + l.vo.toFixed(1); };
+  const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); M.dragging = false; mSave(); mRender(); };
+  addEventListener("pointermove", move); addEventListener("pointerup", up);
 }
 // dragging a piece: it follows the pointer, a gap shows where it will land; inside its lane it moves, into another lane it is copied
 function mDragStart(ev, el, from){
@@ -1228,7 +1265,7 @@ function mDragStart(ev, el, from){
   };
   const up = () => {
     removeEventListener("pointermove", move); removeEventListener("pointerup", up);
-    if(!ghost){ const s = M.lanes[from.i][from.li].segs[from.k], t = takeOf(s.mid); if(t) mPlayList([{i: from.i, url: t.url, blob: t.blob, a: s.a, b: s.b, first: true, off: 0, plen: s.b - s.a, mid: s.mid}], false); return; }
+    if(!ghost){ const it = laneItems(from.i, M.lanes[from.i][from.li])[from.k]; if(it) mPlayList([{...it, first: true}], false); return; }
     ghost.remove(); if(ph.parentNode) ph.remove(); el.classList.remove("lift"); M.dragging = false;
     document.querySelectorAll(".addlane.drop").forEach(a => a.classList.remove("drop"));
     if(!target) return;
@@ -1281,25 +1318,43 @@ function mGain(g){
   if(!mAC){ if(!g) try{ mAC = new AudioContext(); mG = mAC.createGain(); mAC.createMediaElementSource($("#mPlayer")).connect(mG).connect(mAC.destination); }catch(e){ mAC = null; } }
   if(mG){ mG.gain.value = g; if(mAC.state !== "running") mAC.resume().catch(() => {}); }
 }
-const voRate = (vo, x) => Math.min(1.25, Math.max(1, vo.dur / Math.max(.5, x.plen || (x.b - x.a))));
+// the new voice sits on the lane at its own offset: at a point of the clip it plays from (place on the lane - offset)
+function voPlace(va, vo, x, clipT, playing){
+  clearTimeout(va._t); if(!vo){ va.pause(); return; }
+  if(va.dataset.url !== vo.url){ va.src = vo.url; va.dataset.url = vo.url; }
+  va.playbackRate = 1;
+  const vt = (x.off || 0) + (clipT - x.a) - (x.voOff || 0);
+  if(vt >= vo.dur){ va.pause(); return; }
+  if(vt < 0){ va.pause(); try{ va.currentTime = 0; }catch(e){} if(playing) va._t = setTimeout(() => va.play().catch(() => {}), -vt * 1000); return; }
+  try{ va.currentTime = vt; }catch(e){} if(playing) va.play().catch(() => {}); else va.pause();
+}
 const mPicked = all => cards.flatMap((c, i) => { if(M.off[i] && !all) return []; const l = (M.lanes[i] || [])[M.act[i]]; return l ? laneItems(i, l) : []; });
 function mMark(i){ if(i != null) M.last = i; document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
-function mStop(){ M.playing = false; M.cur = null; $("#mVoice").dataset.url = ""; const v = $("#mPlayer"); v.pause(); mGain(1); v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
+function mStop(){ M.playing = false; M.cur = null; clearTimeout($("#mVoice")._t); const v = $("#mPlayer"); v.pause(); mGain(1); v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
 function mPlayList(list, withMusic){
   mStop(); if(!list.length) return toast(tx("mNothing"));
   const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
   const go = () => {
     if(!M.playing) return;
     if(k >= list.length){ mStop(); mMark(null); return; }
-    const x = list[k]; mMark(x.i);
+    const x = list[k], prev = list[k - 1]; mMark(x.i);
     const vo = M.vo[x.i], va = $("#mVoice");
-    mGain(vo ? 0 : 1); const startVo = vo && (x.first || va.dataset.url !== vo.url); if(!vo || startVo) va.pause();
-    M.cur = {x, acc, vo, music: withMusic && !!M.music}; M.switching = true;
-    const start = () => { v.currentTime = x.a; v.play().catch(() => {}).finally(() => { M.switching = false; }); if(startVo){ va.src = vo.url; va.dataset.url = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = (x.off || 0) * voRate(vo, x); va.play().catch(() => {}); } };
+    mGain(vo ? 0 : 1);
+    const joined = prev && prev.url === x.url && prev.i === x.i && Math.abs(prev.b - x.a) < .01 && !v.paused;
+    M.cur = {x, acc, vo, music: withMusic && !!M.music}; M.switching = !joined;
+    const start = () => {
+      if(!joined) v.currentTime = x.a;
+      v.play().catch(() => {}).finally(() => { M.switching = false; });
+      if(x.first || !prev || prev.i !== x.i || !vo) voPlace(va, vo, x, x.a, true);
+    };
     if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
-    let done = false; const next = () => { if(done) return; done = true; v.ontimeupdate = null; v.onended = null; acc += x.b - x.a; k++; go(); };
-    v.ontimeupdate = () => { if(v.currentTime >= x.b - .04) next(); }; v.onended = next;
+    let done = false; const next = () => { if(done) return; done = true; v.onended = null; acc += x.b - x.a; k++; go(); };
+    // checked on every frame: the piece stops on its last frame, not a quarter second later
+    const watch = (now, meta) => { if(done || !M.playing) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
+      if(t + .035 >= x.b || v.ended) next(); else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 15); };
+    if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 15);
+    v.onended = next;
   };
   if(withMusic && M.music){ au.volume = Math.min(1, M.vol * (v.muted ? 0 : v.volume)); au.currentTime = 0; au.play().catch(() => {}); }
   go();
@@ -1308,10 +1363,10 @@ function mPlayList(list, withMusic){
 (() => {
   const v = $("#mPlayer"), va = $("#mVoice"), au = $("#mAudio");
   const sync = () => { const c = M.cur; if(!c) return; const t = Math.max(0, v.currentTime - c.x.a);
-    if(c.vo){ try{ va.currentTime = ((c.x.off || 0) + t) * voRate(c.vo, c.x); }catch(e){} }
+    if(c.vo) voPlace(va, c.vo, c.x, v.currentTime, !v.paused);
     if(c.music){ try{ au.currentTime = c.acc + t; }catch(e){} } };
-  v.addEventListener("pause", () => { if(M.switching || v.ended || !M.cur) return; va.pause(); au.pause(); });
-  v.addEventListener("play", () => { const c = M.cur; if(M.switching || !c) return; sync(); if(c.vo) va.play().catch(() => {}); if(c.music) au.play().catch(() => {}); });
+  v.addEventListener("pause", () => { if(M.switching || v.ended || !M.cur) return; clearTimeout(va._t); va.pause(); au.pause(); });
+  v.addEventListener("play", () => { const c = M.cur; if(M.switching || !c) return; sync(); if(c.music) au.play().catch(() => {}); });
   v.addEventListener("seeked", () => { if(!M.switching) sync(); });
   v.addEventListener("volumechange", () => { const k = v.muted ? 0 : v.volume; va.volume = k; au.volume = Math.min(1, M.vol * k); });
 })();
@@ -1398,7 +1453,7 @@ async function vScenes(list, btn){
         const mid = "vo" + i + "_" + Date.now();
         if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
         M.vo[i] = {mid, voice, dur, blob, url}; ok++;
-        const pl = mPicked(true).filter(x => x.i === i).reduce((a, x) => a + x.b - x.a, 0); if(pl && dur > pl + .3) toast(tx("vLong", {s: (dur - pl).toFixed(1)}));
+        
         mSave(); mRender();
       }catch(e){ mMsg(tx("vFail", {t: e.message})); if(list.length === 1) toast(tx("vFail", {t: e.message})); }
     }
@@ -1518,12 +1573,12 @@ async function mExport(only, btn){
       const x = list[k], v = vids[cur], nx = list[k + 1], other = vids[1 - cur];
       const pre = nx ? load(other, nx) : null;
       const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
-      if(vo && x.first){ await vaLoad(vo); va.currentTime = 0; va.playbackRate = voRate(vo, x); va.play().catch(() => {}); } else if(!vo) va.pause();
+      if(vo && x.first){ await vaLoad(vo); va.dataset.url = vo.url; voPlace(va, vo, x, x.a, true); } else if(!vo){ clearTimeout(va._t); va.pause(); }
       await v.play();
-      await new Promise(ok => { const chk = () => { if(v.currentTime >= x.b - .03 || v.ended){ v.pause(); ok(); } else requestAnimationFrame(chk); }; chk(); });
+      await new Promise(ok => { const chk = (n, meta) => { const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(t + .035 >= x.b || v.ended){ v.pause(); ok(); } else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); else requestAnimationFrame(chk); }; chk(); });
       if(pre){ await pre; cur = 1 - cur; }
     }
-    cancelAnimationFrame(raf); va.pause(); rec.stop(); if(au) au.pause(); await done; ac.close();
+    cancelAnimationFrame(raf); clearTimeout(va._t); va.pause(); rec.stop(); if(au) au.pause(); await done; ac.close();
     const ext = /mp4/.test(mime) ? "mp4" : "webm";
     const blob = new Blob(chunks, {type: mime || "video/webm"});
     const nm = ((curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook") + (one ? " " + sceneName(only).replace(/[^\p{L}\p{N} _-]/gu, "").trim() : "");
