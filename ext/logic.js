@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "6.3";
+SB.ver = "6.4";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -248,6 +248,39 @@ async function grab(){
   }catch(e){ return {err: "err"}; }
 }
 
+/* ---------- Gemini: a new storybook made from the site (text + pictures), then taken back ---------- */
+async function gemMake(text, imgs){
+  const W = ms => new Promise(r => setTimeout(r, ms));
+  const wait = async (fn, ms) => { for(let t = 0; t < ms; t += 250){ const v = fn(); if(v) return v; await W(250); } return null; };
+  const ed = await wait(() => document.querySelector("rich-textarea .ql-editor"), 30000);
+  if(!ed) return {status: "gem_login"};
+  if(/\/storybook\/[0-9a-f]{8,}/.test(location.pathname)) return {status: "gem_busy"};
+  ed.focus();
+  if(imgs && imgs.length){
+    const dt = new DataTransfer();
+    imgs.forEach((d, n) => { const [h, b64] = d.split(","); const bin = atob(b64); const a = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      const type = (h.match(/:(.*?);/) || [, "image/jpeg"])[1]; dt.items.add(new File([a], "picture" + (n + 1) + "." + (type.split("/")[1] || "jpg"), {type})); });
+    ed.dispatchEvent(new ClipboardEvent("paste", {clipboardData: dt, bubbles: true, cancelable: true}));
+    // every picture must show up as attached and finish loading before sending
+    const ok = await wait(() => document.querySelectorAll("uploader-file-preview").length >= imgs.length && !document.querySelector("uploader-file-preview mat-progress-spinner, uploader-file-preview .loading, uploader-file-preview [role=progressbar]"), 60000);
+    if(!ok) return {status: "gem_upload"};
+    await W(1500);
+  }
+  ed.focus(); const sel = getSelection(); sel.selectAllChildren(ed); sel.collapseToEnd();
+  document.execCommand("insertText", false, text);
+  if(!(ed.innerText || "").includes(text.trim().slice(0, 20))) return {status: "gem_err"};
+  await W(600);
+  const send = await wait(() => { const b = [...document.querySelectorAll("button[aria-label]")].find(b => /отправить сообщение|send message/i.test(b.getAttribute("aria-label"))); return b && !b.disabled && b.getAttribute("aria-disabled") !== "true" ? b : null; }, 20000);
+  if(!send) return {status: "gem_err"};
+  send.click();
+  // the chat gets its own address once Gemini starts the book
+  const url = await wait(() => /\/[0-9a-f]{12,}\/?$/.test(location.pathname) ? location.href.split("?")[0] : null, 60000);
+  return url ? {status: "sent", url} : {status: "gem_err"};
+}
+function gemBusy(){
+  const stop = [...document.querySelectorAll("button[aria-label]")].some(b => /остановить|stop response|stop generating/i.test(b.getAttribute("aria-label")));
+  return {busy: stop, url: location.href.split("?")[0]};
+}
 /* ---------- Runway: one GPT Image 2.6 Sunburst picture from the storyboard (credits, not unlimited) ---------- */
 async function rwStart(img, prompt){
   const T = 57787605, tok = localStorage.RW_USER_TOKEN;
@@ -398,6 +431,32 @@ if(!inFrame){
     const p = q.poll ? run(rwPoll, [q.poll], RW) : run(rwStart, [q.img, q.prompt], RW);
     p.then(r => r.ok ? (r.result || {status: "err"}) : {status: bad(r) || (r.err === "notab" ? "rw_login" : "err"), msg: r.msg || ""}, () => ({status: "err"}))
      .then(r => reply("sbRwStatus", q.id, r));
+  });
+  // a new book in Gemini from the site: make, ask how it goes, take it back with its pictures
+  const GEM_NEW = "https://gemini.google.com/gem/storybook";
+  on("sbGem", q => {
+    const p = (async () => {
+      if(q.make){
+        const r = await run(gemMake, [q.text || "", q.imgs || []], {find: GEM_NEW, open: GEM_NEW, show: true});
+        if(!r.ok) return {status: bad(r) || "gem_err", msg: r.msg || ""};
+        return Object.assign({tab: r.tab && r.tab.id}, r.result || {status: "gem_err"});
+      }
+      if(q.poll){ const r = await run(gemBusy, [], {tabId: q.tab}); return r.ok ? Object.assign({status: "ok"}, r.result) : {status: bad(r) || "gem_gone"}; }
+      if(q.grab){
+        const r = await run(grab, [], {tabId: q.tab});
+        if(!r.ok || !r.result || !r.result.raw) return {status: (r.result && r.result.err) || bad(r) || "gem_err"};
+        const raw = r.result.raw, flat = raw.replace(/\\+\//g, "/");
+        const urls = [...new Set((flat.match(/https:\/\/lh3\.googleusercontent\.com\/gg[A-Za-z0-9_\-\/]*/g) || []).map(u => u + "=s0"))];
+        if(q.count) return {status: "ok", n: urls.length};
+        const f = await SB.call({op: "fetch", urls, cred: ["include", "omit"], type: "^image/", conc: 4}, 300000);
+        const g = await SB.call({op: "get", keys: ["sbSettings"]});
+        const t = r.tab || {};
+        try{ await SB.call({op: "show", sender: true}); }catch(e){}
+        return {status: "ok", book: {raw, imgs: (f && f.out) || {}, settings: (g.data && g.data.sbSettings) || {}, title: (t.title || "").replace(/\s*[-–]\s*Google Gemini\s*$/i, "").replace(/^Gemini$/, ""), url: (t.url || "").split("?")[0]}};
+      }
+      return {status: "gem_err"};
+    })();
+    p.catch(() => ({status: "gem_err"})).then(r => reply("sbGemStatus", q.id, r || {status: "gem_err"}));
   });
   on("sbMedia", q => {
     const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel().then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid});
