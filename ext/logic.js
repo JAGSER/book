@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "4.7";
+SB.ver = "4.8";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -15,25 +15,19 @@ async function tgSend(img, text, autoSend, chat){
   const title = () => ((document.querySelector(".MiddleHeader .fullName, .ChatInfo .fullName") || {}).textContent || "").trim();
   const norm = s => (s || "").trim().replace(/^@/, "").toLowerCase();
   if(chat){
-    // find the chat through Telegram's own search: by @username or by name; the first match is the person's own chat
-    const want = norm(chat);
-    const inp = await wait(() => document.querySelector("#telegram-search-input"), 10000);
-    if(!inp) return {status: "nochat"};
-    for(let k = 0; k < 5; k++){
-      inp.focus();
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, want);
-      inp.dispatchEvent(new Event("input", {bubbles: true}));
-      await new Promise(r => setTimeout(r, 900));
-      if(inp.value === want) break;
+    // the bot opens only by its @username (tg://resolve) and the chat id is checked: nothing is ever written to another chat
+    const BOT_ID = "#7174781044", want = norm(chat);
+    const isBot = () => location.hash === BOT_ID && document.querySelector("#editable-message-text") && title();
+    const fresh = Date.now() - (+sessionStorage.sbBotTry || 0) < 60000;
+    if(!await wait(isBot, fresh ? 20000 : 1000)){
+      if(fresh){ sessionStorage.removeItem("sbBotTry"); return {status: "nochat"}; }
+      sessionStorage.sbBotTry = Date.now();
+      const q = new URLSearchParams(location.search); q.set("sb", Date.now());
+      setTimeout(() => location.replace(location.origin + location.pathname + "?" + q + "#?tgaddr=" + encodeURIComponent("tg://resolve?domain=" + want)), 200);
+      return {status: "reload"};
     }
-    const results = () => [...document.querySelectorAll("#LeftColumn .LeftSearch .ListItem, #LeftColumn .search-content .ListItem")];
-    const item = await wait(() => { const r = results(); if(!r.length) return null;
-      // Telegram puts the exact @username match first; a visible handle that matches exactly wins too
-      return r.find(e => norm((e.querySelector(".status, .subtitle, .handle") || {}).textContent) === want) || r[0]; }, 8000);
-    if(!item) return {status: "nochat"};
-    const name = ((item.querySelector(".fullName, h3, .title") || {}).textContent || "").trim();
-    const b = item.querySelector(".ListItem-button") || item; b.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); b.click();
-    if(!await wait(() => document.querySelector("#editable-message-text") && title() === name, 8000)) return {status: "nochat"};
+    sessionStorage.removeItem("sbBotTry");
+    if(/[?&]sb=/.test(location.search)){ const q = new URLSearchParams(location.search); q.delete("sb"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
   }
   const box = await wait(() => document.querySelector("#editable-message-text"), 4000);
   if(!box) return {status: "nochat"};
@@ -163,27 +157,20 @@ async function tgOpen(chat){
   if(!await wait(() => document.querySelector("#LeftColumn"), 30000)) return {status: "login"};
   const title = () => ((document.querySelector(".MiddleHeader .fullName, .ChatInfo .fullName") || {}).textContent || "").trim();
   const norm = s => (s || "").trim().replace(/^@/, "").toLowerCase();
-  if(window.__sbBotHash && location.hash === window.__sbBotHash && document.querySelector("#editable-message-text")) return {status: "ok", title: title()};
   if(chat){
-    // find the chat through Telegram's own search: by @username or by name; the first match is the person's own chat
-    const want = norm(chat);
-    const inp = await wait(() => document.querySelector("#telegram-search-input"), 10000);
-    if(!inp) return {status: "nochat"};
-    for(let k = 0; k < 5; k++){
-      inp.focus();
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(inp, want);
-      inp.dispatchEvent(new Event("input", {bubbles: true}));
-      await new Promise(r => setTimeout(r, 900));
-      if(inp.value === want) break;
+    // the bot opens only by its @username (tg://resolve) and the chat id is checked: nothing is ever written to another chat
+    const BOT_ID = "#7174781044", want = norm(chat);
+    const isBot = () => location.hash === BOT_ID && document.querySelector("#editable-message-text") && title();
+    const fresh = Date.now() - (+sessionStorage.sbBotTry || 0) < 60000;
+    if(!await wait(isBot, fresh ? 20000 : 1000)){
+      if(fresh){ sessionStorage.removeItem("sbBotTry"); return {status: "nochat"}; }
+      sessionStorage.sbBotTry = Date.now();
+      const q = new URLSearchParams(location.search); q.set("sb", Date.now());
+      setTimeout(() => location.replace(location.origin + location.pathname + "?" + q + "#?tgaddr=" + encodeURIComponent("tg://resolve?domain=" + want)), 200);
+      return {status: "reload"};
     }
-    const results = () => [...document.querySelectorAll("#LeftColumn .LeftSearch .ListItem, #LeftColumn .search-content .ListItem")];
-    const item = await wait(() => { const r = results(); if(!r.length) return null;
-      // Telegram puts the exact @username match first; a visible handle that matches exactly wins too
-      return r.find(e => norm((e.querySelector(".status, .subtitle, .handle") || {}).textContent) === want) || r[0]; }, 8000);
-    if(!item) return {status: "nochat"};
-    const name = ((item.querySelector(".fullName, h3, .title") || {}).textContent || "").trim();
-    const b = item.querySelector(".ListItem-button") || item; b.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); b.click();
-    if(!await wait(() => document.querySelector("#editable-message-text") && title() === name, 8000)) return {status: "nochat"};
+    sessionStorage.removeItem("sbBotTry");
+    if(/[?&]sb=/.test(location.search)){ const q = new URLSearchParams(location.search); q.delete("sb"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
   }
   window.__sbBotHash = location.hash;
   return {status: "ok", title: title()};
@@ -326,6 +313,13 @@ const bad = r => /^us_/.test(r.err) ? r.err : r.err === "dead" ? "dead" : null;
 SB.state = () => SB.call({op: "state"}, 5000);
 
 /* ---------- the order of steps (was background.js of the extension) ---------- */
+// Telegram is reloaded once straight into the bot chat when it shows another chat: then the step runs again
+async function runTg(fn, args, opts){
+  let r = await run(fn, args, opts);
+  for(let k = 0; k < 2 && r.ok && r.result && r.result.status === "reload"; k++){ await new Promise(ok => setTimeout(ok, 5000)); r = await run(fn, args, opts); }
+  if(r.ok && r.result && r.result.status === "reload") r.result = {status: "nochat"};
+  return r;
+}
 async function send(msg){
   const g = await SB.call({op: "get", keys: ["sbSettings", "sbTgAcc"]});
   const sbSettings = (g.data && g.data.sbSettings) || {};
@@ -334,7 +328,7 @@ async function send(msg){
   const openTg = TG + (acc !== "1" ? "?account=" + acc : "");
   const autoSend = msg.force || sbSettings.tgAuto !== false;
   // reuses an open Telegram tab and brings it to the front, opens one if there is none
-  const r = await run(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: openTg, show: true});
+  const r = await runTg(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: openTg, show: true});
   if(r.ok) return r.result || {status: "err"};
   return {status: bad(r) || "err"};
 }
@@ -345,14 +339,14 @@ async function poll(msg){
   const peek = pk.result;
   if(!peek || peek.status === "wait") return {status: "wait"};
   if(peek.status === "busy") return peek;
-  const op = await run(tgOpen, [BOT], tgTab);
+  const op = await runTg(tgOpen, [BOT], tgTab);
   if(!op.ok || !op.result || op.result.status !== "ok") return {status: (!op.ok && bad(op)) || "wait"};
   const r = await run(gridPoll, [msg.after || 0, !!msg.last], tgTab);
   if(!r.ok) return {status: bad(r) || "wait"};
   return r.result || {status: "wait"};
 }
 async function media(msg){
-  const op = await run(tgOpen, [BOT], tgTab);
+  const op = await runTg(tgOpen, [BOT], tgTab);
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   const r = await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], tgTab);
