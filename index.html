@@ -245,7 +245,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     </div>
     <p class="lede" style="font-size:14px;margin:8px 0 0"><b id="mLen"></b> <span id="mMsg"></span></p>
     <div class="mwrap">
-      <div class="mplayer"><video id="mPlayer" playsinline controls></video><div class="mnow" id="mNow"></div></div>
+      <div class="mplayer"><video id="mPlayer" playsinline controls></video><div class="mnow" id="mNow"></div><button id="mDl" style="margin-top:6px;width:100%" data-i18n="mDl">⬇ Download</button></div>
       <div class="mlist" id="mList"></div>
     </div>
     <audio id="mVoice" hidden></audio><div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
@@ -341,7 +341,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=5.1"></script>
+<script src="ext/logic.js?v=5.2"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -417,8 +417,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -669,7 +669,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "5.1", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.2", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1080,6 +1080,7 @@ function mRender(){
     if(takes.length){
       const inF = document.createElement("button"); inF.className = "tk"; inF.textContent = tx(M.off[i] ? "mOut" : "mIn"); inF.setAttribute("aria-pressed", !M.off[i]); inF.title = tx("mInT");
       inF.onclick = () => { if(M.off[i]) delete M.off[i]; else M.off[i] = true; mSave(); mRender(); }; mh.appendChild(inF);
+      const dl = document.createElement("button"); dl.className = "tk"; dl.textContent = tx("mDlOne"); dl.onclick = () => mSaveScene(i, dl); mh.appendChild(dl);
       const del = document.createElement("button"); del.className = "tk"; del.textContent = "🗑"; del.title = tx("mDel");
       del.onclick = async () => { if(!confirm(tx("mDelQ"))) return; const s = M.sel[i]; const k = takes.findIndex(t => t.mid === (s && s.mid)); if(k < 0) return;
         const [t] = takes.splice(k, 1); try{ if(curBookId) await dbDo("readwrite", st => st.delete(curBookId + "|" + t.mid), "media"); }catch(e){}
@@ -1114,8 +1115,8 @@ function mGain(g){
   if(mG){ mG.gain.value = g; if(mAC.state !== "running") mAC.resume().catch(() => {}); }
 }
 const voRate = (vo, x) => Math.min(1.25, Math.max(1, vo.dur / Math.max(.5, x.b - x.a)));
-const mPicked = () => cards.map((c, i) => { if(M.off[i]) return null; const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: 0, b: t.dur || 999} : null; }).filter(Boolean);
-function mMark(i){ document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
+const mPicked = all => cards.map((c, i) => { if(M.off[i] && !all) return null; const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: 0, b: t.dur || 999} : null; }).filter(Boolean);
+function mMark(i){ if(i != null) M.last = i; document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
 function mSeek(i, at){ const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); if(!t) return; const v = $("#mPlayer"); mStop();
   if(v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; } v.currentTime = at; mMark(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
@@ -1319,10 +1320,11 @@ async function mMusic(){
 $("#mMusic").onclick = mMusic;
 
 // Export: play the cut in real time into a canvas and record it with the sound
-async function mExport(){
-  const list = mPicked(); if(!list.length) return toast(tx("mNothing"));
+async function mExport(only, btn){
+  const one = typeof only === "number";
+  const list = one ? mPicked(true).filter(x => x.i === only) : mPicked(); if(!list.length) return toast(tx("mNothing"));
   mStop();
-  const b = $("#mExport"); b.classList.add("busy"); b.disabled = true;
+  const b = btn || $("#mExport"); b.classList.add("busy"); b.disabled = true;
   try{
     const total = list.reduce((s, x) => s + x.b - x.a, 0);
     const vids = [document.createElement("video"), document.createElement("video")];
@@ -1337,7 +1339,7 @@ async function mExport(){
     const vaLoad = vo => new Promise(ok => { va.oncanplaythrough = () => { va.oncanplaythrough = null; ok(); }; va.src = vo.url; va.load(); setTimeout(ok, 3000); });
     let au = null;
     let mgn = null;
-    if(M.music){ au = new Audio(M.music.url); const s = ac.createMediaElementSource(au); mgn = ac.createGain(); mgn.gain.value = M.vol; s.connect(mgn).connect(dest); }
+    if(M.music && !one){ au = new Audio(M.music.url); const s = ac.createMediaElementSource(au); mgn = ac.createGain(); mgn.gain.value = M.vol; s.connect(mgn).connect(dest); }
     const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
     const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
     const rec = new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]), {mimeType: mime, videoBitsPerSecond: 10e6});
@@ -1360,13 +1362,21 @@ async function mExport(){
     cancelAnimationFrame(raf); va.pause(); rec.stop(); if(au) au.pause(); await done; ac.close();
     const ext = /mp4/.test(mime) ? "mp4" : "webm";
     const blob = new Blob(chunks, {type: mime || "video/webm"});
-    const nm = (curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook";
+    const nm = ((curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook") + (one ? " " + sceneName(only).replace(/[^\p{L}\p{N} _-]/gu, "").trim() : "");
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nm + "." + ext; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 2000);
     mMsg(tx("mRecDone")); toast(tx("mRecDone"));
   }catch(e){ mMsg(tx("tg_err")); }
   finally{ b.classList.remove("busy"); b.disabled = false; }
 }
-$("#mExport").onclick = mExport;
+$("#mExport").onclick = () => mExport();
+// one scene: without a new voice the file itself, with a new voice it is recorded with that voice
+function mSaveScene(i, btn){
+  const x = mPicked(true).find(x => x.i === i); if(!x) return toast(tx("mNothing"));
+  if(M.vo[i]){ mStop(); return mExport(i, btn); }
+  const nm = ((curTitle || "storybook") + " " + sceneName(i)).replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "scene";
+  const a = document.createElement("a"); a.href = x.url; a.download = nm + "." + (/webm/.test(x.blob.type) ? "webm" : "mp4"); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 2000);
+}
+$("#mDl").onclick = e => { const i = M.cur ? M.cur.x.i : M.last != null ? M.last : (mPicked(true)[0] || {}).i; if(i == null) return toast(tx("mNothing")); mSaveScene(i, e.currentTarget); };
 
 /* ---------- my books: every book from the extension is kept in this browser ---------- */
 const bookDB = () => new Promise((ok, no) => { const r = indexedDB.open("sbBooks", 2); r.onupgradeneeded = () => { const db = r.result; if(!db.objectStoreNames.contains("books")) db.createObjectStore("books", {keyPath: "id"}); if(!db.objectStoreNames.contains("media")) db.createObjectStore("media", {keyPath: "key"}); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
