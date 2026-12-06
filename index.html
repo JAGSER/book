@@ -238,9 +238,8 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <button id="mMusic" data-i18n="mMusic">🎵 Music</button>
       <button id="mExport" data-i18n="mExport">💾 Download video</button>
     </div>
-    <div class="row" style="margin-top:8px"><button id="vPick">🎙</button><button id="vAll" data-i18n="vAll">🎙 Re-voice all scenes</button></div>
+    <div class="row" style="margin-top:8px"><button id="vPick">🎙</button></div>
     <div class="vbox" id="vBox" hidden>
-      <div class="row" id="vLogin" hidden><span data-i18n="vLoginT">Sign in with your Помощник AI name and password</span><input id="vUser" autocomplete="username" data-i18n-ph="vUserPh" placeholder="name"><input id="vPass" type="password" autocomplete="current-password" data-i18n-ph="vPassPh" placeholder="password"><button class="primary" id="vIn" data-i18n="vIn">Sign in</button></div>
       <div class="row" id="vAddRow"><input id="vAdd" data-i18n-ph="vAddPh" placeholder="Fish Audio voice link"><button id="vAddGo" data-i18n="vAddGo">＋ Add to favorites</button></div>
       <ul class="vlist" id="vList"></ul>
     </div>
@@ -342,7 +341,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=4.6"></script>
+<script src="ext/logic.js?v=4.7"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -670,7 +669,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "4.6", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "4.7", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1132,14 +1131,11 @@ const V = {gem: [], fish: [], favs: [], names: {}, loaded: false, preview: null}
 const lsGet = (k, d) => { try{ const x = localStorage.getItem(k); return x == null ? d : JSON.parse(x); }catch(e){ return d; } };
 const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 V.names = lsGet("sbVoiceNames", {}); V.favs = lsGet("sbVoiceFavs", []);
-const vAuth = () => lsGet("pomAuth", null);
 const vCur = () => lsGet("sbVoice", "Algieba");
 function vLabel(v){ const g = V.gem.find(x => x[0] === v); if(g) return g[0]; const f = V.fish.find(x => x[0] === v); return (f && f[2]) || V.names[v] || (String(v).startsWith("fish:") ? "Fish " + v.slice(5, 11) : v); }
 const vDesc = v => { const g = V.gem.find(x => x[0] === v); return g ? g[1] : V.fish.some(x => x[0] === v) || String(v).startsWith("fish:") ? "Fish Audio" : ""; };
 async function pom(path, body, raw){
-  const a = vAuth(); if(!a) throw new Error(tx("vNeedLogin"));
-  let r; try{ r = await fetch(POM + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({user: a.user, password: a.password, ...body})}); }catch(e){ throw new Error(tx("vNet")); }
-  if(r.status === 401){ lsSet("pomAuth", null); vShowLogin(); throw new Error(tx("vBadPass")); }
+  let r; try{ r = await fetch(POM + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); }catch(e){ throw new Error(tx("vNet")); }
   if(!r.ok){ let m = "HTTP " + r.status; try{ const d = await r.json(); m = d.error || d.message || m; }catch(e){} if(r.status === 403) m = tx("vFavOnly"); throw new Error(m); }
   return raw ? r : r.json();
 }
@@ -1150,15 +1146,14 @@ async function vLoadLists(){
     try{ return JSON.parse(src); }catch(e){ return []; } };
   V.gem = arr("VOICES"); V.fish = arr("FISH_VOICES"); V.loaded = true;
 }
-async function vLoadFavs(){ if(!vAuth()) return; try{ const d = await pom("/voice-favs", {}); if(Array.isArray(d.favs)){ V.favs = d.favs; lsSet("sbVoiceFavs", V.favs); } }catch(e){} }
+async function vLoadFavs(){ try{ const d = await pom("/voice-favs", {}); if(Array.isArray(d.favs)){ V.favs = d.favs; lsSet("sbVoiceFavs", V.favs); } }catch(e){} }
 async function vFishName(v){
   if(V.names[v] || V.fish.some(x => x[0] === v) || !v.startsWith("fish:")) return;
   try{ const d = await (await fetch("https://api.fish.audio/model/" + v.slice(5))).json(); if(d && d.title){ V.names[v] = d.title; lsSet("sbVoiceNames", V.names); } }catch(e){}
 }
-function vShowLogin(){ $("#vLogin").hidden = !!vAuth(); }
 function vBtn(){ $("#vPick").textContent = tx("vPick", {v: vLabel(vCur())}); }
 function vRender(){
-  vShowLogin(); vBtn();
+  vBtn();
   const L = $("#vList"); L.innerHTML = ""; const cur = vCur();
   const group = t => { const g = document.createElement("li"); g.className = "vg"; g.textContent = t; L.appendChild(g); };
   const row = v => {
@@ -1192,12 +1187,6 @@ $("#vPick").onclick = async () => {
   try{ await vLoadLists(); }catch(e){}
   await vLoadFavs(); await Promise.all(V.favs.map(vFishName)); vRender();
 };
-$("#vIn").onclick = async () => {
-  const user = $("#vUser").value.trim(), password = $("#vPass").value; if(!user || !password) return;
-  lsSet("pomAuth", {user, password});
-  try{ await pom("/voice-favs", {}).then(d => { V.favs = d.favs || []; lsSet("sbVoiceFavs", V.favs); }); $("#vPass").value = ""; await Promise.all(V.favs.map(vFishName)); vRender(); }
-  catch(e){ toast(e.message); }
-};
 $("#vAddGo").onclick = async () => {
   const m = $("#vAdd").value.match(/[0-9a-f]{32}/i); if(!m) return toast(tx("vBadLink"));
   const v = "fish:" + m[0].toLowerCase(); await vFishName(v);
@@ -1206,7 +1195,6 @@ $("#vAddGo").onclick = async () => {
 };
 // re-voice: the scene text is read by the chosen voice and replaces the clip's own sound
 async function vScenes(list, btn){
-  if(!vAuth()){ $("#vBox").hidden = false; vRender(); return toast(tx("vNeedLogin")); }
   const voice = vCur(); let ok = 0;
   if(btn){ btn.classList.add("busy"); btn.disabled = true; }
   try{
@@ -1222,13 +1210,12 @@ async function vScenes(list, btn){
         M.vo[i] = {mid, voice, dur, blob, url}; ok++;
         const s = M.sel[i]; if(s && dur > (s.out - s.in) + .3) toast(tx("vLong", {s: (dur - (s.out - s.in)).toFixed(1)}));
         mSave(); mRender();
-      }catch(e){ mMsg(tx("vFail", {t: e.message})); if(list.length === 1) toast(tx("vFail", {t: e.message})); if(/401|пароль|password|Помощник/i.test(e.message)) break; }
+      }catch(e){ mMsg(tx("vFail", {t: e.message})); if(list.length === 1) toast(tx("vFail", {t: e.message})); }
     }
     if(ok) mMsg(tx("vDone", {n: ok}));
     if(list.length === 1 && ok) mPlayOne(list[0]);
   }finally{ if(btn){ btn.classList.remove("busy"); btn.disabled = false; } }
 }
-$("#vAll").onclick = e => vScenes(mPicked().map(x => x.i), e.currentTarget);
 vBtn();
 $("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
