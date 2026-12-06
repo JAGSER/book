@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.6";
+SB.ver = "7.7";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -213,17 +213,19 @@ async function tgMedia(op, after, id){
     }
     const out = [...seen.values()].sort((a, b) => a.id - b.id);
     // which of our messages each video answers: a click on the quote makes Telegram jump to it and mark it "focused"; its full text tells the page
-    const find = async id => { let m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) return m;
-      await toBottom(); for(let k = 0; k < 30 && list && !m; k++){ m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) break; const v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(900); }
-      return document.querySelector('.Message[data-message-id="' + id + '"]'); };
-    for(const it of out.filter(x => x.kind === "video").slice(-16)){
+    // newest first: after a jump to the quoted message the next (older) video is usually already on the page
+    const find = async id => { const q = () => document.querySelector('.Message[data-message-id="' + id + '"]'); let m = q(); if(m) return m;
+      let v = ids(); if(v.length && Math.max(...v) < id) await toBottom();
+      for(let k = 0; k < 20 && list && !(m = q()); k++){ v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(700); }
+      return q(); };
+    for(const it of out.filter(x => x.kind === "video").slice(-16).reverse()){
       if(it.kind !== "video") continue;
       try{
         const m = await find(it.id), e = m && m.querySelector(".EmbeddedMessage"); if(!e) continue;
         m.scrollIntoView({block: "center"}); await sleep2(300);
         document.querySelectorAll(".Message.focused").forEach(x => x.classList.remove("focused"));
         e.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); e.click();
-        let f = null; for(let t = 0; t < 3000 && !f; t += 200){ await sleep2(200); f = document.querySelector(".Message.focused[data-message-id]"); }
+        let f = null; for(let t = 0; t < 2000 && !f; t += 200){ await sleep2(200); f = document.querySelector(".Message.focused[data-message-id]"); }
         if(f && f.dataset.messageId !== String(it.id)){ it.replyTo = +f.dataset.messageId; it.replyText = ((f.querySelector(".text-content") || {}).innerText || "").slice(0, 3000); }
       }catch(_){}
     }
