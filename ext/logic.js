@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.5";
+SB.ver = "7.6";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -239,7 +239,10 @@ async function tgMedia(op, after, id){
   let src = "";
   if(m.querySelector(".message-media-duration")){
     // the video plays right in the chat: its file address is already there, no need to open the viewer
-    for(let t = 0; t < 4000 && !src; t += 250){ const v = m.querySelector("video.full-media, video"); if(v && v.src && /progressive|blob:/.test(v.src)) src = v.src; else await sleep2(250); }
+    // Telegram may redraw the message while it scrolls: look it up again every time
+    const cur = () => document.querySelector('.Message[data-message-id="' + id + '"]') || m;
+    for(let t = 0; t < 9000 && !src; t += 250){ const mm = cur(); if(t === 3000) mm.scrollIntoView({block: "center"}); const v = mm.querySelector("video.full-media, video"); if(v && v.src && /progressive|blob:/.test(v.src)) src = v.src; else await sleep2(250); }
+    m = cur();
     if(!src){
       const mi = m.querySelector(".media-inner"); mi.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); mi.click();
       // the viewer keeps an empty video next to the real one: take the one that has a file
