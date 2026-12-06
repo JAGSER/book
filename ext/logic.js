@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "5.0";
+SB.ver = "5.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -312,6 +312,22 @@ const tgTab = {find: TG_FIND};
 const bad = r => /^us_/.test(r.err) ? r.err : r.err === "dead" ? "dead" : null;
 SB.state = () => SB.call({op: "state"}, 5000);
 
+// presses the bot's settings buttons in order (e.g. Music -> Lyria 3.5); a step already ticked with ✓ is not pressed again
+async function tgPick(before, steps){
+  const W = ms => new Promise(r => setTimeout(r, ms));
+  const press = b => ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0})));
+  const find = async (re, ms) => { for(let t = 0; t < ms; t += 300){
+    const m = [...document.querySelectorAll(".Message[data-message-id]")].filter(x => +x.dataset.messageId > before && !x.classList.contains("own")).pop();
+    const b = m && [...m.querySelectorAll("button")].find(x => re.test(x.innerText.trim())); if(b) return b; await W(300); } return null; };
+  for(let k = 0; k < steps.length; k++){
+    const b = await find(new RegExp(steps[k]), 15000); if(!b) return {status: "nomenu", step: k};
+    if(k === steps.length - 1 && /✓/.test(b.innerText)) break;
+    press(b); await W(1200);
+  }
+  // close the menu so it does not stay in the chat
+  for(const re of [/^Назад/, /^Закрыть/]){ const b = await find(re, 4000); if(b){ press(b); await W(1000); } }
+  return {status: "ok"};
+}
 /* ---------- the order of steps (was background.js of the extension) ---------- */
 // Telegram is reloaded once straight into the bot chat when it shows another chat: then the step runs again
 async function runTg(fn, args, opts){
@@ -331,6 +347,13 @@ async function send(msg){
   const r = await runTg(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: openTg, show: true});
   if(r.ok) return r.result || {status: "err"};
   return {status: bad(r) || "err"};
+}
+// music always on Lyria 3.5 (the full model, not Lyria 3 Clip): chosen in the bot's /settings before every /song
+async function musicModel(){
+  const st = await send({force: true, img: "", text: "/settings"});
+  if(st.status !== "sent") return st;
+  const r = await run(tgPick, [st.before || 0, ["^.{0,3}Музыка:", "^Lyria 3\\.5"]], Object.assign({show: true}, tgTab));
+  return (r.ok && r.result) || {status: "err"};
 }
 async function poll(msg){
   // Telegram draws new messages only while its tab is on screen: keep it in front for the whole wait
@@ -377,7 +400,7 @@ if(!inFrame){
      .then(r => reply("sbRwStatus", q.id, r));
   });
   on("sbMedia", q => {
-    const p = q.text ? send({force: true, img: "", text: q.text}) : media({op: q.op, after: q.after, id: q.mid});
+    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel().then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid});
     p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
   });
 }
