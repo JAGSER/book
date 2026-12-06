@@ -245,7 +245,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     </div>
     <p class="lede" id="mMsg" style="font-size:14px;margin:8px 0 0"></p>
     <div class="mwrap">
-      <div class="mplayer"><video id="mPlayer" playsinline></video><div class="mnow" id="mNow"></div></div>
+      <div class="mplayer"><video id="mPlayer" playsinline controls></video><div class="mnow" id="mNow"></div></div>
       <div class="mlist" id="mList"></div>
     </div>
     <audio id="mVoice" hidden></audio><div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
@@ -341,7 +341,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=4.9"></script>
+<script src="ext/logic.js?v=5.0"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -669,7 +669,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "4.9", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.0", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1101,7 +1101,7 @@ function mMark(i){ document.querySelectorAll(".mrow").forEach(r => r.classList.t
 function mSeek(i, at){ const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); if(!t) return; const v = $("#mPlayer"); mStop();
   if(v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; } v.currentTime = at; mMark(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
-function mStop(){ M.playing = false; const v = $("#mPlayer"); v.pause(); v.muted = false; v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
+function mStop(){ M.playing = false; M.cur = null; const v = $("#mPlayer"); v.pause(); v.muted = false; v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
 function mPlayList(list, withMusic){
   mStop(); if(!list.length) return toast(tx("mNothing"));
   const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
@@ -1111,7 +1111,8 @@ function mPlayList(list, withMusic){
     const x = list[k]; mMark(x.i);
     const vo = M.vo[x.i], va = $("#mVoice");
     v.muted = !!vo; va.pause();
-    const start = () => { v.currentTime = x.a; v.play().catch(() => {}); if(vo){ va.src = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = 0; va.play().catch(() => {}); } };
+    M.cur = {x, acc, vo, music: withMusic && !!M.music}; M.switching = true;
+    const start = () => { v.currentTime = x.a; v.play().catch(() => {}).finally(() => { M.switching = false; }); if(vo){ va.src = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = 0; va.play().catch(() => {}); } };
     if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
     let done = false; const next = () => { if(done) return; done = true; v.ontimeupdate = null; v.onended = null; acc += x.b - x.a; k++; go(); };
     v.ontimeupdate = () => { if(v.currentTime >= x.b - .04) next(); }; v.onended = next;
@@ -1119,6 +1120,16 @@ function mPlayList(list, withMusic){
   if(withMusic && M.music){ au.volume = M.vol; au.currentTime = 0; au.play().catch(() => {}); }
   go();
 }
+// the player's own controls (pause, seek, download): the voice and the music follow the picture
+(() => {
+  const v = $("#mPlayer"), va = $("#mVoice"), au = $("#mAudio");
+  const sync = () => { const c = M.cur; if(!c) return; const t = Math.max(0, v.currentTime - c.x.a);
+    if(c.vo){ try{ va.currentTime = t * voRate(c.vo, c.x); }catch(e){} }
+    if(c.music){ try{ au.currentTime = c.acc + t; }catch(e){} } };
+  v.addEventListener("pause", () => { if(M.switching || v.ended || !M.cur) return; va.pause(); au.pause(); });
+  v.addEventListener("play", () => { const c = M.cur; if(M.switching || !c) return; sync(); if(c.vo) va.play().catch(() => {}); if(c.music) au.play().catch(() => {}); });
+  v.addEventListener("seeked", () => { if(!M.switching) sync(); });
+})();
 /* ---------- voices from Помощник AI: favorites, Gemini and Fish Audio, re-voicing scenes ---------- */
 const POM = "https://pomoshnik.jagser.deno.net";
 const V = {gem: [], fish: [], favs: [], names: {}, loaded: false, preview: null};
