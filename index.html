@@ -166,6 +166,19 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .vlist .vi.on .vn{color:var(--berry);font-weight:800}
 .vlist .vs{font-size:18px;width:32px}
 .mrow .tk.vo[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#fff}
+.mrow.has{grid-column:1/-1}
+.lanes{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.lane{display:flex;gap:6px;align-items:center;border:2px solid transparent;border-radius:12px;padding:3px}
+.lane.on{border-color:var(--berry);background:var(--bg)}
+.lane .lh{flex:0 0 auto;border:2px solid;border-radius:99px;background:var(--paper);color:var(--ink);font:700 12px system-ui,sans-serif;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.lane .ld{flex:0 0 auto;border:0;background:none;cursor:pointer;font-size:15px}
+.segs{flex:1;display:flex;gap:3px;overflow-x:auto;min-height:62px;align-items:stretch;border-radius:8px;padding:2px}
+.segs.drop{outline:2px dashed var(--berry)}
+.seg{position:relative;flex:0 0 auto;height:58px;border:3px solid;border-radius:8px;background:#222 center/cover;cursor:grab;overflow:hidden}
+.seg span{position:absolute;left:0;bottom:0;color:#fff;font:700 10px system-ui,sans-serif;padding:1px 4px;border-top-right-radius:6px}
+.seg .x{position:absolute;right:2px;top:0;color:#fff;text-shadow:0 0 3px #000;cursor:pointer;display:none;font-size:15px}
+.seg:hover .x{display:block}
+.addlane{align-self:flex-start}
 .mrow .tr{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
 .mrow .tr input{width:100%}
 .mrow .none{font-size:13px;color:var(--muted)}
@@ -341,7 +354,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=5.2"></script>
+<script src="ext/logic.js?v=5.3"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -417,8 +430,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -669,7 +682,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "5.2", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.3", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -791,7 +804,7 @@ async function showBook(raw, imgs){
   }
   setProg(1, tx("linkDone",{n:pages.length}));
   refreshAll();
-  curBookId = null; M.takes = {}; M.sel = {}; M.vo = {}; M.off = {}; M.music = null; mRender();
+  curBookId = null; M.takes = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.music = null; mRender();
 }
 let linkBusy = false;
 async function openLink(){
@@ -1035,7 +1048,7 @@ $("#origImgs").addEventListener("click", async () => {
 });
 
 /* ---------- montage: videos from the bot chat, takes, trimming, music, export ---------- */
-const M = {takes: {}, sel: {}, vo: {}, off: {}, music: null, vol: .35, after: 0, playing: false};
+const M = {takes: {}, lanes: {}, act: {}, shots: {}, hide: {}, vo: {}, off: {}, music: null, vol: .35, after: 0, playing: false};
 const mediaAsk = q => extAsk("sbMedia", "sbMediaStatus", q, q.op === "get" || q.mid ? 600000 : 240000);
 const mMsg = t => { $("#mMsg").textContent = t || ""; };
 async function dHash(blob){
@@ -1048,13 +1061,13 @@ const vidDur = url => new Promise(ok => { const v = document.createElement("vide
 function sceneName(i){ const h = cards[i] && cards[i].el.querySelector(".pagehead h3"); return (h && h.textContent) || tx("mScene", {n: i}); }
 let mSaveT = null;
 function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
-  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), sel: M.sel, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after, off: M.off, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
+  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), lanes: M.lanes, act: M.act, shots: M.shots, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after, off: M.off, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
   await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
 async function mLoad(rec){
-  M.takes = {}; M.sel = {}; M.vo = {}; M.off = {}; M.music = null; M.vol = .35; M.after = 0;
+  M.takes = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.music = null; M.vol = .35; M.after = 0;
   const m = rec && rec.mont;
   if(m){
-    M.sel = m.sel || {}; M.off = m.off || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
+    M.lanes = m.lanes || {}; M.act = m.act || {}; M.shots = m.shots || {}; M.hide = m.hide || {}; M.off = m.off || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
     for(const [k, list] of Object.entries(m.takes || {})){
       M.takes[k] = [];
       for(const t of list){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + t.mid), "media"); if(it) M.takes[k].push({mid: t.mid, dur: t.dur, blob: it.blob, url: URL.createObjectURL(it.blob)}); }
@@ -1065,28 +1078,132 @@ async function mLoad(rec){
   mRender();
 }
 const fmt = t => Math.floor(t / 60) + ":" + String(Math.round(t % 60)).padStart(2, "0");
+// montage lanes: under every page each take is its own lane, cut into shots automatically; any lane can be made active,
+// pieces are dragged between lanes (copied) or inside a lane (moved); the colour shows which take a piece came from
+const LANE_COL = ["#e2557a", "#2f8fd8", "#2fae8f", "#e89a1c", "#8a5cd6", "#d64c3a", "#3aa7a0", "#b5a019"];
+const takeOf = mid => { for(const list of Object.values(M.takes)) for(const t of list) if(t.mid === mid) return t; return null; };
+function takeColor(mid){ for(const list of Object.values(M.takes)){ const k = list.findIndex(t => t.mid === mid); if(k >= 0) return LANE_COL[k % LANE_COL.length]; } return "#999"; }
+function takeNo(mid){ for(const list of Object.values(M.takes)){ const k = list.findIndex(t => t.mid === mid); if(k >= 0) return k + 1; } return 0; }
+function ensureLanes(){
+  for(const [i, takes] of Object.entries(M.takes)){
+    const ls = M.lanes[i] = M.lanes[i] || [];
+    for(const t of takes) if(!M.hide[t.mid] && !ls.some(l => l.src === t.mid)) ls.push({src: t.mid, segs: (M.shots[t.mid] || [{a: 0, b: t.dur || 0}]).map(s => ({mid: t.mid, a: s.a, b: s.b}))});
+    if(M.act[i] == null || !ls[M.act[i]]) M.act[i] = ls.length ? 0 : null;
+    if(takes.some(t => !M.shots[t.mid])) mDetectSoon();
+  }
+}
+// shot detection: frames every 1/6 s are compared, a jump much bigger than the motion around it is a cut, then the cut is found to a frame
+let mDetBusy = false;
+function mDetectSoon(){ if(!mDetBusy) setTimeout(mDetectAll, 50); }
+async function mDetectAll(){
+  if(mDetBusy) return; mDetBusy = true;
+  try{
+    for(;;){
+      const t = Object.values(M.takes).flat().find(t => !M.shots[t.mid]); if(!t) break;
+      mMsg(tx("mCutting")); let shots;
+      try{ shots = await detectShots(t); }catch(e){ shots = [{a: 0, b: t.dur || 0}]; }
+      M.shots[t.mid] = shots;
+      for(const ls of Object.values(M.lanes)) for(const l of ls)
+        if(l.src === t.mid && l.segs.length === 1 && l.segs[0].mid === t.mid && l.segs[0].a < .05 && Math.abs(l.segs[0].b - (t.dur || 0)) < .05) l.segs = shots.map(s => ({mid: t.mid, a: s.a, b: s.b}));
+      mSave(); if(!M.dragging) mRender();
+    }
+    mMsg("");
+  }finally{ mDetBusy = false; }
+}
+async function detectShots(t){
+  const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.playsInline = true; v.src = t.url;
+  await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 15000); });
+  const dur = v.duration && isFinite(v.duration) ? v.duration : (t.dur || 0); if(!dur) return [{a: 0, b: 0}];
+  const S = 24, cv = document.createElement("canvas"); cv.width = S; cv.height = S; const g = cv.getContext("2d", {willReadFrequently: true});
+  const at = tt => new Promise(ok => { const done = () => { v.onseeked = null; g.drawImage(v, 0, 0, S, S); ok(g.getImageData(0, 0, S, S).data); }; v.onseeked = done; v.currentTime = Math.min(dur - .02, Math.max(0, tt)); setTimeout(done, 1500); });
+  const diff = (a, b) => { let s = 0; for(let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]); return s / (a.length / 4) / 3; };
+  const step = 1 / 6, ts = [], fr = [];
+  for(let tt = .03; tt < dur - .03; tt += step){ ts.push(tt); fr.push(await at(tt)); }
+  const d = fr.map((f, k) => k ? diff(fr[k - 1], f) : 0);
+  const cuts = [];
+  for(let k = 1; k < d.length; k++){
+    const around = []; for(let j = Math.max(1, k - 3); j <= Math.min(d.length - 1, k + 3); j++) if(j !== k) around.push(d[j]);
+    const avg = around.length ? around.reduce((a, b) => a + b, 0) / around.length : 0;
+    if(d[k] > 26 && d[k] > 2.5 * avg + 6){
+      // the cut is between ts[k-1] and ts[k]: halve the gap until it is one frame wide
+      let lo = ts[k - 1], hi = ts[k]; const A = fr[k - 1], B = fr[k];
+      for(let n = 0; n < 6; n++){ const mid = (lo + hi) / 2, f = await at(mid); if(diff(A, f) < diff(f, B)) lo = mid; else hi = mid; }
+      const c = +hi.toFixed(3); if(c - (cuts.length ? cuts[cuts.length - 1] : 0) >= .5 && dur - c >= .5) cuts.push(c);
+    }
+  }
+  const edges = [0, ...cuts, +dur.toFixed(3)], out = [];
+  const tc = document.createElement("canvas"); tc.width = 54; tc.height = 96; const tg = tc.getContext("2d");
+  for(let k = 0; k < edges.length - 1; k++){
+    const a = edges[k], b = edges[k + 1];
+    await at((a + b) / 2); tg.drawImage(v, 0, 0, 54, 96);
+    out.push({a, b, img: tc.toDataURL("image/jpeg", .6)});
+  }
+  v.removeAttribute("src"); v.load();
+  return out;
+}
+const shotImg = s => { const sh = M.shots[s.mid]; if(!sh) return ""; const m = (s.a + s.b) / 2; const f = sh.find(x => m >= x.a && m <= x.b) || sh[0]; return (f && f.img) || ""; };
+function laneLen(l){ return l.segs.reduce((a, s) => a + (s.b - s.a), 0); }
+function playLane(i, li){ const l = (M.lanes[i] || [])[li]; if(!l) return; mPlayList(laneItems(i, l), false); }
+function laneItems(i, l){
+  let off = 0; const plen = laneLen(l);
+  return l.segs.map((s, k) => { const t = takeOf(s.mid); if(!t) return null; const it = {i, url: t.url, blob: t.blob, a: s.a, b: s.b, first: k === 0, off, plen, mid: s.mid}; off += s.b - s.a; return it; }).filter(Boolean);
+}
+function mLanes(i, box){
+  const ls = M.lanes[i] || []; box.innerHTML = "";
+  const PX = 16;
+  ls.forEach((l, li) => {
+    const lane = document.createElement("div"); lane.className = "lane" + (M.act[i] === li ? " on" : "");
+    const col = l.src ? takeColor(l.src) : "var(--ink)";
+    const h = document.createElement("button"); h.className = "lh"; h.style.borderColor = col;
+    h.textContent = (M.act[i] === li ? "● " : "○ ") + (l.src ? tx("mTake", {n: takeNo(l.src)}) : tx("mLane", {n: li + 1})) + " · " + laneLen(l).toFixed(1) + " с";
+    h.title = tx("mLaneT");
+    h.onclick = () => { M.act[i] = li; mSave(); mRender(); playLane(i, li); };
+    const segs = document.createElement("div"); segs.className = "segs";
+    l.segs.forEach((s, k) => {
+      const e = document.createElement("div"); e.className = "seg"; e.draggable = true;
+      e.style.width = Math.max(34, (s.b - s.a) * PX) + "px"; e.style.borderColor = takeColor(s.mid);
+      const im = shotImg(s); if(im) e.style.backgroundImage = `url(${im})`;
+      e.innerHTML = `<span></span><b class="x" title="${tx("mSegDel")}">×</b>`;
+      e.firstChild.textContent = "Д" + takeNo(s.mid) + " " + (s.b - s.a).toFixed(1);
+      e.firstChild.style.background = takeColor(s.mid);
+      e.querySelector(".x").onclick = ev => { ev.stopPropagation(); l.segs.splice(k, 1); mSave(); mRender(); };
+      e.onclick = () => { const t = takeOf(s.mid); if(t) mPlayList([{i, url: t.url, blob: t.blob, a: s.a, b: s.b, first: true, off: 0, plen: s.b - s.a, mid: s.mid}], false); };
+      e.ondragstart = ev => { M.dragging = {i, li, k}; ev.dataTransfer.effectAllowed = "copyMove"; ev.dataTransfer.setData("text/plain", "seg"); };
+      e.ondragend = () => { M.dragging = null; document.querySelectorAll(".segs.drop").forEach(x => x.classList.remove("drop")); };
+      segs.appendChild(e);
+    });
+    const at = ev => { const kids = [...segs.children]; let n = kids.length; for(let k = 0; k < kids.length; k++){ const r = kids[k].getBoundingClientRect(); if(ev.clientX < r.left + r.width / 2){ n = k; break; } } return n; };
+    segs.ondragover = ev => { if(!M.dragging) return; ev.preventDefault(); segs.classList.add("drop"); };
+    segs.ondragleave = () => segs.classList.remove("drop");
+    segs.ondrop = ev => { ev.preventDefault(); const d = M.dragging; if(!d) return; M.dragging = null;
+      const from = M.lanes[d.i][d.li], seg = {...from.segs[d.k]}; let n = at(ev);
+      if(d.i === i && d.li === li){ from.segs.splice(d.k, 1); if(n > d.k) n--; }
+      l.segs.splice(n, 0, seg); mSave(); mRender(); };
+    const del = document.createElement("button"); del.className = "ld"; del.textContent = "🗑"; del.title = tx("mLaneDel");
+    del.onclick = () => { if(!confirm(tx("mLaneDelQ"))) return; ls.splice(li, 1); if(l.src) M.hide[l.src] = true; if(M.act[i] >= ls.length) M.act[i] = ls.length ? ls.length - 1 : null; else if(M.act[i] > li) M.act[i]--; mStop(); mSave(); mRender(); };
+    lane.append(h, segs, del); box.appendChild(lane);
+  });
+  const add = document.createElement("button"); add.className = "tk addlane"; add.textContent = tx("mLaneAdd"); add.title = tx("mLaneAddT");
+  add.onclick = () => { ls.push({src: null, segs: []}); M.lanes[i] = ls; mSave(); mRender(); };
+  add.ondragover = ev => { if(M.dragging) ev.preventDefault(); };
+  add.ondrop = ev => { ev.preventDefault(); const d = M.dragging; if(!d) return; M.dragging = null; ls.push({src: null, segs: [{...M.lanes[d.i][d.li].segs[d.k]}]}); M.lanes[i] = ls; mSave(); mRender(); };
+  box.appendChild(add);
+}
 function mRender(){
   $("#montage").hidden = !cards.length;
+  ensureLanes();
   const L = $("#mList"); L.innerHTML = "";
   cards.forEach((c, i) => {
-    const takes = M.takes[i] || [], sel = M.sel[i];
-    const row = document.createElement("div"); row.className = "mrow"; row.dataset.i = i;
+    const takes = M.takes[i] || [];
+    const row = document.createElement("div"); row.className = "mrow" + (takes.length ? " has" : ""); row.dataset.i = i;
     const pic = c.blob ? URL.createObjectURL(c.blob) : "";
     row.innerHTML = `<img alt="" ${pic ? `src="${pic}"` : ""}><div><div class="mh"><span class="nm"></span></div><div class="body"></div></div>`;
     row.querySelector(".nm").textContent = sceneName(i);
     const mh = row.querySelector(".mh"), body = row.querySelector(".body");
-    takes.forEach((t, k) => { const b = document.createElement("button"); b.className = "tk"; b.textContent = tx("mTake", {n: k + 1}); b.setAttribute("aria-pressed", sel && sel.mid === t.mid);
-      b.onclick = () => { M.sel[i] = {mid: t.mid, in: 0, out: t.dur}; mSave(); mRender(); mPlayOne(i); }; mh.appendChild(b); });
     if(takes.length){
       const inF = document.createElement("button"); inF.className = "tk"; inF.textContent = tx(M.off[i] ? "mOut" : "mIn"); inF.setAttribute("aria-pressed", !M.off[i]); inF.title = tx("mInT");
       inF.onclick = () => { if(M.off[i]) delete M.off[i]; else M.off[i] = true; mSave(); mRender(); }; mh.appendChild(inF);
       const dl = document.createElement("button"); dl.className = "tk"; dl.textContent = tx("mDlOne"); dl.onclick = () => mSaveScene(i, dl); mh.appendChild(dl);
-      const del = document.createElement("button"); del.className = "tk"; del.textContent = "🗑"; del.title = tx("mDel");
-      del.onclick = async () => { if(!confirm(tx("mDelQ"))) return; const s = M.sel[i]; const k = takes.findIndex(t => t.mid === (s && s.mid)); if(k < 0) return;
-        const [t] = takes.splice(k, 1); try{ if(curBookId) await dbDo("readwrite", st => st.delete(curBookId + "|" + t.mid), "media"); }catch(e){}
-        if(takes.length){ const n = takes[Math.min(k, takes.length - 1)]; M.sel[i] = {mid: n.mid, in: 0, out: n.dur}; } else delete M.sel[i];
-        mStop(); mSave(); mRender(); };
-      mh.appendChild(del);
     }
     const more = document.createElement("button"); more.className = "tk"; more.textContent = tx("mMore"); more.onclick = () => toTelegram(c, more); mh.appendChild(more);
     if(takes.length){
@@ -1094,17 +1211,13 @@ function mRender(){
       if(M.vo[i]) vb.title = vLabel(M.vo[i].voice);
       vb.onclick = () => vScenes([i], vb); mh.appendChild(vb);
       if(M.vo[i]){ const x = document.createElement("button"); x.className = "tk"; x.textContent = tx("vOff"); x.title = tx("vOffT"); x.onclick = () => { delete M.vo[i]; mSave(); mRender(); }; mh.appendChild(x); }
-    }
-    if(!takes.length || !sel){ body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = tx("mNone"); }
-    else{
-      const t = takes.find(t => t.mid === sel.mid) || takes[0];
-      body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = (t.dur || 0).toFixed(1) + " с";
-    }
+      body.className = "body lanes"; mLanes(i, body);
+    }else{ body.innerHTML = `<div class="none"></div>`; body.firstChild.textContent = tx("mNone"); }
     if(M.off[i]) row.style.opacity = ".5";
     row.querySelector("img").onclick = () => mPlayOne(i);
     L.appendChild(row);
   });
-  const tot = mPicked().reduce((a, x) => a + (x.b < 999 ? x.b - x.a : 0), 0); $("#mLen").textContent = tot ? tx("mLen", {t: fmt(tot)}) : "";
+  const tot = mPicked().reduce((a, x) => a + (x.b - x.a), 0); $("#mLen").textContent = tot ? tx("mLen", {t: fmt(tot)}) : "";
   $("#mMusicRow").hidden = !M.music;
   if(M.music && $("#mAudio").src !== M.music.url) $("#mAudio").src = M.music.url;
   $("#mVol").value = M.vol;
@@ -1114,13 +1227,11 @@ function mGain(g){
   if(!mAC){ if(!g) try{ mAC = new AudioContext(); mG = mAC.createGain(); mAC.createMediaElementSource($("#mPlayer")).connect(mG).connect(mAC.destination); }catch(e){ mAC = null; } }
   if(mG){ mG.gain.value = g; if(mAC.state !== "running") mAC.resume().catch(() => {}); }
 }
-const voRate = (vo, x) => Math.min(1.25, Math.max(1, vo.dur / Math.max(.5, x.b - x.a)));
-const mPicked = all => cards.map((c, i) => { if(M.off[i] && !all) return null; const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); return t ? {i, url: t.url, blob: t.blob, a: 0, b: t.dur || 999} : null; }).filter(Boolean);
+const voRate = (vo, x) => Math.min(1.25, Math.max(1, vo.dur / Math.max(.5, x.plen || (x.b - x.a))));
+const mPicked = all => cards.flatMap((c, i) => { if(M.off[i] && !all) return []; const l = (M.lanes[i] || [])[M.act[i]]; return l ? laneItems(i, l) : []; });
 function mMark(i){ if(i != null) M.last = i; document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
-function mSeek(i, at){ const s = M.sel[i]; const t = s && (M.takes[i] || []).find(t => t.mid === s.mid); if(!t) return; const v = $("#mPlayer"); mStop();
-  if(v.dataset.url !== t.url){ v.src = t.url; v.dataset.url = t.url; } v.currentTime = at; mMark(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
-function mStop(){ M.playing = false; M.cur = null; const v = $("#mPlayer"); v.pause(); mGain(1); v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
+function mStop(){ M.playing = false; M.cur = null; $("#mVoice").dataset.url = ""; const v = $("#mPlayer"); v.pause(); mGain(1); v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
 function mPlayList(list, withMusic){
   mStop(); if(!list.length) return toast(tx("mNothing"));
   const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
@@ -1129,9 +1240,9 @@ function mPlayList(list, withMusic){
     if(k >= list.length){ mStop(); mMark(null); return; }
     const x = list[k]; mMark(x.i);
     const vo = M.vo[x.i], va = $("#mVoice");
-    mGain(vo ? 0 : 1); va.pause();
+    mGain(vo ? 0 : 1); const startVo = vo && (x.first || va.dataset.url !== vo.url); if(!vo || startVo) va.pause();
     M.cur = {x, acc, vo, music: withMusic && !!M.music}; M.switching = true;
-    const start = () => { v.currentTime = x.a; v.play().catch(() => {}).finally(() => { M.switching = false; }); if(vo){ va.src = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = 0; va.play().catch(() => {}); } };
+    const start = () => { v.currentTime = x.a; v.play().catch(() => {}).finally(() => { M.switching = false; }); if(startVo){ va.src = vo.url; va.dataset.url = vo.url; va.playbackRate = voRate(vo, x); va.currentTime = (x.off || 0) * voRate(vo, x); va.play().catch(() => {}); } };
     if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
     let done = false; const next = () => { if(done) return; done = true; v.ontimeupdate = null; v.onended = null; acc += x.b - x.a; k++; go(); };
     v.ontimeupdate = () => { if(v.currentTime >= x.b - .04) next(); }; v.onended = next;
@@ -1143,7 +1254,7 @@ function mPlayList(list, withMusic){
 (() => {
   const v = $("#mPlayer"), va = $("#mVoice"), au = $("#mAudio");
   const sync = () => { const c = M.cur; if(!c) return; const t = Math.max(0, v.currentTime - c.x.a);
-    if(c.vo){ try{ va.currentTime = t * voRate(c.vo, c.x); }catch(e){} }
+    if(c.vo){ try{ va.currentTime = ((c.x.off || 0) + t) * voRate(c.vo, c.x); }catch(e){} }
     if(c.music){ try{ au.currentTime = c.acc + t; }catch(e){} } };
   v.addEventListener("pause", () => { if(M.switching || v.ended || !M.cur) return; va.pause(); au.pause(); });
   v.addEventListener("play", () => { const c = M.cur; if(M.switching || !c) return; sync(); if(c.vo) va.play().catch(() => {}); if(c.music) au.play().catch(() => {}); });
@@ -1233,7 +1344,7 @@ async function vScenes(list, btn){
         const mid = "vo" + i + "_" + Date.now();
         if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
         M.vo[i] = {mid, voice, dur, blob, url}; ok++;
-        const tk = M.sel[i] && (M.takes[i] || []).find(t => t.mid === M.sel[i].mid); if(tk && tk.dur && dur > tk.dur + .3) toast(tx("vLong", {s: (dur - tk.dur).toFixed(1)}));
+        const pl = mPicked(true).filter(x => x.i === i).reduce((a, x) => a + x.b - x.a, 0); if(pl && dur > pl + .3) toast(tx("vLong", {s: (dur - pl).toFixed(1)}));
         mSave(); mRender();
       }catch(e){ mMsg(tx("vFail", {t: e.message})); if(list.length === 1) toast(tx("vFail", {t: e.message})); }
     }
@@ -1275,7 +1386,6 @@ async function mCollect(){
       if(g.status !== "ok") continue;
       const blob = await dataToBlob(g.data), url = URL.createObjectURL(blob), dur = await vidDur(url);
       (M.takes[i] = M.takes[i] || []).push({mid: it.id, dur, blob, url});
-      if(!M.sel[i]) M.sel[i] = {mid: it.id, in: 0, out: dur};
       if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + it.id, bookId: curBookId, blob}), "media"); }catch(e){}
       mRender();
     }
@@ -1354,7 +1464,7 @@ async function mExport(only, btn){
       const x = list[k], v = vids[cur], nx = list[k + 1], other = vids[1 - cur];
       const pre = nx ? load(other, nx) : null;
       const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
-      if(vo){ await vaLoad(vo); va.currentTime = 0; va.playbackRate = voRate(vo, x); va.play().catch(() => {}); } else va.pause();
+      if(vo && x.first){ await vaLoad(vo); va.currentTime = 0; va.playbackRate = voRate(vo, x); va.play().catch(() => {}); } else if(!vo) va.pause();
       await v.play();
       await new Promise(ok => { const chk = () => { if(v.currentTime >= x.b - .03 || v.ended){ v.pause(); ok(); } else requestAnimationFrame(chk); }; chk(); });
       if(pre){ await pre; cur = 1 - cur; }
@@ -1371,8 +1481,9 @@ async function mExport(only, btn){
 $("#mExport").onclick = () => mExport();
 // one scene: without a new voice the file itself, with a new voice it is recorded with that voice
 function mSaveScene(i, btn){
-  const x = mPicked(true).find(x => x.i === i); if(!x) return toast(tx("mNothing"));
-  if(M.vo[i]){ mStop(); return mExport(i, btn); }
+  const its = mPicked(true).filter(x => x.i === i), x = its[0]; if(!x) return toast(tx("mNothing"));
+  const t = takeOf(x.mid);
+  if(M.vo[i] || its.length > 1 || x.a > .05 || (t && t.dur && Math.abs(x.b - t.dur) > .05)){ mStop(); return mExport(i, btn); }
   const nm = ((curTitle || "storybook") + " " + sceneName(i)).replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "scene";
   const a = document.createElement("a"); a.href = x.url; a.download = nm + "." + (/webm/.test(x.blob.type) ? "webm" : "mp4"); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 2000);
 }
