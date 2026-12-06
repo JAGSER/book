@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.0";
+SB.ver = "7.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -209,6 +209,18 @@ async function tgMedia(op, after, id){
       }
       const quote = ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 200);
       out.push({id: +m.dataset.messageId, kind: isVid ? "video" : "audio", dur: ((m.querySelector(".message-media-duration") || {}).innerText || "").trim(), hash: th && th.complete ? hashOf(th) : "", quote});
+    }
+    // which of our messages each video answers: a click on the quote makes Telegram jump to it and mark it "focused"; its full text tells the page
+    for(const it of out){
+      if(it.kind !== "video") continue;
+      try{
+        const m = document.querySelector('.Message[data-message-id="' + it.id + '"]'), e = m && m.querySelector(".EmbeddedMessage"); if(!e) continue;
+        m.scrollIntoView({block: "center"}); await sleep2(300);
+        document.querySelectorAll(".Message.focused").forEach(x => x.classList.remove("focused"));
+        e.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); e.click();
+        let f = null; for(let t = 0; t < 3000 && !f; t += 200){ await sleep2(200); f = document.querySelector(".Message.focused[data-message-id]"); }
+        if(f && f.dataset.messageId !== String(it.id)){ it.replyTo = +f.dataset.messageId; it.replyText = ((f.querySelector(".text-content") || {}).innerText || "").slice(0, 3000); }
+      }catch(_){}
     }
     return {status: "ok", items: out};
   }

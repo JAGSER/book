@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=7.0"></script>
+<script src="ext/logic.js?v=7.1"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -728,8 +728,8 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "7.0", SHELL_VER = "4.4", EXT_VER = "3.0";
-window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), ham: (a, b) => ham(a, b)};
+const SITE_VER = "7.1", SHELL_VER = "4.4", EXT_VER = "3.0";
+window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1543,7 +1543,7 @@ vBtn();
 // the page itself can come from the browser cache: if the site already has a newer version, load it at once
 (async () => { try{
   const t = await (await fetch(location.pathname, {cache: "reload"})).text(), v = (t.match(/const SITE_VER = "([\d.]+)"/) || [])[1];
-  if(v && v !== SITE_VER && sessionStorage.sbVerTry !== v){ sessionStorage.sbVerTry = v; location.reload(); }
+  if(v && v !== SITE_VER && sessionStorage.sbVerTry !== v){ sessionStorage.sbVerTry = v; location.replace(location.pathname + "?v=" + v + location.hash); }
 }catch(e){} })();
 // the pages with pictures and prompts can be folded away while working on the montage
 function foldPages(on){ $("#pages").hidden = on; for(const b of [$("#foldPages"), $("#foldPages2")]){ b.dataset.i18n = on ? "pagesShow" : "pagesHide"; b.textContent = tx(on ? "pagesShow" : "pagesHide"); } try{ localStorage.setItem("sbFold", on ? "1" : ""); }catch(e){} }
@@ -1917,6 +1917,14 @@ $("#aimClose").onclick = () => { $("#aimBox").hidden = true; };
 $("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
 
+const wordsOf = t => (String(t || "").toLowerCase().match(/[\p{L}\d]{4,}/gu) || []);
+// which page a bot video belongs to, by the words of the page text found in the command we sent
+function pageByText(t){
+  const have = new Set(wordsOf(t)); let best = -1, bs = 0, second = 0;
+  cards.forEach((c, i) => { const w = [...new Set(wordsOf(c.text))]; if(!w.length) return; const sc = w.filter(x => have.has(x)).length / w.length;
+    if(sc > bs){ second = bs; bs = sc; best = i; } else if(sc > second) second = sc; });
+  return bs >= .35 && bs - second >= .1 ? best : -1;
+}
 async function mCollect(){
   if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
   const b = $("#mCollect"); b.classList.add("busy"); b.disabled = true;
@@ -1930,6 +1938,8 @@ async function mCollect(){
     const todo = [];
     for(const it of r.items){
       if(it.kind !== "video" || !it.hash || have.has(it.id)) continue;
+      // first by the text of our message the video answers (exact), then by the picture
+      if(it.replyText){ const i = pageByText(it.replyText); if(i >= 0){ todo.push({it, i}); continue; } }
       let best = -1, bd = 99; hs.forEach((h, i) => { const d = Math.min(ham(h[0], it.hash), ham(h[1], it.hash)); if(d < bd){ bd = d; best = i; } });
       if(best >= 0 && bd <= 12) todo.push({it, i: best});
     }
