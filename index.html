@@ -169,6 +169,14 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .vlist .vs{font-size:18px;width:32px}
 .mrow .tk.vo[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#fff}
 .mrow.has{grid-column:1/-1}
+.aimbox{border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:var(--paper)}
+.aimlog{margin:8px 0 0;padding:0 0 0 22px;max-height:260px;overflow:auto;font-size:14px}
+.aim-it{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.aim-it span{color:var(--muted)}
+.aim-it.undone{opacity:.45;text-decoration:line-through}
+.aim-it .tk{flex:0 0 auto}
+.aihl{outline:3px solid #f5b400 !important;outline-offset:2px;animation:aipulse .8s ease-in-out 2}
+@keyframes aipulse{50%{outline-color:transparent}}
 .lanes{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .lane{display:flex;gap:6px;align-items:center;border:2px solid transparent;border-radius:12px;padding:3px}
 .lane.on{border-color:var(--berry);background:var(--bg)}
@@ -262,6 +270,11 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <button id="mPlay" data-i18n="mPlay">▶ Watch</button>
       <button id="mMusic" data-i18n="mMusic">🎵 Music</button>
       <button id="mExport" data-i18n="mExport">💾 Download video</button>
+      <button class="tgbtn" id="aimStart" data-i18n="aimStart">🤖 AI montage</button>
+    </div>
+    <div class="aimbox" id="aimBox" hidden>
+      <div class="row"><b data-i18n="aimTitle">🤖 AI montage</b><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><button id="aimClose" data-i18n="aimClose">Hide</button></div>
+      <ol class="aimlog" id="aimLog"></ol>
     </div>
     <div class="row" style="margin-top:8px"><button id="vPick">🎙</button></div>
     <div class="vbox" id="vBox" hidden>
@@ -366,7 +379,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=5.8"></script>
+<script src="ext/logic.js?v=5.9"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -442,8 +455,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -694,7 +707,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "5.8", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.9", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1502,6 +1515,137 @@ vBtn();
 function foldPages(on){ $("#pages").hidden = on; $("#foldPages").dataset.i18n = on ? "pagesShow" : "pagesHide"; $("#foldPages").textContent = tx(on ? "pagesShow" : "pagesHide"); try{ localStorage.setItem("sbFold", on ? "1" : ""); }catch(e){} }
 $("#foldPages").onclick = () => foldPages(!$("#pages").hidden);
 try{ foldPages(localStorage.getItem("sbFold") === "1"); }catch(e){ foldPages(false); }
+/* ---------- AI montage: plans the cut, does it step by step on screen, every step can be undone and returned ---------- */
+const AIM = {on: false, paused: false, log: [], wait: null};
+const snap = () => JSON.stringify({lanes: M.lanes, act: M.act, off: M.off});
+function restore(js){ const o = JSON.parse(js); M.lanes = o.lanes; M.act = o.act; M.off = o.off; mStop(); mSave(); mRender(); }
+function aimRender(){
+  const L = $("#aimLog"); L.innerHTML = "";
+  AIM.log.forEach((e, k) => {
+    const li = document.createElement("li"); li.className = "aim-it" + (e.undone ? " undone" : "");
+    li.innerHTML = `<div><b></b><span></span></div><button class="tk"></button>`;
+    li.querySelector("b").textContent = e.what; li.querySelector("span").textContent = e.why ? " " + e.why : "";
+    const btn = li.querySelector("button");
+    if(!e.before){ btn.remove(); }
+    else{
+      btn.textContent = e.undone ? tx("aimRedo") : tx("aimUndo");
+      btn.onclick = () => {
+        if(!e.undone){ restore(e.before); AIM.log.forEach((x, j) => { if(j >= k && x.before) x.undone = true; }); }
+        else{ restore(e.after); AIM.log.forEach((x, j) => { if(j <= k && x.before) x.undone = false; }); }
+        aimRender();
+      };
+    }
+    L.appendChild(li);
+  });
+  L.scrollTop = L.scrollHeight;
+  $("#aimPause").hidden = !AIM.on; $("#aimStop").hidden = !AIM.on;
+  $("#aimPause").textContent = tx(AIM.paused ? "aimGo" : "aimPause");
+  $("#aimStart").hidden = AIM.on;
+}
+const aimSay = (what, why) => { AIM.log.push({what, why}); aimRender(); };
+const aimSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms || AIM.paused){ if(!AIM.on) throw "stop"; await new Promise(r => setTimeout(r, 150)); } };
+function aimFlash(sel){ const el = document.querySelector(sel); if(!el) return; el.scrollIntoView({block: "center", behavior: "smooth"}); el.classList.add("aihl"); setTimeout(() => el.classList.remove("aihl"), 1600); }
+const pieceSel = (p, l, k) => `.mrow[data-i="${p}"] .lane[data-l="${l}"] .seg[data-k="${k}"]`;
+const laneSel = (p, l) => `.mrow[data-i="${p}"] .lane[data-l="${l}"]`;
+// what the AI sees: every page with its text, its lanes and pieces, the voice, what the person already did
+async function aimState(){
+  const imgs = [], lines = [];
+  const addImg = async (src, label) => { if(!src || imgs.length >= 40) return ""; try{ imgs.push(await (await fetch(src)).blob()); return " [image " + imgs.length + "]"; }catch(e){ return ""; } };
+  for(let i = 0; i < cards.length; i++){
+    const ls = M.lanes[i] || [];
+    lines.push(`PAGE ${i}${M.off[i] ? " (excluded from the film)" : ""}: text "${(cards[i].text || "").slice(0, 300)}"`);
+    lines.push(`  new voice: ${M.vo[i] ? "yes, voice " + M.vo[i].voice + ", " + M.vo[i].dur.toFixed(1) + " s" : "no"}; takes: ${(M.takes[i] || []).length}; active lane: ${M.act[i] ?? "none"}`);
+    for(let l = 0; l < ls.length; l++){
+      const ln = ls[l]; let s = `  lane ${l}${ln.src ? " (from take " + takeNo(ln.src) + ")" : " (custom)"}, voice offset ${(ln.vo || 0).toFixed(1)} s, pieces:`;
+      for(let k = 0; k < ln.segs.length; k++){ const g = ln.segs[k]; s += `\n    piece ${k}: take ${takeNo(g.mid)} ${g.a.toFixed(2)}-${g.b.toFixed(2)} s (${(g.b - g.a).toFixed(1)} s)` + await addImg(shotImg(g)); }
+      lines.push(s);
+    }
+  }
+  return {text: lines.join("\n"), imgs};
+}
+const AIM_RULES = `You are the film editor of a short animated children's film made of book pages. Each page has video takes from an AI video generator; takes are cut into pieces at scene changes; a page plays its ACTIVE lane; pieces can be copied between lanes and pages.
+Your job: finish the montage the way the person started it. If the person already did something (re-voiced some pages, picked lanes, removed pieces, excluded pages), continue the same way on the other pages. If nothing was started, do the whole montage yourself.
+Good montage: every page has an active lane with pieces that show its own text; drop broken, frozen, duplicated or off-story pieces (look at the images); keep the story order; each page roughly 4-12 s; no repeated identical pieces in the same lane.
+If any page already has a new voice, give the same voice to every other included page ("voice"); place the voice so it starts with the action ("voshift").
+A page with no video at all: ask for a take ("take", at most once per page). Ask for a new take of a page also when all its pieces are clearly bad (at most once).
+Actions (JSON objects, field "why" is a short reason in Russian for the person, field "what" a short description in Russian of the action):
+{"do":"active","page":P,"lane":L}
+{"do":"newlane","page":P}
+{"do":"copy","from":[P,L,K],"to":[P,L,POS]}  copies piece K to position POS
+{"do":"move","page":P,"lane":L,"from":K,"to":POS}  reorders inside a lane
+{"do":"remove","page":P,"lane":L,"piece":K}
+{"do":"trim","page":P,"lane":L,"piece":K,"start":S,"end":E}  new start/end in seconds of the take
+{"do":"exclude","page":P} / {"do":"include","page":P}
+{"do":"voice","page":P}  re-voice the page text with the voice already used
+{"do":"voshift","page":P,"lane":L,"sec":S}
+{"do":"take","page":P}  generate one more take of the page in the bot (costs the daily limit)
+Indexes refer to the state BEFORE your actions; list actions in the order to do them, remember earlier actions shift piece indexes (prefer removing from the end of a lane first).
+Reply with JSON only: {"actions":[...]}. If nothing needs doing, reply {"actions":[]}.`;
+async function aimPlan(extra){
+  const st = await aimState();
+  const r = await callApi(AIM_RULES + (extra ? "\n\n" + extra : "") + "\n\nCURRENT STATE:\n" + st.text, st.imgs);
+  const m = r.match(/\{[\s\S]*\}/); if(!m) return [];
+  try{ return JSON.parse(m[0]).actions || []; }catch(e){ return []; }
+}
+const voiceInUse = () => { const v = Object.values(M.vo)[0]; return v ? v.voice : null; };
+async function aimTake(i){
+  const c = cards[i]; if(!c || !document.documentElement.dataset.sbExt) return "noext";
+  const id = Math.random().toString(36).slice(2); let img = "";
+  if(c.blob){ try{ img = await blobToData(c.blob); }catch(e){} }
+  return await new Promise(ok => { tgWait[id] = st => ok(st); setTimeout(() => { if(tgWait[id]){ delete tgWait[id]; ok("err"); } }, 120000); window.postMessage({sbTg: {id, img, text: compose(c)}}, location.origin); });
+}
+async function aimDo(a){
+  const P = a.page, ls = M.lanes[P] || [];
+  const what = a.what || a.do, why = a.why || "";
+  const before = snap(); let ok = true;
+  switch(a.do){
+    case "active": if(!ls[a.lane]) { ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(700); M.act[P] = a.lane; break;
+    case "newlane": (M.lanes[P] = ls).push({src: null, segs: []}); if(M.act[P] == null) M.act[P] = ls.length - 1; break;
+    case "copy": { const [fp, fl, fk] = a.from || [], [tp, tl, pos] = a.to || []; const s = M.lanes[fp] && M.lanes[fp][fl] && M.lanes[fp][fl].segs[fk]; const d = M.lanes[tp] && M.lanes[tp][tl];
+      if(!s || !d){ ok = false; break; } aimFlash(pieceSel(fp, fl, fk)); await aimSleep(800); d.segs.splice(Math.min(pos ?? d.segs.length, d.segs.length), 0, {...s}); break; }
+    case "move": { const l = ls[a.lane]; if(!l || !l.segs[a.from]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.from)); await aimSleep(800); const [s] = l.segs.splice(a.from, 1); l.segs.splice(Math.min(a.to, l.segs.length), 0, s); break; }
+    case "remove": { const l = ls[a.lane]; if(!l || !l.segs[a.piece]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(800); l.segs.splice(a.piece, 1); break; }
+    case "trim": { const l = ls[a.lane], s = l && l.segs[a.piece], t = s && takeOf(s.mid); if(!s){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(800);
+      const na = Math.max(0, +a.start), nb = Math.min((t && t.dur) || s.b, +a.end); if(isFinite(na) && isFinite(nb) && nb - na >= .2){ s.a = +na.toFixed(3); s.b = +nb.toFixed(3); } else ok = false; break; }
+    case "exclude": M.off[P] = true; break;
+    case "include": delete M.off[P]; break;
+    case "voshift": { const l = ls[a.lane]; if(!l){ ok = false; break; } l.vo = Math.max(0, +a.sec || 0); break; }
+    case "voice": { if(M.vo[P]) break; const v = voiceInUse(); if(v) lsSet("sbVoice", v); aimSay("🎙 " + what, why); await vScenes([P]); return; }
+    case "take": { aimSay("✈ " + what, why); const st = await aimTake(P); AIM.takes.add(P); if(st !== "sent") aimSay(tx("tg_" + st) || tx("tg_err"), ""); return; }
+    default: ok = false;
+  }
+  if(!ok){ aimSay("⚠ " + what, tx("aimSkip")); return; }
+  mSave(); mRender();
+  AIM.log.push({what: "✓ " + what, why, before, after: snap()}); aimRender();
+}
+async function aimRun(){
+  if(AIM.on) return; AIM.on = true; AIM.paused = false; AIM.takes = new Set(); aimRender();
+  try{
+    for(let round = 0; round < 4; round++){
+      aimSay(tx("aimThink"), "");
+      const acts = await aimPlan(round ? "This is a follow-up round: new takes may have arrived; finish what is left." : "");
+      AIM.log.pop(); aimRender();
+      if(!acts.length){ aimSay(tx("aimDone"), ""); break; }
+      for(const a of acts){ await aimSleep(500); await aimDo(a); }
+      if(!AIM.takes.size){ aimSay(tx("aimDone"), ""); break; }
+      // new takes were asked for: wait for them in the bot chat, then look again
+      aimSay(tx("aimWaitTakes"), "");
+      const want = [...AIM.takes]; AIM.takes = new Set();
+      const t0 = Date.now();
+      while(Date.now() - t0 < 15 * 60000){
+        await aimSleep(60000);
+        const had = want.map(i => (M.takes[i] || []).length);
+        await mCollect();
+        if(want.every((i, k) => (M.takes[i] || []).length > had[k])) break;
+      }
+    }
+  }catch(e){ if(e !== "stop") aimSay("⚠ " + (e && e.message || e), ""); }
+  finally{ AIM.on = false; AIM.paused = false; aimRender(); }
+}
+$("#aimStart").onclick = () => { $("#aimBox").hidden = false; aimRun(); };
+$("#aimPause").onclick = () => { AIM.paused = !AIM.paused; aimRender(); };
+$("#aimStop").onclick = () => { AIM.on = false; AIM.paused = false; aimSay(tx("aimStopped"), ""); };
+$("#aimClose").onclick = () => { $("#aimBox").hidden = true; };
 $("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
 
