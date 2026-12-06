@@ -366,7 +366,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=5.6"></script>
+<script src="ext/logic.js?v=5.7"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -694,7 +694,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "5.6", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.7", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1073,13 +1073,13 @@ const vidDur = url => new Promise(ok => { const v = document.createElement("vide
 function sceneName(i){ const h = cards[i] && cards[i].el.querySelector(".pagehead h3"); return (h && h.textContent) || tx("mScene", {n: i}); }
 let mSaveT = null;
 function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
-  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), lanes: M.lanes, act: M.act, shots: M.shots, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after, off: M.off, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
+  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), lanes: M.lanes, act: M.act, shots: M.shots, shotsVer: 2, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after, off: M.off, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
   await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
 async function mLoad(rec){
   M.takes = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.music = null; M.vol = .35; M.after = 0;
   const m = rec && rec.mont;
   if(m){
-    M.lanes = m.lanes || {}; M.act = m.act || {}; M.shots = m.shots || {}; M.hide = m.hide || {}; M.off = m.off || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
+    M.lanes = m.lanes || {}; M.act = m.act || {}; M.shots = (m.shotsVer || 1) >= 2 ? (m.shots || {}) : {}; M.hide = m.hide || {}; M.off = m.off || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
     for(const [k, list] of Object.entries(m.takes || {})){
       M.takes[k] = [];
       for(const t of list){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + t.mid), "media"); if(it) M.takes[k].push({mid: t.mid, dur: t.dur, blob: it.blob, url: URL.createObjectURL(it.blob)}); }
