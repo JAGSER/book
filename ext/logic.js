@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.4";
+SB.ver = "7.5";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -378,7 +378,21 @@ SB.call = (q, ms) => new Promise(ok => {
   if(inFrame) window.parent.postMessage(msg, "*"); else window.postMessage(msg, location.origin);
 });
 // run one of the functions above in a tab
-const run = (fn, args, where) => SB.call(Object.assign({op: "run", code: fn.toString(), args}, where));
+const run0 = (fn, args, where) => SB.call(Object.assign({op: "run", code: fn.toString(), args}, where));
+// when the Wi-Fi drops, the Telegram tab shows Chrome's error page and nothing can run there: open Telegram again in a new tab and go on
+async function run(fn, args, where){
+  let r = await run0(fn, args, where);
+  if(!r.ok && r.err === "exec" && /error page/i.test(r.msg || "") && where && where.find === TG_FIND){
+    const g = await SB.call({op: "get", keys: ["sbTgAcc"]}); const acc = (g.data && g.data.sbTgAcc) || "1";
+    for(let k = 0; k < 3; k++){
+      await SB.call({op: "run", code: "async () => { for(let i = 0; i < 40 && !document.querySelector('.chat-list, #LeftColumn'); i++) await new Promise(r => setTimeout(r, 500)); return 1; }", args: [], open: TG + (acc !== "1" ? "?account=" + acc : "")}, 60000).catch(() => {});
+      r = await run0(fn, args, where);
+      if(r.ok || !/error page/i.test(r.msg || "")) break;
+      await new Promise(ok => setTimeout(ok, 10000));
+    }
+  }
+  return r;
+}
 const tgTab = {find: TG_FIND};
 // shell problems turn into the statuses the page already knows (+ us_off / us_old: the user scripts switch)
 const bad = r => /^us_/.test(r.err) ? r.err : r.err === "dead" ? "dead" : null;
