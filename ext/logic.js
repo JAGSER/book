@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.2";
+SB.ver = "7.3";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -216,7 +216,7 @@ async function tgMedia(op, after, id){
     const find = async id => { let m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) return m;
       await toBottom(); for(let k = 0; k < 30 && list && !m; k++){ m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) break; const v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(900); }
       return document.querySelector('.Message[data-message-id="' + id + '"]'); };
-    for(const it of out.slice(-30)){
+    for(const it of out.filter(x => x.kind === "video").slice(-16)){
       if(it.kind !== "video") continue;
       try{
         const m = await find(it.id), e = m && m.querySelector(".EmbeddedMessage"); if(!e) continue;
