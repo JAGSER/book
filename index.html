@@ -280,6 +280,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     <div class="aimbox" id="aimBox" hidden>
       <div class="row"><b data-i18n="aimTitle">🤖 AI montage</b><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><button id="aimClose" data-i18n="aimClose">Hide</button></div>
       <ol class="aimlog" id="aimLog"></ol>
+      <div id="aimNow" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
     </div>
     <div class="row" style="margin-top:8px"><input id="aimMsg" style="flex:1;border:2px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;background:var(--bg);color:var(--ink)" data-i18n-ph="aimMsgPh" placeholder="Comment or question to the AI"><button class="primary" id="aimSend" data-i18n="aimSend">Send</button></div>
     <div class="row" style="margin-top:8px"><button id="vPick">🎙</button></div>
@@ -398,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=6.7"></script>
+<script src="ext/logic.js?v=6.8"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -726,7 +727,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "6.7", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "6.8", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1106,7 +1107,7 @@ $("#origImgs").addEventListener("click", async () => {
 /* ---------- montage: videos from the bot chat, takes, trimming, music, export ---------- */
 const M = {takes: {}, sent: {}, lanes: {}, act: {}, shots: {}, hide: {}, vo: {}, off: {}, music: null, vol: .35, after: 0, playing: false};
 const mediaAsk = q => extAsk("sbMedia", "sbMediaStatus", q, q.op === "get" || q.mid ? 600000 : 240000);
-const mMsg = t => { $("#mMsg").textContent = t || ""; };
+const mMsg = t => { $("#mMsg").textContent = t || ""; const a = $("#aimNow"); if(a) a.textContent = t || ""; };
 async function dHash(blob){
   try{ const im = await createImageBitmap(blob); const c = document.createElement("canvas"); c.width = 9; c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 9, 8);
     const d = x.getImageData(0, 0, 9, 8).data; let h = ""; for(let y = 0; y < 8; y++) for(let k = 0; k < 8; k++){ const i = (y * 9 + k) * 4, j = i + 4; h += (d[i] + d[i+1] + d[i+2]) > (d[j] + d[j+1] + d[j+2]) ? "1" : "0"; } return h; }catch(e){ return ""; }
