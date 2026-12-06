@@ -273,6 +273,8 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
       <button id="mMusic" data-i18n="mMusic">🎵 Music</button>
       <button id="mExport" data-i18n="mExport">💾 Download video</button>
       <button class="tgbtn" id="aimStart" data-i18n="aimStart">🤖 AI montage</button>
+      <button class="primary" id="apStart" data-i18n="apStartB">🚀 Do everything</button>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="apAuto"><span data-i18n="apAutoL">by itself after a new book</span></label>
     </div>
     <div class="aimbox" id="aimBox" hidden>
       <div class="row"><b data-i18n="aimTitle">🤖 AI montage</b><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><button id="aimClose" data-i18n="aimClose">Hide</button></div>
@@ -382,7 +384,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=6.0"></script>
+<script src="ext/logic.js?v=6.1"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -458,8 +460,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -710,7 +712,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "6.0", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "6.1", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -969,14 +971,14 @@ async function botImage(img, text, label){
   throw new Error(lastBusy ? tx("gridBusy", {t: lastBusy}) : tx("gridTimeout"));
 }
 async function improvePictures(){
-  if(gridBusy) return;
-  if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
+  if(gridBusy) return false;
+  if(!document.documentElement.dataset.sbExt){ toast(tx("tgNoExt")); return false; }
   const mode = $("#impMode").value;
   // older extensions could type the model command into Telegram search instead of the message field
   const ev = (document.documentElement.dataset.sbExt || "0").split(".").map(Number), need = EXT_VER.split(".").map(Number);
   if(/^nano/.test(mode) && (ev[0] < need[0] || (ev[0] === need[0] && (ev[1] || 0) < need[1]))) return toast(tx("extOld", {v: SHELL_VER}));
   const list = cards.filter(c => c.blob).slice(0, /^nano/.test(mode) ? 30 : GRID.cols * GRID.rows - 1);
-  if(!list.length) return toast(tx("gridNoPics"));
+  if(!list.length){ toast(tx("gridNoPics")); return false; }
   const b = $("#improve"); gridBusy = true; impAbort = false; b.classList.add("busy"); b.disabled = true; $("#impStop").hidden = false;
   let switched = false;
   try{
@@ -1051,7 +1053,8 @@ async function improvePictures(){
     // only after the whole job is done the bot goes back to its usual model; on an error it stays on Nano Banana
     if(switched){ try{ await mediaAsk({text: "/set image_model gpt-image-2.6-sunburst"}); }catch(e){} switched = false; }
     setProg(1, tx("gridDone")); toast(tx("gridDone"));
-  }catch(e){ const m = (e && e.message) || tx("tg_err"); toast(m); setProg(1, m); }
+    return true;
+  }catch(e){ const m = (e && e.message) || tx("tg_err"); toast(m); setProg(1, m); return false; }
   finally{
     // Telegram stayed in front while the bot was drawing: come back to the book page
     try{ await gridAsk({back: true}); }catch(e){}
@@ -1452,7 +1455,7 @@ function vRender(){
     const li = document.createElement("li"); li.className = "vi" + (v === cur ? " on" : "");
     const n = document.createElement("button"); n.className = "vn"; n.innerHTML = "<span></span><small></small>";
     n.firstChild.textContent = vLabel(v) + (v === cur ? " ✓" : ""); n.lastChild.textContent = vDesc(v);
-    n.onclick = () => { lsSet("sbVoice", v); vRender(); toast(tx("vChosen", {v: vLabel(v)})); };
+    n.onclick = () => { lsSet("sbVoice", v); lsSet("sbVoicePicked", true); vRender(); toast(tx("vChosen", {v: vLabel(v)})); };
     const pl = document.createElement("button"); pl.className = "vs"; pl.textContent = "▶"; pl.setAttribute("aria-label", "▶ " + vLabel(v));
     pl.onclick = async () => {
       const was = pl.textContent; if(V.preview){ V.preview.pause(); V.preview = null; document.querySelectorAll(".vlist .vs").forEach(b => b.textContent = "▶"); } if(was !== "▶") return;
@@ -1542,9 +1545,10 @@ function aimRender(){
     L.appendChild(li);
   });
   L.scrollTop = L.scrollHeight;
-  $("#aimPause").hidden = !AIM.on; $("#aimStop").hidden = !AIM.on;
+  const busy = AIM.on || (typeof AP !== "undefined" && AP.on);
+  $("#aimPause").hidden = !AIM.on; $("#aimStop").hidden = !busy;
   $("#aimPause").textContent = tx(AIM.paused ? "aimGo" : "aimPause");
-  $("#aimStart").hidden = AIM.on;
+  $("#aimStart").hidden = busy;
 }
 const aimSay = (what, why) => { AIM.log.push({what, why}); aimRender(); };
 const aimSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms || AIM.paused){ if(!AIM.on) throw "stop"; await new Promise(r => setTimeout(r, 150)); } };
@@ -1631,7 +1635,7 @@ async function aimDo(a){
       if(AIM.botBlocked){ aimSay("⏭ " + what, tx("aimNoTakes")); return; }
       aimSay("✈ " + what, why); const st = await aimTake(P);
       if(st.status === "sent") AIM.takes.add(P);
-      else{ AIM.botBlocked = true; aimSay("⛔ " + tx("aimBotNo"), (st.text || tx("tg_" + st.status) || "").slice(0, 200)); }
+      else{ AIM.botBlocked = true; aimSay("⛔ " + tx("aimBotNo"), (st.text || (st.status === "noext" ? tx("tgNoExt") : (T[UI]["tg_" + st.status] || T.en["tg_" + st.status]) ? tx("tg_" + st.status) : tx("tg_err"))).slice(0, 200)); }
       return; }
     default: ok = false;
   }
@@ -1675,7 +1679,82 @@ $("#aimSend").onclick = aimSend;
 $("#aimMsg").onkeydown = e => { if(e.key === "Enter") aimSend(); };
 $("#aimStart").onclick = () => { $("#aimBox").hidden = false; AIM.botBlocked = false; aimRun(); };
 $("#aimPause").onclick = () => { AIM.paused = !AIM.paused; aimRender(); };
-$("#aimStop").onclick = () => { AIM.on = false; AIM.paused = false; aimSay(tx("aimStopped"), ""); };
+$("#aimStop").onclick = () => { AIM.on = false; AIM.paused = false; if(AP.on){ AP.on = false; impAbort = true; } aimSay(tx("aimStopped"), ""); };
+/* ---------- autopilot: after the book comes in, the whole job runs by itself: pictures, videos, montage, voice, music ---------- */
+const AP = {on: false};
+const apSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms){ if(!AP.on) throw "stop"; await new Promise(r => setTimeout(r, 300)); } };
+async function apVoice(){
+  // the voice the person chose (or already used) is kept; otherwise the AI picks one that suits the book
+  const used = voiceInUse(); if(used) return used;
+  if(lsGet("sbVoicePicked", false)) return vCur();
+  try{ await vLoadLists(); }catch(e){}
+  await vLoadFavs();
+  const opts = [...V.favs.map(v => [v, vLabel(v), "favorite"]), ...V.gem.map(x => [x[0], x[0], x[1]]), ...V.fish.slice(0, 60).map(x => [x[0], x[2], "Fish Audio"])];
+  const seen = new Set(), list = opts.filter(o => !seen.has(o[0]) && seen.add(o[0]));
+  const book = cards.map((c, i) => (i + 1) + ". " + (c.text || "").slice(0, 200)).join("\n");
+  try{
+    const r = await callApi(`Pick the best narrator voice for this children's storybook film. Prefer the person's favorites when one fits. Voices (id | name | note):\n${list.map(o => o.join(" | ")).join("\n")}\n\nBook:\n${book}\n\nReply with JSON only: {"voice":"<id>","why":"short reason in Russian"}`);
+    const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
+    if(o.voice && list.some(x => x[0] === o.voice)){ lsSet("sbVoice", o.voice); aimSay("🎙 " + tx("apVoicePick", {v: vLabel(o.voice)}), o.why || ""); return o.voice; }
+  }catch(e){}
+  return vCur();
+}
+async function apRun(){
+  if(AP.on || !cards.length) return;
+  AP.on = true; $("#montage").hidden = false; $("#montage").open = true; $("#aimBox").hidden = false; AIM.botBlocked = false;
+  aimSay("🚀 " + tx("apStart"), ""); aimRender();
+  try{
+    // 1. pictures: through the bot, and if the bot cannot, through Runway
+    if($("#origImgs").hidden && cards.some(c => c.blob)){
+      aimSay("✨ " + tx("apPics"), tx("apPicsWhy"));
+      $("#impMode").value = "gpt"; let ok = await improvePictures();
+      if(!ok && AP.on){ aimSay("↪ " + tx("apPicsRw"), ""); $("#impMode").value = "runway"; ok = await improvePictures(); }
+      if(!AP.on) throw "stop";
+      aimSay(ok ? "✓ " + tx("gridDone") : "⚠ " + tx("apPicsFail"), "");
+    }
+    // 2. videos: every page without a take goes to the bot, one by one; a refusal stops the sending
+    const need = cards.map((c, i) => i).filter(i => !(M.takes[i] || []).length && !M.off[i]);
+    const sent = [];
+    for(const i of need){
+      if(AIM.botBlocked || !AP.on) break;
+      aimSay("✈ " + tx("apTake", {p: sceneName(i)}), "");
+      const st = await aimTake(i);
+      if(st.status === "sent") sent.push(i);
+      else{ AIM.botBlocked = true; aimSay("⛔ " + tx("aimBotNo"), (st.text || (st.status === "noext" ? tx("tgNoExt") : (T[UI]["tg_" + st.status] || T.en["tg_" + st.status]) ? tx("tg_" + st.status) : tx("tg_err"))).slice(0, 200)); }
+      await apSleep(3000);
+    }
+    if(sent.length){
+      aimSay("⏳ " + tx("apWaitVid", {n: sent.length}), "");
+      const t0 = Date.now();
+      while(Date.now() - t0 < 25 * 60000){
+        await apSleep(60000);
+        await mCollect();
+        if(sent.every(i => (M.takes[i] || []).length)) break;
+      }
+      while(mDetBusy) await apSleep(1000);
+    }
+    // 3. montage
+    if(!AP.on) throw "stop";
+    aimSay("🎬 " + tx("apCut"), "");
+    await aimRun();
+    if(!AP.on) throw "stop";
+    // 4. voice: the person's choice is kept, otherwise the AI picks it
+    const withVideo = cards.map((c, i) => i).filter(i => !M.off[i] && mPicked(true).some(x => x.i === i) && !M.vo[i]);
+    if(withVideo.length){
+      const v = await apVoice(); lsSet("sbVoice", v); vBtn();
+      aimSay("🎙 " + tx("apVoice", {v: vLabel(v), n: withVideo.length}), "");
+      await vScenes(withVideo);
+    }
+    // 5. music at the very end, to the final cut
+    if(!AP.on) throw "stop";
+    if(!M.music && mPicked().length){ aimSay("🎵 " + tx("apMusic"), ""); await mMusic(); }
+    aimSay("✅ " + tx("apDone"), "");
+  }catch(e){ if(e !== "stop") aimSay("⚠ " + (e && e.message || e), ""); else aimSay(tx("aimStopped"), ""); }
+  finally{ AP.on = false; aimRender(); }
+}
+$("#apStart").onclick = () => apRun();
+$("#apAuto").checked = lsGet("sbAuto", true);
+$("#apAuto").onchange = () => lsSet("sbAuto", $("#apAuto").checked);
 $("#aimClose").onclick = () => { $("#aimBox").hidden = true; };
 $("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
@@ -1899,6 +1978,7 @@ async function autoBook(d){
     }
     refreshAll(); setProg(1, tx("autoDone")); toast(tx("autoDone"));
     await saveBook(d, s);
+    if(lsGet("sbAuto", true)) setTimeout(() => apRun(), 800);
   }catch(e){ refreshAll(); setProg(1, errText(e)); toast(errText(e)); if(cards.length) await saveBook(d, s); }
   finally{ extBusy = false; }
 }
