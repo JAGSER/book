@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "6.7";
+SB.ver = "6.8";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -218,9 +218,14 @@ async function tgMedia(op, after, id){
   m.scrollIntoView({block: "center"}); await sleep2(500);
   let src = "";
   if(m.querySelector(".message-media-duration")){
-    const mi = m.querySelector(".media-inner"); mi.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); mi.click();
-    for(let t = 0; t < 10000 && !src; t += 250){ const v = document.querySelector("#MediaViewer video, .MediaViewer video"); if(v && v.src) src = v.src; else await sleep2(250); }
-    document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+    // the video plays right in the chat: its file address is already there, no need to open the viewer
+    for(let t = 0; t < 4000 && !src; t += 250){ const v = m.querySelector("video.full-media, video"); if(v && v.src && /progressive|blob:/.test(v.src)) src = v.src; else await sleep2(250); }
+    if(!src){
+      const mi = m.querySelector(".media-inner"); mi.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); mi.click();
+      // the viewer keeps an empty video next to the real one: take the one that has a file
+      for(let t = 0; t < 10000 && !src; t += 250){ const v = [...document.querySelectorAll("#MediaViewer video, .MediaViewer video")].find(v => v.src); if(v) src = v.src; else await sleep2(250); }
+      document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+    }
   }else{
     const b = m.querySelector(".Audio .toggle-play, .Audio button, .Audio .Button"); if(b) b.click();
     for(let t = 0; t < 10000 && !src; t += 250){ const a = [...document.querySelectorAll("audio")].find(a => a.src && /progressive|blob:/.test(a.src)); if(a){ src = a.src; a.pause(); } else await sleep2(250); }
