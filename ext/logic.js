@@ -178,7 +178,10 @@ async function tgOpen(chat){
   window.__sbBotHash = location.hash;
   return {status: "ok", title: title()};
 }
-function tgFeed(n){
+async function tgFeed(n){
+  // the latest messages are at the bottom: get there first (an earlier scan may have left the chat scrolled up)
+  const list = document.querySelector(".MessageList");
+  for(let k = 0; k < 30 && list; k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5) break; }
   return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
     const dur = m.querySelector(".message-media-duration");
     return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
@@ -195,26 +198,28 @@ async function tgMedia(op, after, id){
   const list = document.querySelector(".MessageList");
   const reach = async want => { for(let k = 0; k < (want ? 40 : 6) && list; k++){ const v = ids(); if(!v.length || Math.min(...v) <= want) return; list.scrollTop = 0; await sleep2(900); } };
   if(op === "list"){
-    // older answers are not on screen until the chat is scrolled up to them
-    await reach(after || 0);
-    const out = [];
-    for(const m of bot()){
-      const isVid = !!m.querySelector(".message-media-duration") && !!m.querySelector(".media-inner");
-      const isAud = !!m.querySelector(".Audio, audio");
+    // the chat keeps only a window of messages in the page: start at the bottom and go up, collecting as we go
+    const seen = new Map();
+    const scan = () => { for(const m of bot()){ const id = +m.dataset.messageId; if(seen.has(id)) continue;
+      const isVid = !!m.querySelector(".message-media-duration") && !!m.querySelector(".media-inner"), isAud = !!m.querySelector(".Audio, audio");
       if(!isVid && !isAud) continue;
-      let th = m.querySelector(".EmbeddedMessage img");
-      if(m.querySelector(".EmbeddedMessage.with-thumb, .EmbeddedMessage") && (!th || !th.complete || !th.naturalWidth)){
-        m.scrollIntoView({block: "center"});
-        for(let t = 0; t < 2500; t += 250){ th = m.querySelector(".EmbeddedMessage img"); if(th && th.complete && th.naturalWidth) break; await sleep2(250); }
-      }
-      const quote = ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 200);
-      out.push({id: +m.dataset.messageId, kind: isVid ? "video" : "audio", dur: ((m.querySelector(".message-media-duration") || {}).innerText || "").trim(), hash: th && th.complete ? hashOf(th) : "", quote});
+      const th = m.querySelector(".EmbeddedMessage img");
+      seen.set(id, {id, kind: isVid ? "video" : "audio", dur: ((m.querySelector(".message-media-duration") || {}).innerText || "").trim(), hash: th && th.complete && th.naturalWidth ? hashOf(th) : "", quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 200)}); } };
+    const toBottom = async () => { for(let k = 0; k < 30 && list; k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; await sleep2(500); if(Math.abs(list.scrollTop - h) < 5) break; } };
+    await toBottom();
+    for(let k = 0; k < 30 && list; k++){
+      scan(); const v = ids(); if(!v.length || Math.min(...v) <= (after || 0) || (!after && k >= 8)) break;
+      list.scrollTop = 0; await sleep2(900);
     }
+    const out = [...seen.values()].sort((a, b) => a.id - b.id);
     // which of our messages each video answers: a click on the quote makes Telegram jump to it and mark it "focused"; its full text tells the page
-    for(const it of out){
+    const find = async id => { let m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) return m;
+      await toBottom(); for(let k = 0; k < 30 && list && !m; k++){ m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) break; const v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(900); }
+      return document.querySelector('.Message[data-message-id="' + id + '"]'); };
+    for(const it of out.slice(-30)){
       if(it.kind !== "video") continue;
       try{
-        const m = document.querySelector('.Message[data-message-id="' + it.id + '"]'), e = m && m.querySelector(".EmbeddedMessage"); if(!e) continue;
+        const m = await find(it.id), e = m && m.querySelector(".EmbeddedMessage"); if(!e) continue;
         m.scrollIntoView({block: "center"}); await sleep2(300);
         document.querySelectorAll(".Message.focused").forEach(x => x.classList.remove("focused"));
         e.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); e.click();
