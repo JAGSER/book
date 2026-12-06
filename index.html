@@ -146,9 +146,11 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .mwrap{display:grid;grid-template-columns:240px 1fr;gap:14px;margin-top:12px;align-items:start}
 @media (max-width:760px){.mwrap{grid-template-columns:1fr}}
 .mplayer{position:sticky;top:10px}
+.mvwrap{position:relative}
 .mplayer video{width:100%;aspect-ratio:9/16;background:#000;border-radius:14px;display:block}
+.mplayer video.mpre{position:absolute;inset:0;opacity:0;pointer-events:none}
 .mnow{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
-.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mlist{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .mrow{display:grid;grid-template-columns:48px 1fr;gap:8px;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--paper)}
 .mrow.on{border-color:var(--berry)}
 .mrow img{width:48px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--code-bg)}
@@ -268,7 +270,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     </div>
     <p class="lede" style="font-size:14px;margin:8px 0 0"><b id="mLen"></b> <span id="mMsg"></span></p>
     <div class="mwrap">
-      <div class="mplayer"><video id="mPlayer" playsinline controls></video><div class="mnow" id="mNow"></div><div style="display:flex;gap:6px;margin-top:6px"><button id="mCut" style="flex:1" data-i18n="mCut">✂ Cut here</button><button id="mDl" style="flex:1" data-i18n="mDl">⬇ Download</button></div></div>
+      <div class="mplayer"><div class="mvwrap"><video id="mPlayer" playsinline controls></video><video id="mPlayer2" class="mpre" playsinline muted></video></div><div class="mnow" id="mNow"></div><div style="display:flex;gap:6px;margin-top:6px"><button id="mCut" style="flex:1" data-i18n="mCut">✂ Cut here</button><button id="mDl" style="flex:1" data-i18n="mDl">⬇ Download</button></div></div>
       <div class="mlist" id="mList"></div>
     </div>
     <audio id="mVoice" hidden></audio><div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
@@ -364,7 +366,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=5.5"></script>
+<script src="ext/logic.js?v=5.6"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -692,7 +694,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "5.5", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "5.6", SHELL_VER = "4.4", EXT_VER = "3.0";
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -1148,9 +1150,9 @@ async function detectShots(t){
     if(d[k] > 22 && d[k] > 2.5 * avg + 6){
       // the cut is between two samples: halve the gap until it is about one frame wide
       // the frames of the fast pass lag behind the clock a little: the window is widened and its ends are re-read by seeking
-      let lo = Math.max(0, ts[k - 1] - .3), hi = Math.min(dur - .02, ts[k] + .3); const A = await at(lo), B = await at(hi);
+      let lo = Math.max(0, ts[k - 1] - .6), hi = Math.min(dur - .02, ts[k] + .6); const A = await at(lo), B = await at(hi);
       if(diff(A, B) < 15) continue;
-      for(let n = 0; n < 7 && hi - lo > .02; n++){ const mid = (lo + hi) / 2, f = await at(mid); if(diff(A, f) < diff(f, B)) lo = mid; else hi = mid; }
+      for(let n = 0; n < 9 && hi - lo > .004; n++){ const mid = (lo + hi) / 2, f = await at(mid); if(diff(A, f) < diff(f, B)) lo = mid; else hi = mid; }
       const c = +hi.toFixed(3); if(c - (cuts.length ? cuts[cuts.length - 1] : 0) >= .5 && dur - c >= .5) cuts.push(c);
     }
   }
@@ -1313,10 +1315,11 @@ function mRender(){
   if(M.music && $("#mAudio").src !== M.music.url) $("#mAudio").src = M.music.url;
   $("#mVol").value = M.vol;
 }
-let mAC = null, mG = null;
+// both players go through a gain: the clip's own sound is cut while a new voice plays (the hidden one is always silent)
+let mAC = null; const mGs = new Map();
 function mGain(g){
-  if(!mAC){ if(!g) try{ mAC = new AudioContext(); mG = mAC.createGain(); mAC.createMediaElementSource($("#mPlayer")).connect(mG).connect(mAC.destination); }catch(e){ mAC = null; } }
-  if(mG){ mG.gain.value = g; if(mAC.state !== "running") mAC.resume().catch(() => {}); }
+  if(!mAC && !g) try{ mAC = new AudioContext(); for(const el of [$("#mPlayer"), $("#mPlayer2")]){ const gn = mAC.createGain(); mAC.createMediaElementSource(el).connect(gn).connect(mAC.destination); mGs.set(el, gn); } }catch(e){ mAC = null; }
+  if(mAC){ const v = $("#mPlayer"); for(const [el, gn] of mGs) gn.gain.value = el === v ? g : 0; if(mAC.state !== "running") mAC.resume().catch(() => {}); }
 }
 // the new voice sits on the lane at its own offset: at a point of the clip it plays from (place on the lane - offset)
 function voPlace(va, vo, x, clipT, playing){
@@ -1331,44 +1334,64 @@ function voPlace(va, vo, x, clipT, playing){
 const mPicked = all => cards.flatMap((c, i) => { if(M.off[i] && !all) return []; const l = (M.lanes[i] || [])[M.act[i]]; return l ? laneItems(i, l) : []; });
 function mMark(i){ if(i != null) M.last = i; document.querySelectorAll(".mrow").forEach(r => r.classList.toggle("on", +r.dataset.i === i)); $("#mNow").textContent = i == null ? "" : sceneName(i); }
 function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.length) mPlayList(list, false); }
-function mStop(){ M.playing = false; M.cur = null; clearTimeout($("#mVoice")._t); const v = $("#mPlayer"); v.pause(); mGain(1); v.ontimeupdate = null; v.onended = null; $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
-function mPlayList(list, withMusic){
+function mStop(){ M.playing = false; M.cur = null; M.gen = (M.gen || 0) + 1; clearTimeout($("#mVoice")._t); for(const id of ["#mPlayer", "#mPlayer2"]){ const v = $(id); v.pause(); v.onended = null; } mGain(1); $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
+// the next piece is loaded and put on its first frame in the hidden player while the current one plays, then the two swap
+function mPrep(el, x){ return new Promise(ok => { let fin = false; const done = () => { if(fin) return; fin = true; el.onseeked = null; ok(); };
+  const seek = () => { el.onseeked = done; el.currentTime = x.a; };
+  if(el.dataset.url !== x.url){ el.src = x.url; el.dataset.url = x.url; el.onloadedmetadata = () => { el.onloadedmetadata = null; seek(); }; } else seek();
+  setTimeout(done, 5000); }); }
+function mSwap(){
+  const a = $("#mPlayer"), b = $("#mPlayer2"), um = a.muted, uv = a.volume;
+  a.id = "mPlayer2"; b.id = "mPlayer"; b.classList.remove("mpre"); a.classList.add("mpre"); b.controls = true; a.controls = false;
+  b.volume = uv; b.muted = um; a.muted = true; a.pause();
+}
+// a piece stops on its own last frame: the frame after it would already start at or past the end
+const FD = .042;
+const endNear = (t, b) => t + FD * 1.5 > b;
+async function mPlayList(list, withMusic){
   mStop(); if(!list.length) return toast(tx("mNothing"));
-  const v = $("#mPlayer"), au = $("#mAudio"); let k = 0, acc = 0; M.playing = true; $("#mPlay").textContent = tx("mStop");
-  const go = () => {
-    if(!M.playing) return;
+  const gen = M.gen, au = $("#mAudio"); let k = 0, acc = 0, pre = null; M.playing = true; $("#mPlay").textContent = tx("mStop");
+  const alive = () => M.playing && M.gen === gen;
+  const joinedTo = (p, x) => p && p.url === x.url && p.i === x.i && Math.abs(p.b - x.a) < .01;
+  const go = async () => {
+    if(!alive()) return;
     if(k >= list.length){ mStop(); mMark(null); return; }
     const x = list[k], prev = list[k - 1]; mMark(x.i);
     const vo = M.vo[x.i], va = $("#mVoice");
+    let v = $("#mPlayer");
+    const joined = joinedTo(prev, x) && !v.paused && !v.ended;
+    M.switching = !joined;
+    if(!joined){
+      if(k === 0 || !pre){ await mPrep(v, x); }
+      else{ await pre; if(!alive()) return; mSwap(); v = $("#mPlayer"); }
+    }
     mGain(vo ? 0 : 1);
-    const joined = prev && prev.url === x.url && prev.i === x.i && Math.abs(prev.b - x.a) < .01 && !v.paused;
-    M.cur = {x, acc, vo, music: withMusic && !!M.music}; M.switching = !joined;
-    const start = () => {
-      if(!joined) v.currentTime = x.a;
-      v.play().catch(() => {}).finally(() => { M.switching = false; });
-      if(x.first || !prev || prev.i !== x.i || !vo) voPlace(va, vo, x, x.a, true);
-    };
-    if(v.dataset.url !== x.url){ v.src = x.url; v.dataset.url = x.url; v.onloadedmetadata = start; } else start();
+    M.cur = {x, acc, vo, music: withMusic && !!M.music};
+    if(!joined) v.play().catch(() => {}).finally(() => { M.switching = false; });
+    if(x.first || !prev || prev.i !== x.i || !vo) voPlace(va, vo, x, x.a, true);
+    const nx = list[k + 1]; pre = nx && !joinedTo(x, nx) ? mPrep($("#mPlayer2"), nx) : null;
     let done = false; const next = () => { if(done) return; done = true; v.onended = null; acc += x.b - x.a; k++; go(); };
-    // checked on every frame: the piece stops on its last frame, not a quarter second later
-    const watch = (now, meta) => { if(done || !M.playing) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
-      if(t + .035 >= x.b || v.ended) next(); else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 15); };
-    if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 15);
+    const watch = (now, meta) => { if(done || !alive()) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
+      if(endNear(t, x.b) || v.ended){ if(!nx || !joinedTo(x, nx)) v.pause(); next(); } else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 10); };
+    if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 10);
     v.onended = next;
   };
-  if(withMusic && M.music){ au.volume = Math.min(1, M.vol * (v.muted ? 0 : v.volume)); au.currentTime = 0; au.play().catch(() => {}); }
+  if(withMusic && M.music){ const v = $("#mPlayer"); au.volume = Math.min(1, M.vol * (v.muted ? 0 : v.volume)); au.currentTime = 0; au.play().catch(() => {}); }
   go();
 }
 // the player's own controls (pause, seek, download): the voice and the music follow the picture
 (() => {
-  const v = $("#mPlayer"), va = $("#mVoice"), au = $("#mAudio");
-  const sync = () => { const c = M.cur; if(!c) return; const t = Math.max(0, v.currentTime - c.x.a);
+  const va = $("#mVoice"), au = $("#mAudio");
+  const sync = v => { const c = M.cur; if(!c) return; const t = Math.max(0, v.currentTime - c.x.a);
     if(c.vo) voPlace(va, c.vo, c.x, v.currentTime, !v.paused);
     if(c.music){ try{ au.currentTime = c.acc + t; }catch(e){} } };
-  v.addEventListener("pause", () => { if(M.switching || v.ended || !M.cur) return; clearTimeout(va._t); va.pause(); au.pause(); });
-  v.addEventListener("play", () => { const c = M.cur; if(M.switching || !c) return; sync(); if(c.music) au.play().catch(() => {}); });
-  v.addEventListener("seeked", () => { if(!M.switching) sync(); });
-  v.addEventListener("volumechange", () => { const k = v.muted ? 0 : v.volume; va.volume = k; au.volume = Math.min(1, M.vol * k); });
+  for(const v of [$("#mPlayer"), $("#mPlayer2")]){
+    const mine = () => v.id === "mPlayer";
+    v.addEventListener("pause", () => { if(!mine() || M.switching || v.ended || !M.cur) return; clearTimeout(va._t); va.pause(); au.pause(); });
+    v.addEventListener("play", () => { const c = M.cur; if(!mine() || M.switching || !c) return; sync(v); if(c.music) au.play().catch(() => {}); });
+    v.addEventListener("seeked", () => { if(mine() && !M.switching) sync(v); });
+    v.addEventListener("volumechange", () => { if(!mine()) return; const k = v.muted ? 0 : v.volume; va.volume = k; au.volume = Math.min(1, M.vol * k); });
+  }
 })();
 /* ---------- voices from Помощник AI: favorites, Gemini and Fish Audio, re-voicing scenes ---------- */
 const POM = "https://pomoshnik.jagser.deno.net";
@@ -1575,7 +1598,7 @@ async function mExport(only, btn){
       const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
       if(vo && x.first){ await vaLoad(vo); va.dataset.url = vo.url; voPlace(va, vo, x, x.a, true); } else if(!vo){ clearTimeout(va._t); va.pause(); }
       await v.play();
-      await new Promise(ok => { const chk = (n, meta) => { const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(t + .035 >= x.b || v.ended){ v.pause(); ok(); } else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); else requestAnimationFrame(chk); }; chk(); });
+      await new Promise(ok => { const chk = (n, meta) => { const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(endNear(t, x.b) || v.ended){ v.pause(); ok(); } else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); else requestAnimationFrame(chk); }; chk(); });
       if(pre){ await pre; cur = 1 - cur; }
     }
     cancelAnimationFrame(raf); clearTimeout(va._t); va.pause(); rec.stop(); if(au) au.pause(); await done; ac.close();
