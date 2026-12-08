@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "8.0";
+SB.ver = "8.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -462,7 +462,9 @@ async function poll(msg){
   return r.result || {status: "wait"};
 }
 async function media(msg){
-  const op = await runTg(tgOpen, [BOT], tgTab);
+  // no Telegram tab yet: open one in the account used last (reading the bot must never fail just because the tab was closed)
+  const g = await SB.call({op: "get", keys: ["sbTgAcc"]}); const acc = (g.data && g.data.sbTgAcc) || "1";
+  const op = await runTg(tgOpen, [BOT], {find: TG_FIND, open: TG + (acc !== "1" ? "?account=" + acc : "")});
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
