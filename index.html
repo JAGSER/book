@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=8.9"></script>
+<script src="ext/logic.js?v=9.0"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -728,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "8.9", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "9.0", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
@@ -1803,7 +1803,7 @@ async function botWatch(o){
     try{
       const ans = await callApi(`You watch a Telegram bot that makes media on request, and decide what to do from what the bot actually wrote. Read every message.
 GOAL: ${o.goal}
-WE SENT (${sends} time(s), last ${Math.round((Date.now() - t0) / 60000)} min ago at most): ${String(o.sent).slice(0, 700)}
+WE SENT (${sends} time(s), last ${Math.round((Date.now() - t0) / 60000)} min ago at most): ${String(o.sent).slice(0, 3000)}
 BOT CHAT SINCE OUR FIRST REQUEST (oldest first):
 ${items.map(m => `msg ${m.id} ${m.me ? "WE" : "BOT"}: ${m.kind !== "text" ? "[" + m.kind + (m.dur ? " " + m.dur : "") + "] " : ""}${m.text || ""}${m.buttons && m.buttons.length ? " {buttons: " + m.buttons.join(" | ") + "}" : ""}`).join("\n") || "(nothing yet)"}
 ${said() ? "THE PERSON SAID (follow it):\n" + said() + "\n" : ""}${notes.length ? "CHECKED BY THE SITE:\n" + notes.join("\n") + "\n" : ""}
