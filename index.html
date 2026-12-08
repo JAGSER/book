@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=10.0"></script>
+<script src="ext/logic.js?v=10.1"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "10.0", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "10.1", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -1416,8 +1416,9 @@ function mPlayOne(i){ const list = mPicked().filter(x => x.i === i); if(list.len
 function mStop(){ M.playing = false; M.cur = null; M.gen = (M.gen || 0) + 1; clearTimeout($("#mVoice")._t); for(const id of ["#mPlayer", "#mPlayer2"]){ const v = $(id); v.pause(); v.onended = null; } mGain(1); $("#mAudio").pause(); $("#mVoice").pause(); $("#mPlay").textContent = tx("mPlay"); }
 // the next piece is loaded and put on its first frame in the hidden player while the current one plays, then the two swap
 function mPrep(el, x){ return new Promise(ok => { let fin = false; const done = () => { if(fin) return; fin = true; el.onseeked = null; ok(); };
-  const seek = () => { el.onseeked = done; el.currentTime = x.a; };
-  if(el.dataset.url !== x.url){ el.src = x.url; el.dataset.url = x.url; el.onloadedmetadata = () => { el.onloadedmetadata = null; seek(); }; } else seek();
+  // already on the right frame (a fresh file at 0): no seek, Chrome would not report one
+  const seek = () => { if(Math.abs(el.currentTime - x.a) < .02 && el.readyState >= 2) return done(); el.onseeked = done; el.currentTime = x.a; };
+  if(el.dataset.url !== x.url){ el.src = x.url; el.dataset.url = x.url; el.onloadeddata = () => { el.onloadeddata = null; seek(); }; } else seek();
   setTimeout(done, 5000); }); }
 function mSwap(){
   const a = $("#mPlayer"), b = $("#mPlayer2"), um = a.muted, uv = a.volume;
@@ -2490,7 +2491,11 @@ async function mExport(only, btn, opt){
     const vids = [document.createElement("video"), document.createElement("video")];
     vids.forEach(v => { v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; });
     // every wait has a limit: a file that does not load or seek does not hang the export
-    const load = (v, x) => new Promise(ok => { let fin = false; const done = () => { if(fin) return; fin = true; v.onseeked = null; ok(); }; v.onloadeddata = null; v.src = x.url; v.onloadedmetadata = () => { v.currentTime = x.a; }; v.onseeked = done; setTimeout(done, 8000); });
+    // a piece that starts at 0 of a fresh file needs no seek (and Chrome sends no "seeked" for it): it is ready when its first frame is
+    const load = (v, x) => new Promise(ok => { let fin = false; const done = () => { if(fin) return; fin = true; v.onseeked = null; v.onloadeddata = null; ok(); };
+      const seek = () => { if(Math.abs(v.currentTime - x.a) < .02 && v.readyState >= 2) return done(); v.onseeked = done; v.currentTime = x.a; };
+      if(v.dataset.url !== x.url){ v.dataset.url = x.url; v.src = x.url; v.onloadeddata = () => { v.onloadeddata = null; seek(); }; } else seek();
+      setTimeout(done, 8000); });
     const fit = M.music && !one ? await mFitMusic() : null;
     await load(vids[0], list[0]);
     const W = vids[0].videoWidth || 720, H = vids[0].videoHeight || 1280;
