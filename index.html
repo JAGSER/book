@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=10.8"></script>
+<script src="ext/logic.js?v=10.9"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "10.8", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "10.9", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -2518,22 +2518,22 @@ async function mExportWC(list, total, fit, one){
   const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video: {codec: "avc", width: W, height: H}, audio: {codec: ac === "opus" ? "opus" : "aac", numberOfChannels: 2, sampleRate: 48000}, fastStart: "in-memory"});
   let encErr = null;
   const st = {vb: 0, ab: 0, vc: 0, px: []};
-  const ve = new VideoEncoder({output: (c, m) => { st.vb += c.byteLength; st.vc++; muxer.addVideoChunk(c, m); }, error: e => { encErr = e; }});
+  const ve = new VideoEncoder({output: (c, m) => { st.vb += c.byteLength; st.vc++; try{ muxer.addVideoChunk(c, m); }catch(e){ encErr = e; } }, error: e => { encErr = e; }});
   ve.configure({codec: vc, width: W, height: H, bitrate: 6e6, framerate: 30});
-  const ae = new AudioEncoder({output: (c, m) => { st.ab += c.byteLength; muxer.addAudioChunk(c, m); }, error: e => { encErr = e; }});
+  const ae = new AudioEncoder({output: (c, m) => { st.ab += c.byteLength; try{ muxer.addAudioChunk(c, m); }catch(e){ encErr = e; } }, error: e => { encErr = e; }});
   ae.configure({codec: ac, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000});
   // the sound first: in chunks of 0.1 s with their exact times
   { const L = sound.getChannelData(0), Rr = sound.getChannelData(1), N = sound.length, CH = 4800;
     for(let s = 0; s < N; s += CH){ const n = Math.min(CH, N - s), d = new Float32Array(n * 2); d.set(L.subarray(s, s + n), 0); d.set(Rr.subarray(s, s + n), n);
       const a = new AudioData({format: "f32-planar", sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(s / 48000 * 1e6), data: d}); ae.encode(a); a.close(); }
-    await ae.flush(); }
+    await ae.flush(); if(encErr) throw encErr; }
   // the picture: every piece plays in a player on the page (Chrome slows down players that are not on it); each frame that comes is drawn and stamped with its film time
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
   // the player is shown small in the corner while the video is built: Chrome gives frames only to a player it really shows
   const box = document.createElement("div"); box.style.cssText = "position:fixed;right:12px;bottom:12px;width:90px;height:160px;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none;z-index:50;background:#000"; document.body.appendChild(box);
   const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.style.cssText = "width:90px;height:160px;object-fit:cover;display:block"; box.appendChild(v);
   const FPS = 30, FDUR = Math.round(1e6 / FPS);
-  let acc = 0, lastTs = -1, nf = 0, lastFrameAt = 0;
+  let acc = 0, lastTs = -1e9, nf = 0, lastFrameAt = 0;
   const put = mt => { const ts = Math.round(acc * 1e6 + Math.max(0, mt) * 1e6); if(ts - lastTs < FDUR * .5 || ts >= Math.round(total * 1e6)) return;
     g.drawImage(v, 0, 0, W, H); if(nf % 300 === 0){ const d = g.getImageData(W / 2, H / 2, 1, 1).data; st.px.push(d.join("-") + "@" + (ts / 1e6).toFixed(1) + "/rs" + v.readyState); }
     const f = new VideoFrame(cv, {timestamp: ts, duration: FDUR}); ve.encode(f, {keyFrame: nf++ % 60 === 0}); f.close(); lastTs = ts; };
@@ -2561,7 +2561,10 @@ async function mExportWC(list, total, fit, one){
     await ve.flush(); if(encErr) throw encErr;
     muxer.finalize(); window.__wcStat = Object.assign(st, {frames: nf, expected: Math.round(total * FPS), sec: total, vc0: vc, ac0: ac});
   }finally{ box.remove(); v.removeAttribute("src"); v.load(); try{ ve.close(); }catch(e){} try{ ae.close(); }catch(e){} }
-  return new Blob([muxer.target.buffer], {type: "video/mp4"});
+  const out = new Blob([muxer.target.buffer], {type: "video/mp4"});
+  // a file without its picture is an error, not a result
+  if(out.size < st.vb * .9) throw new Error("mux " + out.size + "/" + st.vb);
+  return out;
 }
 // Export (old way, if the browser cannot encode by itself): play the cut in real time into a canvas and record it with the sound
 async function mExport(only, btn, opt){
