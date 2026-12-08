@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=11.2"></script>
+<script src="ext/logic.js?v=11.3"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "11.2", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "11.3", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -2118,7 +2118,7 @@ async function prDo(a){
 async function prRun(opt){
   opt = opt || {};
   if(PR.on || !cards.length) return;
-  PR.on = true; AIM.on = true; PR.paused = false; PR.noBot = !!opt.noBot || !document.documentElement.dataset.sbExt; PR.t0 = Date.now(); PR.rounds = 0; PR.musicTried = !!M.music; PR.feedSig = ""; PR.voiceTried = new Set(); PR.collected = false; PR.chatVids = null;
+  PR.on = true; AIM.on = true; PR.paused = false; PR.noBot = !!opt.noBot || !document.documentElement.dataset.sbExt; PR.t0 = Date.now(); PR.rounds = 0; PR.musicTried = !!M.music; PR.feedSig = ""; PR.voiceTried = new Set(); PR.failed = false; PR.collected = false; PR.chatVids = null;
   AIM.fails = []; AIM.note = false;
   $("#montage").hidden = false; $("#montage").open = true;
   aimSay("🚀 " + tx(PR.noBot ? "prStartM" : "apStart"), DRY.on ? tx("prDryOn") : "");
@@ -2142,14 +2142,14 @@ async function prRun(opt){
       catch(e){
         if(e === "stop") throw e;
         aimSay("⚠ " + tx("prAiErr"), errText(e));
-        if(++aiErr >= 4) break;
+        if(++aiErr >= 4){ PR.failed = true; break; }
         await prSleep(15000 * aiErr); continue;
       }
       if(!PR.on) break;
       if(plan.thought){ AIM.log.push({who: "ai", what: "💭 " + plan.thought, why: "", t: Date.now()}); aimRender(); mMsg("💭 " + plan.thought); }
       for(const v of plan.jobs){ const j = PR.jobs.find(x => x.id === +v.job); if(!j) continue; j.verdict = (v.state || "") + (v.why ? ": " + v.why : ""); j.working = v.state === "working";
         if(prActive(j) && j.kind === "take" && /^(lost|failed)$/.test(v.state)){ j.status = v.state; j.note = v.why || ""; j.end = Date.now(); aimSay("🧭 " + j.label + ": " + tx("prSt_" + v.state), v.why || ""); } }
-      let tried = 0, done = 0;
+      let tried = 0, done = 0; const s0 = snap() + "|" + PR.jobs.length + "|" + Object.keys(M.vo).length + "|" + M.mdb;
       for(const a of plan.actions){ if(!PR.on || AIM.note) break; tried++; try{ if(await prDo(a)) done++; }catch(e){ if(e === "stop") throw e; AIM.fails.push((a.what || a.do) + ": error " + (e && e.message || e)); } }
       prResolve();
       const busy = PR.jobs.filter(prActive);
@@ -2157,6 +2157,8 @@ async function prRun(opt){
         if(await prFinish()) continue;
         break;
       }
+      // actions that change nothing count as no progress too (no endless rounds of the same thing)
+      if(tried && done && !busy.length && snap() + "|" + PR.jobs.length + "|" + Object.keys(M.vo).length + "|" + M.mdb === s0) done = 0;
       if(tried && !done && !busy.length){ if(++stuck >= 3){ aimSay("⚠ " + tx("aimStuck", {p: (aimMissing().concat(aimProblems().map(x => x.i))).map(i => i + 1).join(", ") || "-"}), AIM.fails.slice(-3).join("; ").slice(0, 300)); await prFinish(); break; } }
       else stuck = 0;
       if(AIM.note || !busy.length){ await prSleep(800); continue; }
@@ -2164,7 +2166,7 @@ async function prRun(opt){
       const cap = Math.min(600, Math.max(20, +(plan.wait && plan.wait.max_s) || 240)) * 1000;
       await prWait(cap, reason);
     }
-    if(PR.on){ await prReport(); aimSay("✅ " + tx("apDone"), ""); }
+    if(PR.on){ await prReport(); aimSay(PR.failed ? "⚠ " + tx("prAiErr") : "✅ " + tx("apDone"), ""); }
   }catch(e){ if(e !== "stop") aimSay("⚠ " + ((e && e.message) || errText(e)), ""); else aimSay(tx("aimStopped"), ""); }
   finally{ PR.on = false; AIM.on = false; PR.paused = false; PR.poke = null; mMsg(""); aimRender(); }
 }
