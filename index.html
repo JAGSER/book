@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=9.8"></script>
+<script src="ext/logic.js?v=9.9"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "9.8", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "9.9", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -1958,13 +1958,15 @@ function prJob(kind, page, label, fn){
 }
 // a take sent to the bot is done when a video of that page newer than our message is in the book
 function prResolve(){
+  let ch = false;
   for(const j of PR.jobs){
     if(j.kind !== "take" || j.status !== "sent") continue;
-    if((M.takes[j.page] || []).some(t => !t.still && +t.mid > (j.before || 0))){ j.status = "done"; j.done = Date.now(); j.note = tx("prGotVid"); PR.tl.push({t: j.done, id: j.id, kind: "take", page: j.page, ev: "resolved"}); aimSay("✓ " + j.label, j.note); }
-    else if(Date.now() - j.since > 25 * 60000){ j.status = "lost"; j.note = tx("prNoVid25"); aimSay("⌛ " + j.label, j.note); }
+    if((M.takes[j.page] || []).some(t => !t.still && +t.mid > (j.before || 0))){ j.status = "done"; j.done = Date.now(); j.note = tx("prGotVid"); PR.tl.push({t: j.done, id: j.id, kind: "take", page: j.page, ev: "resolved"}); aimSay("✓ " + j.label, j.note); ch = true; }
+    else if(Date.now() - j.since > 25 * 60000){ j.status = "lost"; j.note = tx("prNoVid25"); aimSay("⌛ " + j.label, j.note); ch = true; }
     // without the AI saying the bot works on it, a request older than 8 minutes is not counted as in progress
-    else if(Date.now() - j.since > 8 * 60000 && !j.working){ j.status = "lost"; j.note = tx("prNoSign"); aimSay("⌛ " + j.label, j.note); }
+    else if(Date.now() - j.since > 8 * 60000 && !j.working){ j.status = "lost"; j.note = tx("prNoSign"); aimSay("⌛ " + j.label, j.note); ch = true; }
   }
+  return ch;
 }
 async function prFeed(){
   if(PR.noBot || !document.documentElement.dataset.sbExt) return null;
@@ -1990,6 +1992,7 @@ async function prWait(cap, reason){
       if(!PR.on) return prPoke("stop");
       if(AIM.note) return prPoke("person");
       if(Date.now() - t0 >= cap) return prPoke("cap");
+      if(prResolve()) return prPoke("job state");
       if(!PR.jobs.some(prActive)) return prPoke("nothing in progress");
       mMsg("⏳ " + reason + " · " + fmt((Date.now() - t0) / 1000) + " / " + fmt(cap / 1000));
       if(botSide() && !busyFeed && Date.now() - lastFeed > 20000){
