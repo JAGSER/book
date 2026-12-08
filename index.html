@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=9.7"></script>
+<script src="ext/logic.js?v=9.8"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "9.7", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "9.8", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -1763,8 +1763,17 @@ const pageText = i => ((cards[i] && cards[i].text) || "").trim();
 function takeBroken(i, t){ if(!t) return true; if(t.still) return false; const vo = M.vo[i]; return !(t.dur >= 5) || (vo ? t.dur + .3 < vo.dur : false); }
 // frames of a take for the AI's eyes: three moments side by side in one small picture
 const FR = new Map();
+// a tab in the background does not decode video: then the shot pictures made when the take came in are used (smaller, but at once)
+async function shotStrip(t){
+  const sh = (M.shots[t.mid] || []).filter(s => s.img); if(!sh.length) return null;
+  const pick = sh.length <= 3 ? sh : [sh[0], sh[Math.floor(sh.length / 2)], sh[sh.length - 1]];
+  const c = document.createElement("canvas"); c.width = pick.length * 112; c.height = 192; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  for(let n = 0; n < pick.length; n++){ try{ const im = await createImageBitmap(await dataToBlob(pick[n].img)); g.drawImage(im, n * 112, 0, 108, 192); }catch(e){} }
+  return await toBlob(c, "image/jpeg", .8);
+}
 async function takeFrames(t){
   if(FR.has(t.mid)) return FR.get(t.mid);
+  if(document.visibilityState !== "visible") return await shotStrip(t);
   let out = null;
   try{
     const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = t.url;
@@ -1778,7 +1787,7 @@ async function takeFrames(t){
   FR.set(t.mid, out); return out;
 }
 async function aimState(feed){
-  const imgs = [], lines = [];
+  const imgs = [], lines = [], st0 = Date.now();
   const film = mPicked().reduce((a, x) => a + x.b - x.a, 0);
   for(let i = 0; i < cards.length; i++){
     const text = pageText(i), ls = M.lanes[i] || [], takes = M.takes[i] || [];
@@ -1789,7 +1798,7 @@ async function aimState(feed){
     const real = takes.filter(t => !t.still), judge = real.filter(t => !takeBroken(i, t)).length >= 2 && PR.judged[i] !== real.map(t => t.mid).join();
     for(let k = 0; k < takes.length; k++){
       const t = takes[k]; let s = `  take ${k + 1} (msg ${t.mid}${t.still ? ", the page picture as a still" : ""}): ${(t.dur || 0).toFixed(1)} s${takeBroken(i, t) ? " BROKEN: too short for the narration, do not use unless nothing else" : ""}`;
-      if(judge && !t.still && imgs.length < 12){ const f = await takeFrames(t); if(f){ imgs.push(f); s += ` [image ${imgs.length}: frames at 15%, 50%, 85%]`; } }
+      if(judge && !t.still && imgs.length < 12 && Date.now() - st0 < 25000){ const f = await takeFrames(t); if(f){ imgs.push(f); s += ` [image ${imgs.length}: frames at 15%, 50%, 85%]`; } }
       lines.push(s);
     }
     if(judge) PR.judging.push([i, real.map(t => t.mid).join()]);
@@ -1887,7 +1896,7 @@ async function aimDo(a){
     case "remove": { const l = ls[a.lane]; if(!l || !l.segs[a.piece]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(300); l.segs.splice(a.piece, 1); break; }
     case "trim": { const l = ls[a.lane], s = l && l.segs[a.piece], t = s && takeOf(s.mid); if(!s){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(300);
       const na = Math.max(0, +a.start), nb = Math.min((t && t.dur) || s.b, +a.end); if(isFinite(na) && isFinite(nb) && nb - na >= .2){ s.a = +na.toFixed(3); s.b = +nb.toFixed(3); } else ok = false; break; }
-    case "grab": { if(Object.values(M.takes).flat().some(t => +t.mid === +a.msg)){ aimSay("⏭ " + what, tx("aimHave")); AIM.fails.push(what + ": msg " + a.msg + " is already in the book"); return false; }
+    case "grab": { if(Object.values(M.takes).flat().some(t => +t.mid === +a.msg)){ aimSay("⏭ " + what, tx("aimHave")); return true; }
       if(!cards[P]){ AIM.fails.push(what + ": no page " + P); aimSay("⚠ " + what, tx("aimSkip")); return false; }
       let g = await mediaAsk({op: "get", mid: +a.msg}); if(g.status !== "ok") g = await mediaAsk({op: "get", mid: +a.msg}); if(g.status !== "ok"){ AIM.fails.push(what + ": could not download msg " + a.msg + " (" + g.status + ")"); aimSay("⚠ " + what, tx("mGetFail", {n: 1}) + " (" + g.status + ")"); return false; }
       const blob = await dataToBlob(g.data), url = URL.createObjectURL(blob), dur = await vidDur(url);
