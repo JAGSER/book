@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=10.2"></script>
+<script src="ext/logic.js?v=10.3"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,8 +737,8 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "10.2", SHELL_VER = "4.4", EXT_VER = "3.0";
-window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
+const SITE_VER = "10.3", SHELL_VER = "4.4", EXT_VER = "3.0";
+window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
   fit: () => mFitMusic(), exportTest: () => mExport(undefined, undefined, {noDownload: true}), makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
@@ -2520,7 +2520,7 @@ async function mExport(only, btn, opt){
     if(ac.state !== "running") throw new Error(tx("mExpSound"));
     // the recorder runs only while a piece plays: while the next piece loads everything is paused, so the file is exactly as long as the film
     // and the music and the voice are put at their film position at the start of every piece (no drift)
-    rec.start(500); rec.pause();
+    rec.start(500); rec.pause(); const diag = window.__expDiag = [];
     let cur = 0, k = 0, raf, acc = 0;
     const draw = () => { const v = vids[cur]; if(v.readyState >= 2) g.drawImage(v, 0, 0, W, H); mMsg(tx("mRec", {s: Math.max(0, Math.round(total - acc - Math.max(0, v.currentTime - list[Math.min(k, list.length - 1)].a)))})); raf = requestAnimationFrame(draw); };
     draw();
@@ -2535,19 +2535,19 @@ async function mExport(only, btn, opt){
       if(vo) voPlace(va, vo, x, x.a, true); else { clearTimeout(va._t); va.pause(); }
       const pre = nx ? load(other, nx) : null;
       // a piece ends at its end time, when the file ends, or after its length plus 3 s at the latest
-      const lim = performance.now() + ((x.b - x.a) + 3) * 1000;
+      const lim = performance.now() + ((x.b - x.a) + 3) * 1000, w0 = performance.now();
       // frame callbacks may never come for a video that is not on the page: a 30 ms check and the end of the file stop it too
       await new Promise(ok => { let fin = false; const end = () => { if(fin) return; fin = true; clearInterval(iv); v.onended = null; v.pause(); ok(); };
         const chk = (n, meta) => { if(fin) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(endNear(t, x.b) || v.ended || performance.now() > lim) end(); else if(meta && v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); };
         const iv = setInterval(() => chk(), 30); v.onended = end; if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); chk(); });
-      acc += x.b - x.a;
+      acc += x.b - x.a; diag.push({k, len: +(x.b - x.a).toFixed(2), wall: +((performance.now() - w0) / 1000).toFixed(2), vt: +(v.currentTime - x.a).toFixed(2), ended: v.ended});
       if(pre){ rec.pause(); if(au) au.pause(); clearTimeout(va._t); va.pause(); await pre; cur = 1 - cur; }
     }
     cancelAnimationFrame(raf); clearTimeout(va._t); va.pause(); rec.stop(); if(au) au.pause(); await Promise.race([done, new Promise(r => setTimeout(r, 5000))]); ac.close();
     const ext = /mp4/.test(mime) ? "mp4" : "webm";
     const blob = new Blob(chunks, {type: mime || "video/webm"});
     const nm = ((curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook") + (one ? " " + sceneName(only).replace(/[^\p{L}\p{N} _-]/gu, "").trim() : "");
-    if(opt.noDownload){ mMsg(""); return {blob, mime, total, music: fit ? fit.dur : 0}; }
+    if(opt.noDownload){ mMsg(""); return {blob, mime, total, music: fit ? fit.dur : 0, diag}; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nm + "." + ext; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 2000);
     mMsg(tx("mRecDone")); toast(tx("mRecDone"));
   }catch(e){ const t = tx("mExpFail", {t: (e && e.message) || e}); mMsg(t); toast(t); if(opt.noDownload) return {err: String((e && e.message) || e)}; }
