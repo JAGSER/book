@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "11.0";
+SB.ver = "11.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -186,6 +186,8 @@ async function tgFeed(n){
   const atEnd = () => !list || list.scrollHeight - list.scrollTop - list.clientHeight < 8;
   const down = () => [...document.querySelectorAll("button[aria-label]")].find(b => /go to bottom|вниз/i.test(b.getAttribute("aria-label")) && b.parentElement && getComputedStyle(b.parentElement).opacity !== "0");
   const press = b => ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0})));
+  // in a tab that is not on screen Telegram draws nothing new: the site asks again with the tab shown
+  if(down() && document.hidden) return {status: "ok", notLatest: true, items: []};
   for(let k = 0; k < 12 && list && down(); k++){ press(down()); for(let t = 0; t < 8 && down(); t++) await new Promise(r => setTimeout(r, 250)); }
   for(let k = 0; k < 30 && list && !atEnd(); k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd() && !down()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5 && !down()) break; }
   return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
@@ -292,6 +294,8 @@ async function tgMedia(op, after, id, skip){
     let buf; try{ buf = await r.arrayBuffer(); }catch(e){ return {status: "slow"}; } clearTimeout(to); if(!buf.byteLength) break; parts.push(buf); pos += buf.byteLength;
   }
   const blob = new Blob(parts, {type: type || (m.querySelector(".message-media-duration") ? "video/mp4" : "audio/mpeg")});
+  // the chat is left at its newest messages again
+  for(let k = 0; k < 12; k++){ const b = [...document.querySelectorAll("button[aria-label]")].find(b => /go to bottom|вниз/i.test(b.getAttribute("aria-label")) && b.parentElement && getComputedStyle(b.parentElement).opacity !== "0"); if(!b) break; ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0}))); await sleep2(700); }
   const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
   return {status: "ok", data, size: blob.size};
 }
@@ -499,7 +503,8 @@ async function media(msg){
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
   // a reading of the chat normally stays in the background; "show" puts Telegram on screen for a moment (it draws brand-new messages only when shown)
-  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], msg.show ? {find: tgFind(), show: true, settle: 300} : tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
+  let r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], msg.show ? {find: tgFind(), show: true, settle: 300} : tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
+  if(msg.op === "feed" && !msg.show && r.ok && r.result && r.result.notLatest){ r = await run(tgFeed, [msg.n || 25], {find: tgFind(), show: true, settle: 300}); await back(); }
   if(msg.op !== "feed" || msg.show) await back();
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
