@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=10.7"></script>
+<script src="ext/logic.js?v=10.8"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,11 +737,11 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "10.7", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "10.8", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
-  fit: () => mFitMusic(), exportTest: o => mExport(undefined, undefined, Object.assign({noDownload: true}, o || {})), makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
+  fit: () => mFitMusic(), exportTest: o => mExport(undefined, undefined, Object.assign({noDownload: true}, o || {})), exportOne: (i, o) => mExport(i, undefined, Object.assign({noDownload: true}, o || {})), get wcStat(){ return window.__wcStat; }, makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -2517,9 +2517,10 @@ async function mExportWC(list, total, fit, one){
   const sound = await mixFilm(list, total, fit);
   const muxer = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video: {codec: "avc", width: W, height: H}, audio: {codec: ac === "opus" ? "opus" : "aac", numberOfChannels: 2, sampleRate: 48000}, fastStart: "in-memory"});
   let encErr = null;
-  const ve = new VideoEncoder({output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; }});
+  const st = {vb: 0, ab: 0, vc: 0, px: []};
+  const ve = new VideoEncoder({output: (c, m) => { st.vb += c.byteLength; st.vc++; muxer.addVideoChunk(c, m); }, error: e => { encErr = e; }});
   ve.configure({codec: vc, width: W, height: H, bitrate: 6e6, framerate: 30});
-  const ae = new AudioEncoder({output: (c, m) => muxer.addAudioChunk(c, m), error: e => { encErr = e; }});
+  const ae = new AudioEncoder({output: (c, m) => { st.ab += c.byteLength; muxer.addAudioChunk(c, m); }, error: e => { encErr = e; }});
   ae.configure({codec: ac, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000});
   // the sound first: in chunks of 0.1 s with their exact times
   { const L = sound.getChannelData(0), Rr = sound.getChannelData(1), N = sound.length, CH = 4800;
@@ -2534,7 +2535,8 @@ async function mExportWC(list, total, fit, one){
   const FPS = 30, FDUR = Math.round(1e6 / FPS);
   let acc = 0, lastTs = -1, nf = 0, lastFrameAt = 0;
   const put = mt => { const ts = Math.round(acc * 1e6 + Math.max(0, mt) * 1e6); if(ts - lastTs < FDUR * .5 || ts >= Math.round(total * 1e6)) return;
-    g.drawImage(v, 0, 0, W, H); const f = new VideoFrame(cv, {timestamp: ts, duration: FDUR}); ve.encode(f, {keyFrame: nf++ % 60 === 0}); f.close(); lastTs = ts; };
+    g.drawImage(v, 0, 0, W, H); if(nf % 300 === 0){ const d = g.getImageData(W / 2, H / 2, 1, 1).data; st.px.push(d.join("-") + "@" + (ts / 1e6).toFixed(1) + "/rs" + v.readyState); }
+    const f = new VideoFrame(cv, {timestamp: ts, duration: FDUR}); ve.encode(f, {keyFrame: nf++ % 60 === 0}); f.close(); lastTs = ts; };
   try{
     for(let k = 0; k < list.length; k++){
       if(encErr) throw encErr;
@@ -2557,7 +2559,7 @@ async function mExportWC(list, total, fit, one){
     // the last frame is held to the very end of the film
     if(lastTs >= 0 && lastTs < Math.round(total * 1e6) - FDUR){ const f = new VideoFrame(cv, {timestamp: Math.round(total * 1e6) - FDUR, duration: FDUR}); ve.encode(f); f.close(); }
     await ve.flush(); if(encErr) throw encErr;
-    muxer.finalize(); window.__wcStat = {frames: nf, expected: Math.round(total * FPS), sec: total};
+    muxer.finalize(); window.__wcStat = Object.assign(st, {frames: nf, expected: Math.round(total * FPS), sec: total, vc0: vc, ac0: ac});
   }finally{ box.remove(); v.removeAttribute("src"); v.load(); try{ ve.close(); }catch(e){} try{ ae.close(); }catch(e){} }
   return new Blob([muxer.target.buffer], {type: "video/mp4"});
 }
