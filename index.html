@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=7.9"></script>
+<script src="ext/logic.js?v=8.0"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -476,8 +476,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {aimHave:"this video is already in the book",tg_toolong:"The text is longer than Telegram allows under a picture (1024)",gbTitle:"📖 New book",gbPh:"What the book is about: the heroes, the story, the age of the children",gbPics:"📎 Pictures",gbGo:"✨ Make the book in Gemini",gbNeed:"Write what the book is about",gbOpening:"Opening Gemini and starting the book…",gbWait:"Gemini is drawing the book ({m} min)…",gbTaking:"The book is ready, taking it with the pictures…",gbDone:"The book is here",gbFail:"Gemini did not make the book. Try again",gbGone:"The Gemini tab was closed",gem_login:"Sign in to Gemini in this Chrome and press again",gem_upload:"Gemini did not take the pictures. Try fewer or smaller pictures",gem_err:"Gemini did not accept the request. Try again",gem_busy:"Gemini is busy with another book in that tab",apScan:"Looking for videos already made in the bot chat",apScanWhy:"so nothing is asked twice",apPending:"Already sent to the bot and still being made: {n}",apAlready:"already sent to the bot recently, waiting for it instead of sending again",apPicsHave:"Pictures are already improved, skipping",apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimNoNew:"no new videos matched the pages",mGetFail:"could not download: {n}",aimStuck:"Could not finish: pages {p} still have no video",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {aimHave:"это видео уже в книге",tg_toolong:"Текст длиннее, чем Telegram разрешает под картинкой (1024)",gbTitle:"📖 Новая книга",gbPh:"О чём книга: герои, сюжет, возраст детей",gbPics:"📎 Картинки",gbGo:"✨ Сделать книгу в Gemini",gbNeed:"Напишите, о чём книга",gbOpening:"Открываю Gemini и запускаю книгу…",gbWait:"Gemini рисует книгу ({m} мин)…",gbTaking:"Книга готова, забираю её с картинками…",gbDone:"Книга здесь",gbFail:"Gemini не сделал книгу. Попробуйте ещё раз",gbGone:"Вкладку Gemini закрыли",gem_login:"Войдите в Gemini в этом Chrome и нажмите ещё раз",gem_upload:"Gemini не принял картинки. Попробуйте меньше картинок",gem_err:"Gemini не принял запрос. Попробуйте ещё раз",gem_busy:"В той вкладке Gemini занят другой книгой",apScan:"Ищу уже готовые видео в чате бота",apScanWhy:"чтобы ничего не заказывать второй раз",apPending:"Уже отправлены боту и ещё делаются: {n}",apAlready:"уже отправлено боту недавно, жду его, а не шлю заново",apPicsHave:"Картинки уже улучшены, пропускаю",apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimNoNew:"новых подходящих видео не нашлось",mGetFail:"не скачалось: {n}",aimStuck:"Не смог доделать: у страниц {p} так и нет видео",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {aimHave:"this video is already in the book",tg_toolong:"The text is longer than Telegram allows under a picture (1024)",gbTitle:"📖 New book",gbPh:"What the book is about: the heroes, the story, the age of the children",gbPics:"📎 Pictures",gbGo:"✨ Make the book in Gemini",gbNeed:"Write what the book is about",gbOpening:"Opening Gemini and starting the book…",gbWait:"Gemini is drawing the book ({m} min)…",gbTaking:"The book is ready, taking it with the pictures…",gbDone:"The book is here",gbFail:"Gemini did not make the book. Try again",gbGone:"The Gemini tab was closed",gem_login:"Sign in to Gemini in this Chrome and press again",gem_upload:"Gemini did not take the pictures. Try fewer or smaller pictures",gem_err:"Gemini did not accept the request. Try again",gem_busy:"Gemini is busy with another book in that tab",apScan:"Looking for videos already made in the bot chat",apScanWhy:"so nothing is asked twice",apPending:"Already sent to the bot and still being made: {n}",apAlready:"already sent to the bot recently, waiting for it instead of sending again",apPicsHave:"Pictures are already improved, skipping",apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimNoNew:"no new videos matched the pages",aimCutNo:"undone: it would cut the narration",mGetFail:"could not download: {n}",aimStuck:"Could not finish pages {p}",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {aimHave:"это видео уже в книге",tg_toolong:"Текст длиннее, чем Telegram разрешает под картинкой (1024)",gbTitle:"📖 Новая книга",gbPh:"О чём книга: герои, сюжет, возраст детей",gbPics:"📎 Картинки",gbGo:"✨ Сделать книгу в Gemini",gbNeed:"Напишите, о чём книга",gbOpening:"Открываю Gemini и запускаю книгу…",gbWait:"Gemini рисует книгу ({m} мин)…",gbTaking:"Книга готова, забираю её с картинками…",gbDone:"Книга здесь",gbFail:"Gemini не сделал книгу. Попробуйте ещё раз",gbGone:"Вкладку Gemini закрыли",gem_login:"Войдите в Gemini в этом Chrome и нажмите ещё раз",gem_upload:"Gemini не принял картинки. Попробуйте меньше картинок",gem_err:"Gemini не принял запрос. Попробуйте ещё раз",gem_busy:"В той вкладке Gemini занят другой книгой",apScan:"Ищу уже готовые видео в чате бота",apScanWhy:"чтобы ничего не заказывать второй раз",apPending:"Уже отправлены боту и ещё делаются: {n}",apAlready:"уже отправлено боту недавно, жду его, а не шлю заново",apPicsHave:"Картинки уже улучшены, пропускаю",apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimNoNew:"новых подходящих видео не нашлось",aimCutNo:"отменил: это обрезало бы озвучку",mGetFail:"не скачалось: {n}",aimStuck:"Не смог доделать страницы {p}",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -728,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "7.9", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "8.0", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
@@ -1596,6 +1596,7 @@ async function aimState(){
     const ls = M.lanes[i] || [];
     lines.push(`PAGE ${i}${M.off[i] ? " (excluded from the film)" : ""}: text "${(cards[i].text || "").slice(0, 300)}"`);
     lines.push(`  new voice: ${M.vo[i] ? "yes, voice " + M.vo[i].voice + ", " + M.vo[i].dur.toFixed(1) + " s" : "no"}; takes: ${(M.takes[i] || []).length}; active lane: ${M.act[i] ?? "none"}`);
+    { const c = pageCheck(i); lines.push(`  length: video ${c.video.toFixed(1)} s, narration ${c.voice.toFixed(1)} s (${c.own ? "the take's own voice" : "new voice"})${c.problem ? " -> PROBLEM: " + c.problem : " -> ok"}`); }
     for(let l = 0; l < ls.length; l++){
       const ln = ls[l]; let s = `  lane ${l}${ln.src ? " (from take " + takeNo(ln.src) + ")" : " (custom)"}, voice offset ${(ln.vo || 0).toFixed(1)} s, pieces:`;
       for(let k = 0; k < ln.segs.length; k++){ const g = ln.segs[k]; s += `\n    piece ${k}: take ${takeNo(g.mid)} ${g.a.toFixed(2)}-${g.b.toFixed(2)} s (${(g.b - g.a).toFixed(1)} s)` + await addImg(shotImg(g)); }
@@ -1607,29 +1608,36 @@ async function aimState(){
   lines.push("\nTakes already in the book come from bot messages: " + (Object.values(M.takes).flat().map(t => t.mid).join(", ") || "none"));
   return {text: lines.join("\n"), imgs};
 }
-const AIM_RULES = `You are the film editor of a short animated children's film made of book pages. Each page has video takes from an AI video generator; takes are cut into pieces at scene changes; a page plays its ACTIVE lane; pieces can be copied between lanes and pages.
-Your job: finish the montage the way the person started it. If the person already did something (re-voiced some pages, picked lanes, removed pieces, excluded pages), continue the same way on the other pages. If nothing was started, do the whole montage yourself.
-Good montage: every page has an active lane with pieces that show its own text; drop broken, frozen, duplicated or off-story pieces (look at the images); keep the story order; each page roughly 4-12 s; no repeated identical pieces in the same lane.
-If any page already has a new voice, give the same voice to every other included page ("voice"); place the voice so it starts with the action ("voshift").
-A page with no video at all: ask for a take ("take", at most once per page). Ask for a new take of a page also when all its pieces are clearly bad (at most once).
-Actions (JSON objects, field "why" is a short reason in Russian for the person, field "what" a short description in Russian of the action):
+const AIM_RULES = `You are the film editor of a short animated children's film made of book pages. Think like an editor: the NARRATION is the backbone of every page, the picture serves it.
+How the material is made: every take is a ~15 s video from an AI generator with the narrator's voice for that page already inside it, running through the whole take. The takes are split into pieces at shot changes only for convenience: the pieces of one take belong together.
+Rules, in this order:
+1. Never cut the narration. For a page that plays the take's own voice, keep the whole take: all its pieces, in order, untrimmed. Cutting or removing a piece cuts the narrator mid-sentence.
+2. A page with a new voice ("new voice: yes") must have at least as much video as the voice (the "length" line shows both). Never make a page's video shorter than its narration.
+3. If a page needs MORE video than it has (new voice longer than the take, or a piece is broken), do not squeeze it: use another take of the same page, or ask the bot for one more take of that page ("take"), and put it after the first one.
+4. Pieces may go to another page only as extra picture under that page's own narration, never instead of it, and only when that page's narration still has enough video.
+5. Choose the best take when a page has several (active lane). A broken, frozen or off-story take: ask for a new take of the page instead of patching it with pieces.
+6. A page with no video: take a matching BOT [video] from the chat ("grab" by msg id, or "collect"); if there is none, ask for a take; exclude a page only when it has no text, or the person says so.
+7. Re-voice pages ("voice") only if the person already gave some pages a new voice; then give every included page the same voice and make sure the video covers it.
+8. If a page shows "PROBLEM", fix it first. A lane of a take that was cut can be restored whole with "restore".
+9. Read the TELEGRAM BOT CHAT: see what the bot answered (finished videos, errors, queue, limits) and act on it. If the bot refused or reports a limit, do not ask it again now; say so.
+Actions (JSON objects; field "why" is a short reason in Russian for the person, field "what" a short description in Russian of the action):
 {"do":"active","page":P,"lane":L}
+{"do":"restore","page":P,"lane":L}  puts the whole take back into the lane
 {"do":"newlane","page":P}
 {"do":"copy","from":[P,L,K],"to":[P,L,POS]}  copies piece K to position POS
 {"do":"move","page":P,"lane":L,"from":K,"to":POS}  reorders inside a lane
 {"do":"remove","page":P,"lane":L,"piece":K}
-{"do":"trim","page":P,"lane":L,"piece":K,"start":S,"end":E}  new start/end in seconds of the take
+{"do":"trim","page":P,"lane":L,"piece":K,"start":S,"end":E}
 {"do":"exclude","page":P} / {"do":"include","page":P}
 {"do":"voice","page":P}  re-voice the page text with the voice already used
 {"do":"voshift","page":P,"lane":L,"sec":S}
-{"do":"take","page":P}  generate one more take of the page in the bot (costs the daily limit)
-{"do":"grab","msg":ID,"page":P}  take a video the bot already made (a BOT [video] message in the chat that is not in the book yet) as a take of page P; match it to the page by order and by what was sent before it
-{"do":"collect"}  take all new videos from the bot chat that match the pages automatically
-Look at the TELEGRAM BOT CHAT before asking for new takes: if the videos are already there, take them ("collect" or "grab") instead of asking again; if the bot said it is overloaded or its queue is full, do not ask it for anything now.
+{"do":"take","page":P}  generate one more take of the page in the bot
+{"do":"grab","msg":ID,"page":P}  take a video the bot already made (a BOT [video] message not in the book yet) as a take of page P
+{"do":"collect"}  take all new videos from the bot chat that match the pages
+An action that would cut a page's narration is refused and undone automatically.
 The person can talk to you while you work: follow their latest comments over everything else, and answer questions in "say" (Russian, short).
-If the bot refused a take (queue, limit, "нельзя"), do NOT ask for takes again; work with what is there and say so.
-Indexes refer to the state BEFORE your actions; list actions in the order to do them, remember earlier actions shift piece indexes (prefer removing from the end of a lane first).
-Reply with JSON only: {"say":"optional short reply to the person in Russian","actions":[...]}. If nothing needs doing, give an empty actions list.`;
+Indexes refer to the state BEFORE your actions; list actions in the order to do them (earlier actions shift piece indexes).
+Reply with JSON only: {"say":"short reply to the person in Russian: what you see and what you will do","actions":[...]}. If nothing needs doing, give an empty actions list.`;
 async function aimPlan(extra){
   const st = await aimState();
   const hist = AIM.log.filter(e => e.what !== tx("aimThink")).slice(-40).map(e => (e.who === "me" ? "PERSON: " : e.who === "ai" ? "YOU SAID: " : e.undone ? "UNDONE BY THE PERSON: " : "") + e.what + (e.why ? " (" + e.why + ")" : "")).join("\n");
@@ -1659,8 +1667,12 @@ async function aimDo(a){
   const P = a.page, ls = M.lanes[P] || [];
   const what = a.what || a.do, why = a.why || "";
   const before = snap(); let ok = true;
+  // the page this action changes: its narration must not get cut by it
+  const GP = a.do === "copy" ? (a.to || [])[0] : P, guard = ["remove", "trim", "copy", "move", "active", "voshift"].includes(a.do) && cards[GP];
+  const prob0 = guard ? pageCheck(GP).problem : "";
   switch(a.do){
     case "active": if(!ls[a.lane]) { ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(700); M.act[P] = a.lane; break;
+    case "restore": { const l = ls[a.lane], t = l && l.src && takeOf(l.src); if(!t){ ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(700); l.segs = (M.shots[l.src] || [{a: 0, b: t.dur || 0}]).map(g => ({mid: l.src, a: g.a, b: g.b})); break; }
     case "newlane": (M.lanes[P] = ls).push({src: null, segs: []}); if(M.act[P] == null) M.act[P] = ls.length - 1; break;
     case "copy": { const [fp, fl, fk] = a.from || [], [tp, tl, pos] = a.to || []; const s = M.lanes[fp] && M.lanes[fp][fl] && M.lanes[fp][fl].segs[fk]; const d = M.lanes[tp] && M.lanes[tp][tl];
       if(!s || !d){ ok = false; break; } aimFlash(pieceSel(fp, fl, fk)); await aimSleep(800); d.segs.splice(Math.min(pos ?? d.segs.length, d.segs.length), 0, {...s}); break; }
@@ -1690,11 +1702,24 @@ async function aimDo(a){
     default: ok = false;
   }
   if(!ok){ AIM.fails.push(JSON.stringify(a).slice(0, 200) + ": invalid (wrong page/lane/piece index or unknown action)"); aimSay("⚠ " + what, tx("aimSkip")); return false; }
+  if(guard){ const prob1 = pageCheck(GP).problem; if(prob1 && !prob0){ restore(before); mRender(); AIM.fails.push(what + ": refused and undone, page " + GP + ": " + prob1); aimSay("⛔ " + what, tx("aimCutNo")); return false; } }
   mSave(); mRender();
   AIM.log.push({what: "✓ " + what, why, before, after: snap()}); aimRender(); return true;
 }
 // what is still missing: included pages without a single piece in their active lane
 function aimMissing(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i]) continue; const l = (M.lanes[i] || [])[M.act[i]]; if(!l || !l.segs.length) r.push(i); } return r; }
+// the narration decides the length of a page: the new voice (with its offset), or the take's own voice, which runs through the whole take
+function pageCheck(i){
+  const l = (M.lanes[i] || [])[M.act[i]]; if(!l) return {video: 0, voice: 0, own: false, problem: "no video"};
+  const video = laneLen(l), vo = M.vo[i];
+  if(vo){ const voice = (l.vo || 0) + (vo.dur || 0); return {video, voice, own: false, problem: video + .3 < voice ? "video " + video.toFixed(1) + " s is shorter than the new voice " + voice.toFixed(1) + " s (the end of the narration would be lost): add video, do not cut" : ""}; }
+  // no new voice: the take speaks for itself, cutting it cuts the narrator mid-sentence
+  const mine = new Set((M.takes[i] || []).map(t => t.mid)), mids = [...new Set(l.segs.map(g => g.mid))].filter(m => mine.has(m));
+  const full = mids.reduce((a, m) => a + ((takeOf(m) || {}).dur || 0), 0), kept = l.segs.filter(g => mine.has(g.mid)).reduce((a, g) => a + g.b - g.a, 0);
+  if(!mids.length) return {video, voice: 0, own: true, problem: "this page plays only pieces of other pages: their narration belongs to other pages. Use this page's own take, or give it a new voice"};
+  return {video, voice: full, own: true, problem: kept + .5 < full ? "the take's own narration is cut: " + kept.toFixed(1) + " s of " + full.toFixed(1) + " s left. Restore the whole take (\"restore\") or give the page a new voice first" : ""};
+}
+function aimProblems(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i]) continue; const c = pageCheck(i); if(c.problem) r.push({i, text: "page " + i + ": " + c.problem}); } return r; }
 async function aimRun(){
   if(AIM.on) return; AIM.on = true; AIM.paused = false; AIM.takes = AIM.takes || new Set(); AIM.fails = []; AIM.note = false; aimRender();
   let stuck = 0;
@@ -1705,6 +1730,7 @@ async function aimRun(){
       AIM.log.push({what: tx("aimThink"), why: ""}); aimRender();
       const miss0 = aimMissing(), fails = AIM.fails.splice(0);
       const plan = await aimPlan((round ? "Follow-up round: new takes or new comments may have arrived; finish what is left." : "") +
+        (aimProblems().length ? "\nPAGES WITH A NARRATION PROBLEM (fix first): " + aimProblems().map(p => p.text).join("; ") : "") +
         (miss0.length ? "\nPAGES STILL WITHOUT ANY VIDEO IN THEIR ACTIVE LANE: " + miss0.join(", ") + ". Fix them first: grab a matching BOT [video] from the chat by its msg id, or copy a fitting piece, or ask for a take, or exclude the page if nothing can be done." : "") +
         (fails.length ? "\nYOUR LAST ACTIONS THAT DID NOT WORK (do not repeat them the same way):\n" + fails.join("\n") : ""));
       AIM.log.pop(); aimRender();
@@ -1713,9 +1739,10 @@ async function aimRun(){
       for(const a of plan.actions){ if(AIM.note) break; await aimSleep(500); if(await aimDo(a)) done++; }
       if(AIM.note) continue;
       if(!AIM.takes.size){
-        const miss = aimMissing();
-        if(!miss.length && !AIM.fails.length){ aimSay(tx("aimDone"), ""); break; }
-        if(!done){ stuck++; if(stuck >= 2){ aimSay("⚠ " + tx("aimStuck", {p: miss.map(i => i + 1).join(", ") || "-"}), AIM.fails.slice(-3).join("; ").slice(0, 300)); break; } }
+        const miss = aimMissing(), probs = aimProblems();
+        if(!miss.length && !probs.length && !AIM.fails.length){ aimSay(tx("aimDone"), ""); break; }
+        if(!miss.length && probs.length) AIM.fails.push(...probs.map(p => "still a problem on " + p.text));
+        if(!done){ stuck++; if(stuck >= 2){ aimSay("⚠ " + tx("aimStuck", {p: (miss.length ? miss : aimProblems().map(x => x.i)).map(i => i + 1).join(", ") || "-"}), AIM.fails.slice(-3).join("; ").slice(0, 300)); break; } }
         else stuck = 0;
         continue;
       }
@@ -1748,6 +1775,49 @@ $("#aimStop").onclick = () => { AIM.on = false; AIM.paused = false; if(AP.on){ A
 const AP = {on: false};
 const apSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms){ if(!AP.on) throw "stop"; await new Promise(r => setTimeout(r, 300)); } };
 // at every fork the AI looks at the situation and decides, and says why; the person's comments count first
+// The bot is watched by the AI, not by a script: every new message in its chat is read and the AI decides what it means and what to do
+async function botWatch(o){
+  try{ $("#aimBox").hidden = false; }catch(e){}
+  const t0 = Date.now(); let before = o.before || 0, sends = 1, lastSig = "", lastAsk = 0, firstBefore = before;
+  const said = () => AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
+  while(Date.now() - t0 < (o.maxMin || 15) * 60000){
+    await new Promise(r => setTimeout(r, 12000));
+    const r = await mediaAsk({op: "feed", n: 40}); if(r.status !== "ok") continue;
+    const items = r.items.filter(m => m.id > firstBefore);
+    const sig = items.map(m => m.id + m.kind + (m.dur || "") + (m.text || "").length).join("|");
+    // nothing new in the chat: ask the AI again only every 3 minutes
+    if(sig === lastSig && Date.now() - lastAsk < 180000) continue;
+    lastSig = sig; lastAsk = Date.now();
+    let d = {};
+    try{
+      const ans = await callApi(`You watch a Telegram bot that makes media on request, and decide what to do from what the bot actually wrote. Read every message.
+GOAL: ${o.goal}
+WE SENT (${sends} time(s), last ${Math.round((Date.now() - t0) / 60000)} min ago at most): ${String(o.sent).slice(0, 700)}
+BOT CHAT SINCE OUR FIRST REQUEST (oldest first):
+${items.map(m => `msg ${m.id} ${m.me ? "WE" : "BOT"}: ${m.kind !== "text" ? "[" + m.kind + (m.dur ? " " + m.dur : "") + "] " : ""}${m.text || ""}${m.buttons && m.buttons.length ? " {buttons: " + m.buttons.join(" | ") + "}" : ""}`).join("\n") || "(nothing yet)"}
+${said() ? "THE PERSON SAID (follow it):\n" + said() + "\n" : ""}
+Decide:
+- "take": the finished result of the goal is there (give its msg id; it must be a ${o.kind} message from the BOT after our latest request)
+- "wait": the bot is still working (progress, queue position, "generating") or has not answered yet
+- "resend": the bot reported an error that a new try can fix (overload, timeout, "try again"); you may change the command to avoid the error the bot named (shorter, simpler, without the part it rejected); the command must start with ${o.cmd}
+- "give_up": an error a new try will not fix (limit reached, no subscription, forbidden content that cannot be avoided), or ${o.maxSends || 3} tries already failed
+Never resend while the bot is still working on our request.
+Reply with JSON only: {"do":"take|wait|resend|give_up","msg":0,"command":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
+      const m = ans.match(/\{[\s\S]*\}/); d = m ? JSON.parse(m[0]) : {};
+    }catch(e){ continue; }
+    if(d.thought) aimSay("💭 " + d.thought, "");
+    if(d.do === "take" && d.msg) return {mid: +d.msg};
+    if(d.do === "give_up") return {why: d.thought || "give up"};
+    if(d.do === "resend"){
+      if(sends >= (o.maxSends || 3)) return {why: d.thought || "too many tries"};
+      const cmd = (d.command && d.command.trim().startsWith(o.cmd)) ? d.command.trim() : o.sent;
+      const st = await o.send(cmd); sends++; lastSig = ""; 
+      if(st.status !== "sent") return {why: tx("tg_" + st.status) || tx("tg_err")};
+      o.sent = cmd;
+    }
+  }
+  return {why: tx("mMusicFail")};
+}
 async function apThink(situation, options){
   const said = AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
   try{
@@ -1981,19 +2051,17 @@ async function mMusic(){
     const st = await mediaAsk({text: prompt.slice(0, 4000)});
     if(st.status !== "sent"){ mMsg(tx("tg_" + st.status) || tx("tg_err")); return; }
     mMsg(tx("mMusicSent"));
-    const t0 = Date.now();
-    while(Date.now() - t0 < 10 * 60000){
-      await new Promise(r => setTimeout(r, 15000));
-      const r = await mediaAsk({op: "list", after: st.before || 0});
-      const it = r.status === "ok" && r.items.find(x => x.kind === "audio");
-      if(it){
-        const g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok") break;
+    const w = await botWatch({goal: "get the instrumental music track for the film (an audio message from the bot)", kind: "audio", cmd: "/song", sent: prompt, before: st.before || 0, maxMin: 15, maxSends: 3, send: t => mediaAsk({text: t.slice(0, 4000)})});
+    if(w.mid){
+      const it = {id: w.mid};
+      {
+        let g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok") g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok"){ mMsg(tx("mGetFail", {n: 1})); return; }
         const blob = await dataToBlob(g.data); M.music = {mid: it.id, blob, url: URL.createObjectURL(blob)};
         if(curBookId) try{ await dbDo("readwrite", st2 => st2.put({key: curBookId + "|" + it.id, bookId: curBookId, blob}), "media"); }catch(e){}
         mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return;
       }
     }
-    mMsg(tx("mMusicFail"));
+    mMsg(tx("mMusicFail") + (w.why ? ": " + w.why : "")); aimSay("⚠ " + tx("mMusicFail"), w.why || "");
   }finally{ b.classList.remove("busy"); b.disabled = false; }
 }
 $("#mMusic").onclick = mMusic;

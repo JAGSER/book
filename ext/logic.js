@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "7.9";
+SB.ver = "8.0";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -186,7 +186,8 @@ async function tgFeed(n){
     const dur = m.querySelector(".message-media-duration");
     return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
       dur: dur ? dur.innerText.trim() : "", quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
-      text: ((m.querySelector(".text-content") || {}).innerText || "").replace(/\s*\d\d:\d\d\s*$/, "").slice(0, 160).replace(/\n/g, " ")};
+      text: ((m.querySelector(".text-content") || {}).innerText || "").replace(/\s*\d\d:\d\d\s*$/, "").slice(0, 700).replace(/\n/g, " "),
+      buttons: [...m.querySelectorAll(".InlineButtons button, .inline-button, .Button.bot-button")].map(b => b.innerText.trim()).filter(Boolean).slice(0, 12)};
   })};
 }
 async function tgMedia(op, after, id){
@@ -387,7 +388,8 @@ const run0 = (fn, args, where) => SB.call(Object.assign({op: "run", code: fn.toS
 // when the Wi-Fi drops, the Telegram tab shows Chrome's error page and nothing can run there: open Telegram again in a new tab and go on
 async function run(fn, args, where){
   let r = await run0(fn, args, where);
-  if(!r.ok && r.err === "exec" && /error page/i.test(r.msg || "") && where && where.find === TG_FIND){
+  // a message is never sent twice: only reading and downloading are tried again
+  if(!r.ok && r.err === "exec" && /error page/i.test(r.msg || "") && where && where.find === TG_FIND && fn !== tgSend && fn !== tgPick){
     const g = await SB.call({op: "get", keys: ["sbTgAcc"]}); const acc = (g.data && g.data.sbTgAcc) || "1";
     for(let k = 0; k < 3; k++){
       await SB.call({op: "run", code: "async () => { for(let i = 0; i < 40 && !document.querySelector('.chat-list, #LeftColumn'); i++) await new Promise(r => setTimeout(r, 500)); return 1; }", args: [], open: TG + (acc !== "1" ? "?account=" + acc : "")}, 60000).catch(() => {});
