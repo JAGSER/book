@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "11.1";
+SB.ver = "11.2";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -178,7 +178,7 @@ async function tgOpen(chat){
   window.__sbBotHash = location.hash;
   return {status: "ok", title: title()};
 }
-async function tgFeed(n){
+async function tgFeed(n, shown){
   // the latest messages are at the bottom: get there first (an earlier scan may have left the chat scrolled up)
   const list = document.querySelector(".MessageList");
   // Telegram shows "Go to bottom" while older messages are on screen (a scan may have left them there): then it is pressed and the newest are waited for;
@@ -187,10 +187,10 @@ async function tgFeed(n){
   const down = () => [...document.querySelectorAll("button[aria-label]")].find(b => /go to bottom|вниз/i.test(b.getAttribute("aria-label")) && b.parentElement && getComputedStyle(b.parentElement).opacity !== "0");
   const press = b => ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0})));
   // in a tab that is not on screen Telegram draws nothing new: the site asks again with the tab shown
-  if(down() && document.hidden) return {status: "ok", notLatest: true, items: []};
-  for(let k = 0; k < 12 && list && down(); k++){ press(down()); for(let t = 0; t < 8 && down(); t++) await new Promise(r => setTimeout(r, 250)); }
-  for(let k = 0; k < 30 && list && !atEnd(); k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd() && !down()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5 && !down()) break; }
-  return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
+  const later = !!down() && document.hidden && !shown;
+  for(let k = 0; k < 12 && list && down() && !later; k++){ press(down()); for(let t = 0; t < 8 && down(); t++) await new Promise(r => setTimeout(r, 250)); }
+  for(let k = 0; k < 30 && list && !atEnd() && !later; k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd() && !down()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5 && !down()) break; }
+  return {status: "ok", notLatest: later || !!down(), items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
     const dur = m.querySelector(".message-media-duration");
     return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
       dur: dur ? dur.innerText.trim() : "", time: ((m.querySelector(".message-time") || {}).innerText || "").trim().slice(0, 5), quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
@@ -503,8 +503,8 @@ async function media(msg){
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
   // a reading of the chat normally stays in the background; "show" puts Telegram on screen for a moment (it draws brand-new messages only when shown)
-  let r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], msg.show ? {find: tgFind(), show: true, settle: 300} : tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
-  if(msg.op === "feed" && !msg.show && r.ok && r.result && r.result.notLatest){ r = await run(tgFeed, [msg.n || 25], {find: tgFind(), show: true, settle: 300}); await back(); }
+  let r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25, !!msg.show], msg.show ? {find: tgFind(), show: true, settle: 300} : tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
+  if(msg.op === "feed" && !msg.show && r.ok && r.result && r.result.notLatest){ r = await run(tgFeed, [msg.n || 25, true], {find: tgFind(), show: true, settle: 800}); await back(); }
   if(msg.op !== "feed" || msg.show) await back();
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
