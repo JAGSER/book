@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "9.1";
+SB.ver = "9.3";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -396,8 +396,8 @@ const run0 = (fn, args, where) => SB.call(Object.assign({op: "run", code: fn.toS
 async function run(fn, args, where){
   let r = await run0(fn, args, where);
   // a message is never sent twice: only reading and downloading are tried again
-  if(!r.ok && r.err === "exec" && /error page/i.test(r.msg || "") && where && where.find === TG_FIND && fn !== tgSend && fn !== tgPick){
-    const g = await SB.call({op: "get", keys: ["sbTgAcc"]}); const acc = (g.data && g.data.sbTgAcc) || "1";
+  if(!r.ok && r.err === "exec" && /error page/i.test(r.msg || "") && where && /web\.telegram\.org/.test(where.find || "") && fn !== tgSend && fn !== tgPick){
+    const acc = await tgAccLoad();
     for(let k = 0; k < 3; k++){
       await SB.call({op: "run", code: "async () => { for(let i = 0; i < 40 && !document.querySelector('.chat-list, #LeftColumn'); i++) await new Promise(r => setTimeout(r, 500)); return 1; }", args: [], open: TG + (acc !== "1" ? "?account=" + acc : "")}, 60000).catch(() => {});
       r = await run0(fn, args, where);
@@ -407,7 +407,14 @@ async function run(fn, args, where){
   }
   return r;
 }
-const tgTab = {find: TG_FIND};
+// the bot is used in one Telegram account (the one with the subscription, e.g. Amanda's account=3): only that account's tab is ever used,
+// never another Telegram tab that happens to be open (another account, another chat)
+let TG_ACC = "1";
+const tgFind = () => TG_ACC !== "1" ? TG + "?account=" + TG_ACC + "*" : TG_FIND;
+// the bot account is fixed (sbBotAcc, Amanda's account=3 by default): the last Telegram tab the person looked at does not change it
+const BOT_ACC_DEFAULT = "3";
+const tgAccLoad = async () => { const g = await SB.call({op: "get", keys: ["sbBotAcc"]}); TG_ACC = String((g.data && g.data.sbBotAcc) || BOT_ACC_DEFAULT); return TG_ACC; };
+const tgTab = {get find(){ return tgFind(); }};
 // shell problems turn into the statuses the page already knows (+ us_off / us_old: the user scripts switch)
 const bad = r => /^us_/.test(r.err) ? r.err : r.err === "dead" ? "dead" : null;
 SB.state = () => SB.call({op: "state"}, 5000);
@@ -437,14 +444,14 @@ async function runTg(fn, args, opts){
   return r;
 }
 async function send(msg){
-  const g = await SB.call({op: "get", keys: ["sbSettings", "sbTgAcc"]});
+  const g = await SB.call({op: "get", keys: ["sbSettings"]});
   const sbSettings = (g.data && g.data.sbSettings) || {};
-  // a new Telegram tab opens in the account that was used last (the extension notes it, e.g. Amanda's account=3)
-  const acc = (g.data && g.data.sbTgAcc) || "1";
+  // always the bot account's tab (opened in that account if there is none)
+  const acc = await tgAccLoad();
   const openTg = TG + (acc !== "1" ? "?account=" + acc : "");
   const autoSend = msg.force || sbSettings.tgAuto !== false;
   // reuses an open Telegram tab and brings it to the front, opens one if there is none
-  const r = await runTg(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: TG_FIND, open: openTg, show: true});
+  const r = await runTg(tgSend, [msg.img || "", msg.text || "", autoSend, BOT], {find: tgFind(), open: openTg, show: true});
   if(r.ok) return r.result || {status: "err"};
   return {status: bad(r) || "err"};
 }
@@ -458,6 +465,7 @@ async function musicModel(model){
 }
 async function poll(msg){
   // Telegram draws new messages only while its tab is on screen: keep it in front for the whole wait
+  await tgAccLoad();
   const pk = await run(gridPeek, [msg.after || 0], Object.assign({show: true, settle: 1500}, tgTab));
   if(!pk.ok) return {status: bad(pk) || (pk.err === "notab" ? "login" : "wait")};
   const peek = pk.result;
@@ -471,12 +479,12 @@ async function poll(msg){
 }
 async function media(msg){
   // no Telegram tab yet: open one in the account used last (reading the bot must never fail just because the tab was closed)
-  const g = await SB.call({op: "get", keys: ["sbTgAcc"]}); const acc = (g.data && g.data.sbTgAcc) || "1";
-  const op = await runTg(tgOpen, [BOT], {find: TG_FIND, open: TG + (acc !== "1" ? "?account=" + acc : "")});
+  const acc = await tgAccLoad();
+  const op = await runTg(tgOpen, [BOT], {find: tgFind(), open: TG + (acc !== "1" ? "?account=" + acc : "")});
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
-  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], {find: TG_FIND, show: true, settle: 300});
+  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], {find: tgFind(), show: true, settle: 300});
   if(msg.op !== "feed") await back();
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
