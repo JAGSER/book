@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=8.2"></script>
+<script src="ext/logic.js?v=8.3"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -728,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "8.2", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "8.3", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
@@ -1598,7 +1598,7 @@ async function aimState(){
     lines.push(`  new voice: ${M.vo[i] ? "yes, voice " + M.vo[i].voice + ", " + M.vo[i].dur.toFixed(1) + " s" : "no"}; takes: ${(M.takes[i] || []).length}; active lane: ${M.act[i] ?? "none"}`);
     { const c = pageCheck(i); lines.push(`  length: video ${c.video.toFixed(1)} s, narration ${c.voice.toFixed(1)} s (${c.own ? "the take's own voice" : "new voice"})${c.problem ? " -> PROBLEM: " + c.problem : " -> ok"}`); }
     for(let l = 0; l < ls.length; l++){
-      const ln = ls[l]; let s = `  lane ${l}${ln.src ? " (from take " + takeNo(ln.src) + ")" : " (custom)"}, voice offset ${(ln.vo || 0).toFixed(1)} s, pieces:`;
+      const ln = ls[l], tk = ln.src && takeOf(ln.src); let s = `  lane ${l}${ln.src ? " (from take " + takeNo(ln.src) + ", the whole take is " + ((tk && tk.dur) || 0).toFixed(1) + " s, this lane uses " + laneLen(ln).toFixed(1) + " s" + (tk && laneLen(ln) + .5 < tk.dur ? ": it was cut, \"restore\" brings the whole take back" : "") + ")" : " (custom)"}, voice offset ${(ln.vo || 0).toFixed(1)} s, pieces:`;
       for(let k = 0; k < ln.segs.length; k++){ const g = ln.segs[k]; s += `\n    piece ${k}: take ${takeNo(g.mid)} ${g.a.toFixed(2)}-${g.b.toFixed(2)} s (${(g.b - g.a).toFixed(1)} s)` + await addImg(shotImg(g)); }
       lines.push(s);
     }
