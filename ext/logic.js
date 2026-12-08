@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "9.0";
+SB.ver = "9.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -253,9 +253,16 @@ async function tgMedia(op, after, id){
       document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
     }
   }else{
-    const b = m.querySelector(".Audio .toggle-play, .Audio button, .Audio .Button"); if(b) b.click();
-    for(let t = 0; t < 10000 && !src; t += 250){ const a = [...document.querySelectorAll("audio")].find(a => a.src && /progressive|blob:/.test(a.src)); if(a){ src = a.src; a.pause(); } else await sleep2(250); }
-    const b2 = m.querySelector(".Audio .toggle-play, .Audio button, .Audio .Button"); if(b2) b2.click();
+    // Telegram plays audio through an element that is not in the page: catch it when it starts playing
+    const P = HTMLMediaElement.prototype, orig = P.play; let el = null;
+    P.play = function(){ if(!el && /progressive|blob:/.test(this.currentSrc || this.src || "")) el = this; return orig.apply(this, arguments); };
+    try{
+      const b = m.querySelector(".Audio .toggle-play, .Audio button, .Audio .Button"); if(b) b.click();
+      for(let t = 0; t < 10000 && !src; t += 250){
+        const a = el || [...document.querySelectorAll("audio")].find(a => a.src && /progressive|blob:/.test(a.src));
+        if(a){ src = a.currentSrc || a.src; a.pause(); } else await sleep2(250);
+      }
+    }finally{ P.play = orig; }
   }
   if(!src) return {status: "nofile"};
   // Telegram streams files in pieces; ask for every piece and glue them together
