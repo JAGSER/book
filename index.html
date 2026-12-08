@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=9.5"></script>
+<script src="ext/logic.js?v=9.6"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "9.5", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "9.6", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -1683,10 +1683,12 @@ async function makeStill(i, sec, append){
   draw(0);
   const rec = new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]), {mimeType: mime, videoBitsPerSecond: 4e6});
   const ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data); const done = new Promise(ok => rec.onstop = ok);
-  try{ await ac.resume(); }catch(e){}
+  // resume() never settles when the browser holds the sound back (no click on the page yet): it is not waited for
+  await Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 1000))]);
   rec.start(250); const t0 = performance.now();
   await new Promise(ok => { const iv = setInterval(() => { const p = (performance.now() - t0) / 1000 / (sec + .3); draw(Math.min(1, p)); if(p >= 1){ clearInterval(iv); ok(); } }, 40); });
-  rec.stop(); await done; try{ osc.stop(); ac.close(); }catch(e){}
+  rec.stop(); await Promise.race([done, new Promise(r => setTimeout(r, 5000))]); try{ osc.stop(); ac.close(); }catch(e){}
+  if(!ch.length) throw new Error(tx("mExpFail", {t: "MediaRecorder"}));
   const blob = new Blob(ch, {type: mime || "video/webm"}), mid = "still" + i + "_" + Date.now(), url = URL.createObjectURL(blob);
   (M.takes[i] = M.takes[i] || []).push({mid, dur: sec, blob, url, still: true});
   const th = document.createElement("canvas"); th.width = 54; th.height = 96; th.getContext("2d").drawImage(cv, 0, 0, 54, 96);
@@ -1798,6 +1800,8 @@ async function aimState(feed){
   lines.push("\nJOBS (newest last):\n" + (PR.jobs.slice(-25).map(j => `job ${j.id} ${j.kind}${j.page != null ? " page " + j.page : ""}: ${j.status}, started ${age(j.since)} min ago${j.before ? ", bot messages after msg " + j.before + " answer it" : ""}${j.note ? " - " + j.note : ""}${j.verdict ? " (your last reading: " + j.verdict + ")" : ""}`).join("\n") || "none"));
   if(DRY.on) lines.push("\nTEST MODE: nothing is really sent to the bot. A send ends at once with status \"dry\" (not sent). Never wait for a dry job: go on without it.");
   if(PR.noBot) lines.push("\nMONTAGE ONLY: do not use the bot (no take, music, pictures); work with what is in the book.");
+  if(PR.chatVids) lines.push("\nBOT VIDEOS FOUND BY THE LAST SCAN OF THE CHAT (msg id, length, the page its command matches, in the book or not):\n" + (PR.chatVids.map(v => `msg ${v.id} ${v.dur || "?"} page ${v.page >= 0 ? v.page : "unknown"} ${v.inBook ? "in the book" : "NOT in the book"}`).join("\n") || "none"));
+  else lines.push("\nThe bot chat was not scanned for this book's videos yet in this run (a scan job starts when a page lacks video).");
   if(feed && feed.text) lines.push("\nTELEGRAM BOT CHAT (latest messages, oldest first; WE = our messages):\n" + feed.text);
   else if(feed && feed.err) lines.push("\nTELEGRAM BOT CHAT: could not be read (" + feed.err + ")");
   return {text: lines.join("\n"), imgs};
@@ -1812,7 +1816,8 @@ RULES
 5. Nothing extra: no takes, inserts from other pages or effects "just because". A "take" needs a concrete reason (the page has no usable video, or the take is broken/off-story) and a description of what the new video should show. Never order a second take for a page that already has a usable one unless the person asks.
 6. Do not wait blindly. A job sent to the bot is in progress only if the chat shows it is (it answered with progress/queue, or it is plainly still within its normal time, a few minutes). For every bot job in progress give your reading in "jobs": "working" (the chat shows it is being made), "lost" (the bot said nothing about it for too long or the message is gone), "failed" (the bot answered with an error/limit). If the bot reports an error, limit or full queue, act on it: send again later, choose another route, or go on without it; never send the same thing into a full queue.
 7. Do everything that does not depend on the bot right away and in parallel: montage, voice, fitting the music. Music is made for the final film length; it is fitted to the film automatically (trimmed with a fade or extended) and its level is set under the narration automatically; you can change how far under the voice it sits ("musiclevel", default -18 dB, keep it between -24 and -12).
-8. Pictures: improve them only if they were not improved yet and the person runs the whole job; never redo improved pictures.
+8. Voice: if most pages have a new voice, give every other page with text the same voice ("voice"), so the narrator does not change.
+8b. Pictures: improve them only if they were not improved yet and the person runs the whole job; never redo improved pictures.
 9. The person's comments come first: follow them and answer in "thought".
 10. Bot replies you will see: "Слишком много запросов. В очереди уже N запроса" (queue full: send nothing more now), "Генератор перегружен" (overloaded: try later), "Закончился лимит: <model> ... через ~N мин" (limit: no takes until then), "Модель вернула ошибку" / "Модель временно недоступна" (error: try again later or another model), "Технические трудности ... переключаюсь" (fallback model: its "[assistant sent an audio file]" is only text, not a file), "Ваше видео всё ещё генерируется" (in progress), "Проверьте параметры видео" (a confirmation: our message was not a command).
 ACTIONS (each has "what": a short description in Russian for the person and "why": a short reason in Russian)
@@ -1986,6 +1991,9 @@ async function prWait(cap, reason){
 }
 // at the end the code itself checks every page: text pages in the film, video not shorter than narration, music as long as the film
 async function prFinish(){
+  if(AIM.note) return true;
+  // a page without video: the bot chat is scanned for its video before anything else
+  if(aimMissing().length && !PR.collected && !PR.noBot){ prCollect(); return true; }
   let changed = false;
   for(let i = 0; i < cards.length; i++){
     if(!pageText(i)) continue;
@@ -2015,6 +2023,11 @@ async function prFinish(){
   if(M.music) await mFitMusic();
   if(changed){ mSave(); mRender(); }
   return changed;
+}
+// the whole bot chat of this book is scanned for videos (in the background; Telegram requests go one after another)
+function prCollect(label){
+  if(prBusy("collect")) return null;
+  return prJob("collect", null, label || tx("apScan"), async () => { const n0 = Object.values(M.takes).flat().length; await mCollect(); PR.collected = true; prResolve(); const n = Object.values(M.takes).flat().length; return {status: "done", note: tx("mFound", {n, k: n - n0})}; });
 }
 function prStartMusic(){
   if(prBusy("music")) return null;
@@ -2050,14 +2063,15 @@ async function prDo(a){
       return true; }
     case "collect":
       if(PR.noBot || prBusy("collect")) return false;
-      prJob("collect", null, tx("apScan"), async () => { const n0 = Object.values(M.takes).flat().length; await mCollect(); prResolve(); const got = Object.values(M.takes).flat().length - n0; return {status: "done", note: tx("mFound", {n: Object.values(M.takes).flat().length, k: got})}; });
-      return true;
+      prCollect(); return true;
     case "grab":
       if(PR.noBot) return false;
       prJob("collect", P, what, async () => { const ok = await aimDo(a); prResolve(); return ok ? {status: "done"} : {status: "failed", note: AIM.fails[AIM.fails.length - 1] || ""}; });
       return true;
     case "still":
       if(!cards[P] || prBusy("still", P)) return false;
+      if(!PR.collected && !PR.noBot){ AIM.fails.push(what + ": first the bot chat is scanned for this page's video (a collect job is started)"); prCollect(); return false; }
+      if(prBusy("take", P)){ AIM.fails.push(what + ": a take for this page is still in progress"); return false; }
       prJob("still", P, tx("prStillJ", {p: sceneName(P)}), async () => { const c = pageCheck(P); const len = Math.max(1, c.video ? c.voice - c.video + .4 : (c.voice || 12) + .4); await makeStill(P, +len.toFixed(2), !!c.video); return {status: "done"}; });
       aimSay("🖼 " + what, why || tx("prStillWhy")); return true;
     case "music":
@@ -2078,7 +2092,7 @@ async function prDo(a){
 async function prRun(opt){
   opt = opt || {};
   if(PR.on || !cards.length) return;
-  PR.on = true; AIM.on = true; PR.paused = false; PR.noBot = !!opt.noBot || !document.documentElement.dataset.sbExt; PR.t0 = Date.now(); PR.rounds = 0; PR.musicTried = !!M.music; PR.feedSig = ""; PR.voiceTried = new Set();
+  PR.on = true; AIM.on = true; PR.paused = false; PR.noBot = !!opt.noBot || !document.documentElement.dataset.sbExt; PR.t0 = Date.now(); PR.rounds = 0; PR.musicTried = !!M.music; PR.feedSig = ""; PR.voiceTried = new Set(); PR.collected = false; PR.chatVids = null;
   AIM.fails = []; AIM.note = false;
   $("#montage").hidden = false; $("#montage").open = true;
   aimSay("🚀 " + tx(PR.noBot ? "prStartM" : "apStart"), DRY.on ? tx("prDryOn") : "");
@@ -2092,10 +2106,8 @@ async function prRun(opt){
       prResolve();
       let feed = null;
       if(!PR.noBot){ mMsg(tx("prReading")); feed = await prFeed(); }
-      if(feed && feed.newVideos.length && !prBusy("collect")){
-        feed.newVideos.forEach(id => PR.triedVid.add(id));
-        prJob("collect", null, tx("prNewVid", {n: feed.newVideos.length}), async () => { const n0 = Object.values(M.takes).flat().length; await mCollect(); prResolve(); return {status: "done", note: tx("mFound", {n: Object.values(M.takes).flat().length, k: Object.values(M.takes).flat().length - n0})}; });
-      }
+      if(feed && feed.newVideos.length && !prBusy("collect")){ feed.newVideos.forEach(id => PR.triedVid.add(id)); prCollect(tx("prNewVid", {n: feed.newVideos.length})); }
+      else if(!PR.noBot && !PR.collected && !prBusy("collect") && (aimMissing().length || aimProblems().length)) prCollect();
       if(feed) PR.feedSig = feed.sig;
       AIM.note = false;
       mMsg("💭 " + tx("aimThink"));
@@ -2344,6 +2356,7 @@ async function mCollect(){
       let best = -1, bd = 99; hs.forEach((h, i) => { const d = Math.min(ham(h[0], it.hash), ham(h[1], it.hash)); if(d < bd){ bd = d; best = i; } });
       if(best >= 0 && bd <= 12) todo.push({it, i: best});
     }
+    PR.chatVids = r.items.filter(it => it.kind === "video").map(it => { const t = todo.find(x => x.it.id === it.id); return {id: it.id, dur: it.dur, page: t ? t.i : it.replyText ? pageByText(it.replyText) : -1, inBook: have.has(it.id) || !!t}; });
     // look back a bit before the earliest video of this book next time: takes of earlier pages may sit just before it
     { const ids = todo.map(t => t.it.id).concat(Object.values(M.takes).flat().map(t => +t.mid).filter(n => n > 0)); if(ids.length) M.after = Math.max(0, Math.min(...ids) - 80); }
     const total = Object.values(M.takes).flat().length + todo.length;
