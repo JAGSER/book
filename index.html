@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=10.9"></script>
+<script src="ext/logic.js?v=11.0"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "10.9", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "11.0", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -1971,11 +1971,11 @@ function prResolve(){
   }
   return ch;
 }
-async function prFeed(){
+async function prFeed(show){
   if(PR.noBot || !document.documentElement.dataset.sbExt) return null;
   // Telegram is busy with a long job (a scan, a download): the last reading is used instead of queueing behind it
   if(tgBusyN > 0 && PR.lastFeed && Date.now() - PR.lastFeed.at < 10 * 60000) return Object.assign({}, PR.lastFeed, {stale: true, text: PR.lastFeed.text + "\n(read " + Math.round((Date.now() - PR.lastFeed.at) / 1000) + " s ago: Telegram is busy with another job right now)"});
-  const r = await mediaAsk({op: "feed", n: 30});
+  const r = await mediaAsk({op: "feed", n: 30, show: !!show});
   if(r.status !== "ok") return {err: tx("tg_" + r.status) !== "tg_" + r.status ? tx("tg_" + r.status) : r.status, text: "", items: [], sig: "err:" + r.status, newVideos: []};
   const have = new Set(Object.values(M.takes).flat().map(t => +t.mid));
   const items = r.items || [];
@@ -1985,7 +1985,7 @@ async function prFeed(){
 const prSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms){ if(!PR.on) throw "stop"; await new Promise(r => setTimeout(r, 200)); } };
 // a wait has a reason and a cap; it ends at once when a job ends, the person writes, or the bot chat changes
 async function prWait(cap, reason){
-  const t0 = Date.now(); let lastFeed = Date.now(), busyFeed = false;
+  const t0 = Date.now(); let lastFeed = Date.now(), lastShown = Date.now(), busyFeed = false;
   const botSide = () => PR.jobs.some(j => j.status === "sent" || (j.kind === "music" && j.status === "running"));
   aimSay("⏳ " + reason, tx("prWaitCap", {t: fmt(cap / 1000)}));
   const why = await new Promise(ok => {
@@ -2000,7 +2000,9 @@ async function prWait(cap, reason){
       mMsg("⏳ " + reason + " · " + fmt((Date.now() - t0) / 1000) + " / " + fmt(cap / 1000));
       if(botSide() && !busyFeed && Date.now() - lastFeed > 20000){
         busyFeed = true; lastFeed = Date.now();
-        try{ const f = await prFeed(); if(f && f.sig !== PR.feedSig && PR.poke === ok) return prPoke("chat"); }catch(e){} finally{ busyFeed = false; }
+        // every 2 minutes Telegram is put on screen for a moment: in the background it may not draw brand-new messages
+        const show = Date.now() - lastShown > 120000; if(show) lastShown = Date.now();
+        try{ const f = await prFeed(show); if(f && f.sig !== PR.feedSig && PR.poke === ok) return prPoke("chat"); }catch(e){} finally{ busyFeed = false; }
       }
       setTimeout(tick, 1000);
     };
@@ -2128,7 +2130,7 @@ async function prRun(opt){
       PR.rounds++;
       prResolve();
       let feed = null;
-      if(!PR.noBot){ mMsg(tx("prReading")); feed = await prFeed(); }
+      if(!PR.noBot){ mMsg(tx("prReading")); feed = await prFeed(PR.jobs.some(j => j.status === "sent" || (j.kind === "music" && j.status === "running"))); }
       if(feed && feed.newVideos.length && !prBusy("collect")){ feed.newVideos.forEach(id => PR.triedVid.add(id)); prCollect(tx("prNewVid", {n: feed.newVideos.length})); }
       else if(!PR.noBot && !PR.collected && !prBusy("collect") && (aimMissing().length || aimProblems().length)) prCollect();
       if(feed) PR.feedSig = feed.sig;

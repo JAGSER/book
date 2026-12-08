@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "10.9";
+SB.ver = "11.0";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -181,9 +181,13 @@ async function tgOpen(chat){
 async function tgFeed(n){
   // the latest messages are at the bottom: get there first (an earlier scan may have left the chat scrolled up)
   const list = document.querySelector(".MessageList");
-  // already at the bottom: no sleeping at all (a background tab's timers can be slowed to once a minute)
+  // Telegram shows "Go to bottom" while older messages are on screen (a scan may have left them there): then it is pressed and the newest are waited for;
+  // already at the newest messages: no sleeping at all (a background tab's timers can be slowed to once a minute)
   const atEnd = () => !list || list.scrollHeight - list.scrollTop - list.clientHeight < 8;
-  for(let k = 0; k < 30 && list && !atEnd(); k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5) break; }
+  const down = () => [...document.querySelectorAll("button[aria-label]")].find(b => /go to bottom|вниз/i.test(b.getAttribute("aria-label")) && b.parentElement && getComputedStyle(b.parentElement).opacity !== "0");
+  const press = b => ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0})));
+  for(let k = 0; k < 12 && list && down(); k++){ press(down()); for(let t = 0; t < 8 && down(); t++) await new Promise(r => setTimeout(r, 250)); }
+  for(let k = 0; k < 30 && list && !atEnd(); k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd() && !down()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5 && !down()) break; }
   return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
     const dur = m.querySelector(".message-media-duration");
     return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
@@ -234,6 +238,10 @@ async function tgMedia(op, after, id, skip){
         if(f && f.dataset.messageId !== String(it.id)){ it.replyTo = +f.dataset.messageId; it.replyText = ((f.querySelector(".text-content") || {}).innerText || "").slice(0, 3000); }
       }catch(_){}
     }
+    // the chat is left at its newest messages (the next reading of the chat starts there at once)
+    const down = () => [...document.querySelectorAll("button[aria-label]")].find(b => /go to bottom|вниз/i.test(b.getAttribute("aria-label")) && b.parentElement && getComputedStyle(b.parentElement).opacity !== "0");
+    for(let k = 0; k < 12 && down(); k++){ const b = down(); ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0}))); await sleep2(700); }
+    await toBottom();
     return {status: "ok", items: out};
   }
   // the message may be below or above what is on screen now: from the bottom, go up until it is there
@@ -490,8 +498,9 @@ async function media(msg){
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
-  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
-  if(msg.op !== "feed") await back();
+  // a reading of the chat normally stays in the background; "show" puts Telegram on screen for a moment (it draws brand-new messages only when shown)
+  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], msg.show ? {find: tgFind(), show: true, settle: 300} : tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
+  if(msg.op !== "feed" || msg.show) await back();
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
 }
@@ -545,7 +554,7 @@ if(!inFrame){
     p.catch(() => ({status: "gem_err"})).then(r => reply("sbGemStatus", q.id, r || {status: "gem_err"}));
   });
   on("sbMedia", q => {
-    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n, skip: q.skip});
+    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n, skip: q.skip, show: q.show});
     p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
   });
 }
