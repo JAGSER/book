@@ -142,6 +142,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .bk img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--code-bg)}
 .bk .bt{padding:6px 10px 2px;font-weight:800;font-size:14px;line-height:1.25}
 .bk .bd{padding:0 10px 8px;font-size:12px;color:var(--muted)}
+.bk .bc{right:38px !important}
 .bk .bx{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:26px;text-align:center;cursor:pointer;padding:0}
 .mwrap{display:grid;grid-template-columns:240px 1fr;gap:14px;margin-top:12px;align-items:start}
 @media (max-width:760px){.mwrap{grid-template-columns:1fr}}
@@ -170,6 +171,15 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 .mrow .tk.vo[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#fff}
 .mrow.has{grid-column:1/-1}
 .aimbox{border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:var(--paper)}
+.aimnow{font-size:14px;margin-top:8px;color:var(--ink);min-height:1.3em}
+.prjobs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.prjobs .jb{font-size:12px;border:2px solid var(--line);border-radius:99px;padding:2px 9px;background:var(--bg)}
+.prjobs .jb.sent,.prjobs .jb.running{border-color:var(--mint)}
+.prjobs .jb.failed,.prjobs .jb.lost{border-color:var(--berry)}
+.drybadge{font-size:12px;font-weight:800;color:#fff;background:#d68a00;border-radius:99px;padding:3px 10px}
+.aim-it .tm{color:var(--muted);font-weight:400;font-size:11px}
+.mblock{border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:12px;background:var(--paper)}
+.mmore{margin-top:12px}.mmore>summary{cursor:pointer;color:var(--muted);font-size:14px}
 .aimlog{margin:8px 0 0;padding:0 0 0 22px;max-height:260px;overflow:auto;font-size:14px}
 .aim-it{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
 .aim-it span{color:var(--muted)}
@@ -267,33 +277,30 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 
   <details class="more" id="montage" hidden>
     <summary data-i18n="mTitle">🎬 Montage</summary>
-    <div class="row" style="margin-top:8px">
-      <button class="primary" id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button>
-      <button id="mPlay" data-i18n="mPlay">▶ Watch</button>
-      <button id="mMusic" data-i18n="mMusic">🎵 Music</button>
-      <button id="mExport" data-i18n="mExport">💾 Download video</button>
-      <button class="tgbtn" id="aimStart" data-i18n="aimStart">🤖 AI montage</button>
-      <button class="primary" id="apStart" data-i18n="apStartB">🚀 Do everything</button>
-      <button id="foldPages2"></button>
-      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="apAuto"><span data-i18n="apAutoL">by itself after a new book</span></label>
-    </div>
-    <div class="aimbox" id="aimBox" hidden>
-      <div class="row"><b data-i18n="aimTitle">🤖 AI montage</b><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><button id="aimClose" data-i18n="aimClose">Hide</button></div>
+    <div class="aimbox" id="aimBox">
+      <div class="row"><button class="primary" id="apStart" data-i18n="apStartB">🚀 Do everything</button><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><span class="drybadge" id="prDry" hidden data-i18n="prDryB">TEST MODE: nothing is sent to the bot</span></div>
+      <div class="aimnow" id="aimNow"></div>
+      <div class="prjobs" id="prJobs"></div>
       <ol class="aimlog" id="aimLog"></ol>
-      <div id="aimNow" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
+      <div class="row" style="margin-top:8px"><input id="aimMsg" style="flex:1;border:2px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;background:var(--bg);color:var(--ink)" data-i18n-ph="aimMsgPh" placeholder="Comment or question to the AI"><button id="aimSend" data-i18n="aimSend">Send</button></div>
     </div>
-    <div class="row" style="margin-top:8px"><input id="aimMsg" style="flex:1;border:2px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;background:var(--bg);color:var(--ink)" data-i18n-ph="aimMsgPh" placeholder="Comment or question to the AI"><button class="primary" id="aimSend" data-i18n="aimSend">Send</button></div>
-    <div class="row" style="margin-top:8px"><button id="vPick">🎙</button></div>
-    <div class="vbox" id="vBox" hidden>
-      <div class="row" id="vAddRow"><input id="vAdd" data-i18n-ph="vAddPh" placeholder="Fish Audio voice link"><button id="vAddGo" data-i18n="vAddGo">＋ Add to favorites</button></div>
-      <ul class="vlist" id="vList"></ul>
-    </div>
-    <p class="lede" style="font-size:14px;margin:8px 0 0"><b id="mLen"></b> <span id="mMsg"></span></p>
+    <p class="lede" style="font-size:14px;margin:10px 0 0"><b id="mLen"></b> <span id="mMsg"></span></p>
     <div class="mwrap">
-      <div class="mplayer"><div class="mvwrap"><video id="mPlayer" playsinline controls></video><video id="mPlayer2" class="mpre" playsinline muted></video></div><div class="mnow" id="mNow"></div><div style="display:flex;gap:6px;margin-top:6px"><button id="mCut" style="flex:1" data-i18n="mCut">✂ Cut here</button><button id="mDl" style="flex:1" data-i18n="mDl">⬇ Download</button></div></div>
+      <div class="mplayer"><div class="mvwrap"><video id="mPlayer" playsinline controls></video><video id="mPlayer2" class="mpre" playsinline muted></video></div><div class="mnow" id="mNow"></div><button class="primary" id="mPlay" style="width:100%;margin-top:6px" data-i18n="mPlay">▶ Watch</button><div style="display:flex;gap:6px;margin-top:6px"><button id="mCut" style="flex:1" data-i18n="mCut">✂ Cut here</button><button id="mDl" style="flex:1" data-i18n="mDl">⬇ Download</button></div></div>
       <div class="mlist" id="mList"></div>
     </div>
-    <audio id="mVoice" hidden></audio><div class="mmusic" id="mMusicRow" hidden><span data-i18n="mMusicLbl">Music</span><audio id="mAudio" controls></audio><label><span data-i18n="mVol">Volume</span> <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.35"></label></div>
+    <div class="mblock"><b data-i18n="mVoiceH">🎙 Narration</b><div class="row" style="margin-top:6px"><button id="vPick">🎙</button></div>
+      <div class="vbox" id="vBox" hidden>
+        <div class="row" id="vAddRow"><input id="vAdd" data-i18n-ph="vAddPh" placeholder="Fish Audio voice link"><button id="vAddGo" data-i18n="vAddGo">＋ Add to favorites</button></div>
+        <ul class="vlist" id="vList"></ul>
+      </div></div>
+    <audio id="mVoice" hidden></audio>
+    <div class="mblock"><b data-i18n="mMusicLbl">Music</b><div class="mmusic" id="mMusicRow"><audio id="mAudio" controls hidden></audio><label id="mVolL" hidden><span data-i18n="mVol">Under the voice</span> <input type="range" id="mVol" min="-30" max="-8" step="1" value="-18"> <b id="mVolV"></b></label><button id="mMusic" data-i18n="mMusic">🎵 Music</button></div><div class="mnow" style="text-align:left" id="mFitInfo"></div></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="mExport" data-i18n="mExport">💾 Download video</button></div>
+    <details class="mmore"><summary data-i18n="mMoreH">More</summary>
+      <div class="row" style="margin-top:8px"><button id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button><button id="aimStart" data-i18n="aimStart">🤖 AI montage</button><button id="foldPages2"></button>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="apAuto"><span data-i18n="apAutoL">by itself after a new book</span></label></div>
+    </details>
   </details>
 
   <section class="panel keybox" id="keyBox" aria-labelledby="keyH" hidden>
@@ -399,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=9.4"></script>
+<script src="ext/logic.js?v=9.5"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -478,6 +485,8 @@ try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCas
 if(!T[UI]) UI = "en";
 Object.assign(T.en, {aimHave:"this video is already in the book",tg_toolong:"The text is longer than Telegram allows under a picture (1024)",gbTitle:"📖 New book",gbPh:"What the book is about: the heroes, the story, the age of the children",gbPics:"📎 Pictures",gbGo:"✨ Make the book in Gemini",gbNeed:"Write what the book is about",gbOpening:"Opening Gemini and starting the book…",gbWait:"Gemini is drawing the book ({m} min)…",gbTaking:"The book is ready, taking it with the pictures…",gbDone:"The book is here",gbFail:"Gemini did not make the book. Try again",gbGone:"The Gemini tab was closed",gem_login:"Sign in to Gemini in this Chrome and press again",gem_upload:"Gemini did not take the pictures. Try fewer or smaller pictures",gem_err:"Gemini did not accept the request. Try again",gem_busy:"Gemini is busy with another book in that tab",apScan:"Looking for videos already made in the bot chat",apScanWhy:"so nothing is asked twice",apPending:"Already sent to the bot and still being made: {n}",apAlready:"already sent to the bot recently, waiting for it instead of sending again",apPicsHave:"Pictures are already improved, skipping",apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimNoNew:"no new videos matched the pages",apPar:"in parallel, the rest goes on",apCutAgain:"new material came in",apCutNow:"with what is there; {n} pages are still coming",bwNotFile:"msg {m} is not a file, the AI looks again",mMusicSplit:"One long track does not work in the bot: making the music from {n} short parts",mMusicPart:"Music part {i} of {n}: the AI reads the bot's answers…",aimBotSaid:"The bot wrote something, reading it",aimCutNo:"undone: it would cut the narration",mGetFail:"could not download: {n}",aimStuck:"Could not finish pages {p}",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
 Object.assign(T.ru, {aimHave:"это видео уже в книге",tg_toolong:"Текст длиннее, чем Telegram разрешает под картинкой (1024)",gbTitle:"📖 Новая книга",gbPh:"О чём книга: герои, сюжет, возраст детей",gbPics:"📎 Картинки",gbGo:"✨ Сделать книгу в Gemini",gbNeed:"Напишите, о чём книга",gbOpening:"Открываю Gemini и запускаю книгу…",gbWait:"Gemini рисует книгу ({m} мин)…",gbTaking:"Книга готова, забираю её с картинками…",gbDone:"Книга здесь",gbFail:"Gemini не сделал книгу. Попробуйте ещё раз",gbGone:"Вкладку Gemini закрыли",gem_login:"Войдите в Gemini в этом Chrome и нажмите ещё раз",gem_upload:"Gemini не принял картинки. Попробуйте меньше картинок",gem_err:"Gemini не принял запрос. Попробуйте ещё раз",gem_busy:"В той вкладке Gemini занят другой книгой",apScan:"Ищу уже готовые видео в чате бота",apScanWhy:"чтобы ничего не заказывать второй раз",apPending:"Уже отправлены боту и ещё делаются: {n}",apAlready:"уже отправлено боту недавно, жду его, а не шлю заново",apPicsHave:"Картинки уже улучшены, пропускаю",apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimNoNew:"новых подходящих видео не нашлось",apPar:"параллельно, остальное не ждёт",apCutAgain:"пришло новое, доделываю",apCutNow:"из того, что есть; ещё {n} страниц в пути",bwNotFile:"сообщение {m} не файл, ИИ смотрит дальше",mMusicSplit:"Один длинный трек у бота не выходит: делаю музыку из {n} коротких частей",mMusicPart:"Музыка, часть {i} из {n}: ИИ читает ответы бота…",aimBotSaid:"Бот что-то написал, читаю и решаю",aimCutNo:"отменил: это обрезало бы озвучку",mGetFail:"не скачалось: {n}",aimStuck:"Не смог доделать страницы {p}",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {mExpFail:"Could not record the video: {t}",tg_dry:"Not sent: test mode",prDryB:"TEST MODE: nothing is sent to the bot",prDryOn:"test mode: nothing goes to the bot",mVoiceH:"🎙 Narration",mMoreH:"More",mVol:"Music under the voice",mFitInfo:"Music {m} (fitted to the film from a {r} track), {d} dB under the narration",mFitFail:"Could not fit the music: {t}",prNoReason:"skipped: no concrete reason",prKeepText:"a page with text stays in the film",prSt_running:"working",prSt_sent:"sent, the bot is working",prSt_done:"done",prSt_failed:"failed",prSt_dry:"not sent (test)",prSt_lost:"no answer",prSt_stopped:"stopped",prGotVid:"the video is in the book",prNoVid25:"no video in 25 min",prNoSign:"no sign in the chat that the bot is making it",prWaitCap:"at most {t}",prBackIn:"{p} is back in the film",prPickLane:"{p}: the longest good take is active",prVoiceP:"voice: {p}",prStill:"{p}: the page picture for {s} s under the narration",prStillWhy:"fallback: there is no other video for it",prStillJ:"picture under the narration: {p}",prLevel:"Music {d} dB under the voice",prSent:"sent, the AI reads the bot's answers",prStartM:"Montage with what is in the book (the bot is not used)",prCapAll:"Stopped by the time limit of the run",prReading:"Reading the bot chat…",prNewVid:"new videos in the chat: {n}",prAiErr:"The AI did not answer, trying again",prTgDown:"Telegram does not answer",prSilent:"the bot said nothing about our request for {m} min",prNoPic:"the page has no picture",prCheckPages:"Pages with text: {n}, problems: {b}",prCheckMusic:"Music {m} = film {f}, {d} dB under the narration",copyOf:"copy",bookCopy:"Copy",aimStart:"🤖 Montage only",mMusic:"🎵 Order music"});
+Object.assign(T.ru, {mExpFail:"Не получилось записать видео: {t}",tg_dry:"Не отправлено: тестовый режим",prDryB:"ТЕСТ: в бот ничего не уходит",prDryOn:"тестовый режим: в бот ничего не отправляется",mVoiceH:"🎙 Озвучка",mMoreH:"Ещё",mVol:"Музыка тише голоса",mFitInfo:"Музыка {m} (подогнана к фильму из трека {r}), на {d} дБ тише голоса",mFitFail:"Не получилось подогнать музыку: {t}",prNoReason:"пропущено: нет конкретной причины",prKeepText:"страница с текстом остаётся в фильме",prSt_running:"идёт",prSt_sent:"отправлено, бот делает",prSt_done:"готово",prSt_failed:"ошибка",prSt_dry:"не отправлено (тест)",prSt_lost:"нет ответа",prSt_stopped:"остановлено",prGotVid:"видео уже в книге",prNoVid25:"за 25 мин видео не пришло",prNoSign:"в чате нет признаков, что бот это делает",prWaitCap:"не дольше {t}",prBackIn:"{p} снова в фильме",prPickLane:"{p}: включён самый длинный годный дубль",prVoiceP:"озвучка: {p}",prStill:"{p}: картинка страницы на {s} с под озвучкой",prStillWhy:"запасной вариант: другого видео для неё нет",prStillJ:"картинка под озвучкой: {p}",prLevel:"Музыка на {d} дБ тише голоса",prSent:"отправлено, ИИ читает ответы бота",prStartM:"Монтаж из того, что уже есть в книге (бот не используется)",prCapAll:"Остановлено по лимиту времени",prReading:"Читаю чат бота…",prNewVid:"новые видео в чате: {n}",prAiErr:"ИИ не ответил, пробую ещё раз",prTgDown:"Telegram не отвечает",prSilent:"бот {m} мин ничего не ответил на наш запрос",prNoPic:"у страницы нет картинки",prCheckPages:"Страниц с текстом: {n}, проблем: {b}",prCheckMusic:"Музыка {m} = фильм {f}, на {d} дБ тише голоса",copyOf:"копия",bookCopy:"Копия",aimStart:"🤖 Только монтаж",mMusic:"🎵 Заказать музыку"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -728,8 +737,11 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "9.4", SHELL_VER = "4.4", EXT_VER = "3.0";
-window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
+const SITE_VER = "9.5", SHELL_VER = "4.4", EXT_VER = "3.0";
+window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
+  get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
+  copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
+  fit: () => mFitMusic(), exportTest: () => mExport(undefined, undefined, {noDownload: true}), makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
   const vl = $("#verLine");
@@ -882,6 +894,7 @@ async function fitCaption(text){
 async function toTelegram(c, b){
   if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
   let text = compose(c); if(!text && !c.blob) return toast(tx("noText"));
+  if(DRY.on){ dryNo(text); return toast(tx("tg_dry")); }
   if(c.blob) text = await fitCaption(text);
   b.classList.add("busy"); b.disabled = true;
   const id = Math.random().toString(36).slice(2);
@@ -961,7 +974,7 @@ const extAsk = (key, ans, q, ms) => new Promise(ok => { const id = Math.random()
   const f = e => { if(e.source === window && e.data && e.data[ans] && e.data.id === id) fin(e.data[ans]); };
   const tm = setTimeout(() => fin({status: "dead"}), ms);
   addEventListener("message", f); window.postMessage({[key]: Object.assign({id}, q)}, location.origin); });
-const gridAsk = q => tgSerial(() => extAsk("sbGrid", "sbGridStatus", q, 600000));
+const gridAsk = q => !q.poll && !q.back && (q.text || q.img) && DRY.on ? Promise.resolve(dryNo(q.text || "picture")) : tgSerial(() => extAsk("sbGrid", "sbGridStatus", q, q.poll ? 180000 : 600000));
 let gridBusy = false, impAbort = false;
 const rwAsk = q => new Promise(ok => { const id = Math.random().toString(36).slice(2);
   const f = e => { if(e.source === window && e.data && e.data.sbRwStatus && e.data.id === id){ removeEventListener("message", f); ok(e.data.sbRwStatus); } };
@@ -1038,6 +1051,7 @@ async function improvePictures(opt){
       // Runway goes through the queue: Yuri's laptop takes the job, makes one GPT Image 2.6 Sunburst picture (3:4, 1K) and sends it back
       const Q = "https://storybook-fetch.j-a-g.workers.dev/q/";
       setProg(.08, tx("rwSending"));
+      if(DRY.on){ dryNo("Runway storyboard"); throw new Error(tx("tg_dry")); }
       const prompt = GRID_PROMPT.replace("{n}", list.length).replace(/^\/imagen\s*/, "").replace(/\s*--.*$/, "");
       let job;
       try{ job = await (await fetch(Q + "job", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({img: grid, prompt, who: (curTitle || "").slice(0, 60)})})).json(); }catch(e){}
@@ -1107,11 +1121,15 @@ $("#origImgs").addEventListener("click", async () => {
 });
 
 /* ---------- montage: videos from the bot chat, takes, trimming, music, export ---------- */
-const M = {takes: {}, sent: {}, lanes: {}, act: {}, shots: {}, hide: {}, vo: {}, off: {}, music: null, vol: .35, after: 0, playing: false};
+const M = {takes: {}, sent: {}, lanes: {}, act: {}, shots: {}, hide: {}, vo: {}, off: {}, offBy: {}, music: null, fit: null, mdb: -18, vol: 1, after: 0, playing: false};
 // several jobs can run at once (music, montage, videos): their Telegram requests go one after another, so they never fight over the tab
 let tgChain = Promise.resolve();
 const tgSerial = f => { const p = tgChain.then(f, f); tgChain = p.catch(() => {}); return p; };
-const mediaAsk = q => tgSerial(() => extAsk("sbMedia", "sbMediaStatus", q, q.op === "get" || q.mid ? 200000 : 240000));
+// test mode: every send to the bot (takes, music, pictures, settings) becomes a logged no-op; reading the chat still works
+const DRY = {get on(){ if(window.__sbDry != null) return !!window.__sbDry; try{ return sessionStorage.sbDry === "1"; }catch(e){ return false; } }, log: []};
+DRY.set = v => { window.__sbDry = !!v; try{ sessionStorage.sbDry = v ? "1" : ""; }catch(e){} const b = document.getElementById("prDry"); if(b) b.hidden = !v; };
+function dryNo(what){ const t = String(what || "").replace(/\s+/g, " ").slice(0, 80); DRY.log.push({t: Date.now(), what: t}); try{ aimSay("🧪 " + tx("tg_dry"), t); }catch(e){} return {status: "dry", text: tx("tg_dry")}; }
+const mediaAsk = q => q.text && DRY.on ? Promise.resolve(dryNo(q.text)) : tgSerial(() => extAsk("sbMedia", "sbMediaStatus", q, q.op === "feed" ? 60000 : q.op === "get" || q.mid ? 200000 : 240000));
 const mMsg = t => { $("#mMsg").textContent = t || ""; const a = $("#aimNow"); if(a) a.textContent = t || ""; };
 async function dHash(blob){
   try{ const im = await createImageBitmap(blob); const c = document.createElement("canvas"); c.width = 9; c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 9, 8);
@@ -1123,16 +1141,16 @@ const vidDur = url => new Promise(ok => { const v = document.createElement("vide
 function sceneName(i){ const h = cards[i] && cards[i].el.querySelector(".pagehead h3"); return (h && h.textContent) || tx("mScene", {n: i}); }
 let mSaveT = null;
 function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
-  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => ({mid: t.mid, dur: t.dur}))])), lanes: M.lanes, act: M.act, sent: M.sent, shots: M.shots, shotsVer: 3, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, after: M.after, off: M.off, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
+  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => t.still ? {mid: t.mid, dur: t.dur, still: true} : {mid: t.mid, dur: t.dur})])), lanes: M.lanes, act: M.act, sent: M.sent, shots: M.shots, shotsVer: 3, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, mdb: M.mdb, after: M.after, off: M.off, offBy: M.offBy, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
   await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
 async function mLoad(rec){
-  M.takes = {}; M.sent = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.music = null; M.vol = .35; M.after = 0;
+  M.takes = {}; M.sent = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.offBy = {}; M.music = null; M.fit = null; M.mdb = -18; M.vol = 1; M.after = 0;
   const m = rec && rec.mont;
   if(m){
-    M.lanes = m.lanes || {}; M.act = m.act || {}; M.sent = m.sent || {}; M.shots = (m.shotsVer || 1) >= 3 ? (m.shots || {}) : {}; M.hide = m.hide || {}; M.off = m.off || {}; M.vol = m.vol ?? .35; M.after = m.after || 0;
+    M.lanes = m.lanes || {}; M.act = m.act || {}; M.sent = m.sent || {}; M.shots = (m.shotsVer || 1) >= 3 ? (m.shots || {}) : {}; M.hide = m.hide || {}; M.off = m.off || {}; M.offBy = m.offBy || {}; M.mdb = m.mdb ?? -18; M.after = m.after || 0;
     for(const [k, list] of Object.entries(m.takes || {})){
       M.takes[k] = [];
-      for(const t of list){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + t.mid), "media"); if(it) M.takes[k].push({mid: t.mid, dur: t.dur, blob: it.blob, url: URL.createObjectURL(it.blob)}); }
+      for(const t of list){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + t.mid), "media"); if(it) M.takes[k].push({mid: t.mid, dur: t.dur, blob: it.blob, url: URL.createObjectURL(it.blob), still: !!t.still}); }
     }
     for(const [k, v] of Object.entries(m.vo || {})){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + v.mid), "media"); if(it) M.vo[k] = {...v, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
     if(m.music){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + m.music), "media"); if(it) M.music = {mid: m.music, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
@@ -1150,7 +1168,7 @@ function ensureLanes(){
   for(const [i, takes] of Object.entries(M.takes)){
     const ls = M.lanes[i] = M.lanes[i] || [];
     for(const t of takes) if(!M.hide[t.mid] && !ls.some(l => l.src === t.mid)) ls.push({src: t.mid, segs: (M.shots[t.mid] || [{a: 0, b: t.dur || 0}]).map(s => ({mid: t.mid, a: s.a, b: s.b}))});
-    if(M.act[i] == null || !ls[M.act[i]]) M.act[i] = ls.length ? 0 : null;
+    if(M.act[i] == null || !ls[M.act[i]]){ let best = ls.length ? 0 : null, bl = -1; ls.forEach((l, k) => { const t = l.src && takeOf(l.src), L = laneLen(l) - (t && !t.still && t.dur < 5 ? 1000 : 0); if(L > bl){ bl = L; best = k; } }); M.act[i] = best; }
     if(takes.some(t => !M.shots[t.mid])) mDetectSoon();
   }
 }
@@ -1353,7 +1371,7 @@ function mRender(){
     const mh = row.querySelector(".mh"), body = row.querySelector(".body");
     if(has){
       const inF = document.createElement("button"); inF.className = "tk"; inF.textContent = tx(M.off[i] ? "mOut" : "mIn"); inF.setAttribute("aria-pressed", !M.off[i]); inF.title = tx("mInT");
-      inF.onclick = () => { if(M.off[i]) delete M.off[i]; else M.off[i] = true; mSave(); mRender(); }; mh.appendChild(inF);
+      inF.onclick = () => { if(M.off[i]){ delete M.off[i]; delete M.offBy[i]; } else { M.off[i] = true; M.offBy[i] = "me"; } mSave(); mRender(); }; mh.appendChild(inF);
       const dl = document.createElement("button"); dl.className = "tk"; dl.textContent = tx("mDlOne"); dl.onclick = () => mSaveScene(i, dl); mh.appendChild(dl);
     }
     const more = document.createElement("button"); more.className = "tk"; more.textContent = tx("mMore"); more.onclick = () => toTelegram(c, more); mh.appendChild(more);
@@ -1369,9 +1387,11 @@ function mRender(){
     L.appendChild(row);
   });
   const tot = mPicked().reduce((a, x) => a + (x.b - x.a), 0); $("#mLen").textContent = tot ? tx("mLen", {t: fmt(tot)}) : "";
-  $("#mMusicRow").hidden = !M.music;
-  if(M.music && $("#mAudio").src !== M.music.url) $("#mAudio").src = M.music.url;
-  $("#mVol").value = M.vol;
+  $("#mAudio").hidden = $("#mVolL").hidden = !M.music;
+  const mu = M.fit ? M.fit.url : M.music ? M.music.url : ""; if(mu && $("#mAudio").src !== mu && !M.playing) $("#mAudio").src = mu;
+  if(!M.music) $("#mFitInfo").textContent = "";
+  $("#mVol").value = M.mdb; mLvlLabel();
+  if(M.music && !M.dragging) mFitSoon();
 }
 // both players go through a gain: the clip's own sound is cut while a new voice plays (the hidden one is always silent)
 let mAC = null; const mGs = new Map();
@@ -1434,7 +1454,7 @@ async function mPlayList(list, withMusic){
     if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 10);
     v.onended = next;
   };
-  if(withMusic && M.music){ const v = $("#mPlayer"); au.volume = Math.min(1, M.vol * (v.muted ? 0 : v.volume)); au.currentTime = 0; au.play().catch(() => {}); }
+  if(withMusic && M.music){ const v = $("#mPlayer"); if(M.fit && au.src !== M.fit.url) au.src = M.fit.url; au.volume = v.muted ? 0 : v.volume; au.currentTime = 0; au.play().catch(() => {}); }
   go();
 }
 // the player's own controls (pause, seek, download): the voice and the music follow the picture
@@ -1448,7 +1468,7 @@ async function mPlayList(list, withMusic){
     v.addEventListener("pause", () => { if(!mine() || M.switching || v.ended || !M.cur) return; clearTimeout(va._t); va.pause(); au.pause(); });
     v.addEventListener("play", () => { const c = M.cur; if(!mine() || M.switching || !c) return; sync(v); if(c.music) au.play().catch(() => {}); });
     v.addEventListener("seeked", () => { if(mine() && !M.switching) sync(v); });
-    v.addEventListener("volumechange", () => { if(!mine()) return; const k = v.muted ? 0 : v.volume; va.volume = k; au.volume = Math.min(1, M.vol * k); });
+    v.addEventListener("volumechange", () => { if(!mine()) return; const k = v.muted ? 0 : v.volume; va.volume = k; au.volume = k; });
   }
 })();
 /* ---------- voices from Помощник AI: favorites, Gemini and Fish Audio, re-voicing scenes ---------- */
@@ -1555,16 +1575,153 @@ vBtn();
 function foldPages(on){ $("#pages").hidden = on; for(const b of [$("#foldPages"), $("#foldPages2")]){ b.dataset.i18n = on ? "pagesShow" : "pagesHide"; b.textContent = tx(on ? "pagesShow" : "pagesHide"); } try{ localStorage.setItem("sbFold", on ? "1" : ""); }catch(e){} }
 $("#foldPages").onclick = $("#foldPages2").onclick = () => foldPages(!$("#pages").hidden);
 try{ foldPages(localStorage.getItem("sbFold") === "1"); }catch(e){ foldPages(false); }
-/* ---------- AI montage: plans the cut, does it step by step on screen, every step can be undone and returned ---------- */
-const AIM = {on: false, paused: false, log: [], wait: null};
+/* ---------- music fitted to the film: exact length, level measured against the narration, ducked under the voice ---------- */
+function wavOf(buf){
+  const n = buf.length, chs = Math.min(2, buf.numberOfChannels), sr = buf.sampleRate, data = new DataView(new ArrayBuffer(44 + n * 4));
+  const w = (o, str) => { for(let i = 0; i < str.length; i++) data.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, "RIFF"); data.setUint32(4, 36 + n * 4, true); w(8, "WAVE"); w(12, "fmt "); data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, 2, true);
+  data.setUint32(24, sr, true); data.setUint32(28, sr * 4, true); data.setUint16(32, 4, true); data.setUint16(34, 16, true); w(36, "data"); data.setUint32(40, n * 4, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(chs > 1 ? 1 : 0);
+  for(let i = 0, o = 44; i < n; i++, o += 4){ data.setInt16(o, Math.max(-1, Math.min(1, L[i])) * 32767, true); data.setInt16(o + 2, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+  return new Blob([data], {type: "audio/wav"});
+}
+const SR = 44100;
+async function decodeAny(blob){ const ac = new OfflineAudioContext(1, 1, SR); return await ac.decodeAudioData(await blob.arrayBuffer()); }
+// loudness of the sound itself: 50 ms windows above -50 dBFS, their mean power in dBFS (silence does not pull it down)
+function gatedDb(chs, len, sr, from, to){
+  const a = Math.max(0, Math.floor((from || 0) * sr)), b = Math.min(len, Math.floor((to == null ? len / sr : to) * sr)), W = Math.floor(sr * .05);
+  let sum = 0, n = 0;
+  for(let s = a; s + W <= b; s += W){ let e = 0; for(let k = s; k < s + W; k++){ let v = 0; for(const d of chs) v += d[k]; v /= chs.length; e += v * v; } e /= W; if(e > 1e-5){ sum += e; n++; } }
+  return n ? 10 * Math.log10(sum / n) : -99;
+}
+const bufChs = b => { const r = []; for(let c = 0; c < b.numberOfChannels; c++) r.push(b.getChannelData(c)); return r; };
+const LV = new Map();
+// the narration level of the film: every included page's new voice, or the take's own sound when it speaks for itself
+async function voiceDb(){
+  const vals = [];
+  for(let i = 0; i < cards.length; i++){
+    if(M.off[i] || !pageText(i)) continue;
+    let blob = null, key = "";
+    if(M.vo[i]){ blob = M.vo[i].blob; key = M.vo[i].mid; }
+    else{ const l = (M.lanes[i] || [])[M.act[i]]; const t = l && l.segs.map(s => takeOf(s.mid)).find(t => t && !t.still); if(t){ blob = t.blob; key = String(t.mid); } }
+    if(!blob) continue;
+    if(!LV.has(key)){ try{ const b = await decodeAny(blob); LV.set(key, gatedDb(bufChs(b), b.length, b.sampleRate)); }catch(e){ LV.set(key, null); } }
+    const v = LV.get(key); if(v != null && v > -90) vals.push(v);
+  }
+  return vals.length ? 10 * Math.log10(vals.reduce((a, v) => a + 10 ** (v / 10), 0) / vals.length) : -20;
+}
+// where the narration sounds on the film's timeline
+function voiceSpans(){
+  const out = []; let acc = 0;
+  cards.forEach((c, i) => { if(M.off[i]) return; const l = (M.lanes[i] || [])[M.act[i]]; if(!l) return; const len = laneLen(l); if(!len) return;
+    if(M.vo[i]) out.push([acc + (l.vo || 0), acc + Math.min(len, (l.vo || 0) + M.vo[i].dur)]); else if((M.takes[i] || []).some(t => !t.still)) out.push([acc, acc + len]);
+    acc += len; });
+  return out;
+}
+const filmLen = () => +mPicked().reduce((a, x) => a + x.b - x.a, 0).toFixed(3);
+let fitT = null, fitRun = null; const RAW = new Map();
+function mFitSoon(){ clearTimeout(fitT); if(!M.music) return; fitT = setTimeout(() => mFitMusic().catch(e => mMsg("⚠ " + tx("mFitFail", {t: (e && e.message) || e}))), 900); }
+async function mFitMusic(){
+  if(!M.music) return null;
+  while(fitRun) await fitRun.catch(() => {});
+  const film = filmLen(); if(film < 1) return null;
+  const spans = voiceSpans();
+  const key = [M.music.mid, film, M.mdb, spans.map(s => s[0].toFixed(2) + "-" + s[1].toFixed(2)).join(","), Object.values(M.vo).map(v => v.mid).join()].join("|");
+  if(M.fit && M.fit.key === key) return M.fit;
+  fitRun = (async () => {
+    let raw = RAW.get(M.music.mid); if(!raw){ raw = await decodeAny(M.music.blob); RAW.set(M.music.mid, raw); }
+    const N = Math.round(film * SR), R = raw.length, src = bufChs(raw), out = [new Float32Array(N), new Float32Array(N)];
+    // shorter track: it goes on from a quarter of the way in with a 2 s crossfade until the film ends
+    const X = Math.min(Math.round(2 * SR), Math.floor(R / 4)), from = Math.floor(R / 4);
+    for(let c = 0; c < 2; c++){ const s = src[Math.min(c, src.length - 1)], o = out[c];
+      let pos = Math.min(R, N); o.set(s.subarray(0, pos));
+      while(pos < N && R > SR){
+        const st = pos - X;
+        for(let k = 0; k < X && st + k < N; k++){ const f = k / X; o[st + k] = o[st + k] * (1 - f) + s[from + k] * f; }
+        const len = R - from - X; for(let k = 0; k < len && pos + k < N; k++) o[pos + k] = s[from + X + k];
+        pos += len;
+      } }
+    // the end of the music is the end of the film: a soft fade out, a tiny fade in at the start
+    const fo = Math.min(Math.round(3 * SR), Math.floor(N * .15)), fi = Math.round(.05 * SR);
+    for(const o of out){ for(let k = 0; k < fo; k++) o[N - 1 - k] *= k / fo; for(let k = 0; k < fi && k < N; k++) o[k] *= k / fi; }
+    const mDb = gatedDb(out, N, SR, 0, Math.max(1, film - fo / SR));
+    const vDb = await voiceDb();
+    const under = vDb + M.mdb, gap = Math.min(vDb - 8, under + 6);
+    const gU = 10 ** ((under - mDb) / 20), gG = 10 ** ((gap - mDb) / 20);
+    // gain curve every 10 ms: under the narration lower, between pages a little higher, 0.4 s ramps
+    const F = Math.round(SR / 100), nF = Math.ceil(N / F), env = new Float32Array(nF + 1), step = Math.abs(gG - gU) / 40;
+    let g = spans.some(s => s[0] <= 0 && s[1] > 0) ? gU : gG;
+    for(let f = 0; f <= nF; f++){ const t = f / 100, inV = spans.some(s => t >= s[0] - .2 && t < s[1] + .2), want = inV ? gU : gG; g += Math.max(-step, Math.min(step, want - g)); env[f] = g; }
+    let peak = 0;
+    for(const o of out) for(let k = 0; k < N; k++){ const f = k / F, f0 = Math.floor(f), e = env[f0] + (env[Math.min(nF, f0 + 1)] - env[f0]) * (f - f0); o[k] *= e; const a = Math.abs(o[k]); if(a > peak) peak = a; }
+    if(peak > .95) for(const o of out) for(let k = 0; k < N; k++) o[k] *= .95 / peak;
+    const ab = new AudioBuffer({numberOfChannels: 2, length: N, sampleRate: SR}); ab.copyToChannel(out[0], 0); ab.copyToChannel(out[1], 1);
+    // measured on the result: the level under the narration and between pages
+    let su = 0, nu = 0; for(const s of spans){ const d = gatedDb(out, N, SR, s[0], s[1]); if(d > -90){ su += 10 ** (d / 10) * (s[1] - s[0]); nu += s[1] - s[0]; } }
+    const underDb = nu ? 10 * Math.log10(su / nu) : gatedDb(out, N, SR);
+    const blob = wavOf(ab);
+    if(M.fit && M.fit.url) URL.revokeObjectURL(M.fit.url);
+    M.fit = {key, blob, url: URL.createObjectURL(blob), dur: N / SR, film, voiceDb: vDb, underDb, gapDb: gatedDb(out, N, SR), rawDur: raw.duration, mdb: M.mdb};
+    const au = $("#mAudio"); if(!M.playing && au.src !== M.fit.url){ au.src = M.fit.url; }
+    $("#mFitInfo").textContent = tx("mFitInfo", {m: fmt(M.fit.dur), r: fmt(raw.duration), d: (vDb - underDb).toFixed(0)});
+    return M.fit;
+  })();
+  try{ return await fitRun; }finally{ fitRun = null; }
+}
+function mLvlLabel(){ const l = $("#mVolV"); if(l) l.textContent = M.mdb + " dB"; }
+
+/* ---------- last resort for a page without enough video: its own picture, slowly moving, under its narration ---------- */
+async function makeStill(i, sec, append){
+  const c = cards[i]; if(!c || !c.blob) throw new Error(tx("prNoPic"));
+  const im = await createImageBitmap(c.blob), W = 720, H = 1280;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  const k0 = Math.max(W / im.width, H / im.height);
+  const draw = p => { const k = k0 * (1 + .08 * p), w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
+  // a silent sound track keeps the clock of the recording going even when the tab is in the background
+  const ac = new AudioContext(), dest = ac.createMediaStreamDestination(), osc = ac.createOscillator(), gn = ac.createGain(); gn.gain.value = 0; osc.connect(gn).connect(dest); osc.start();
+  const mime = ["video/webm;codecs=vp8,opus", "video/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  draw(0);
+  const rec = new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]), {mimeType: mime, videoBitsPerSecond: 4e6});
+  const ch = []; rec.ondataavailable = e => e.data.size && ch.push(e.data); const done = new Promise(ok => rec.onstop = ok);
+  try{ await ac.resume(); }catch(e){}
+  rec.start(250); const t0 = performance.now();
+  await new Promise(ok => { const iv = setInterval(() => { const p = (performance.now() - t0) / 1000 / (sec + .3); draw(Math.min(1, p)); if(p >= 1){ clearInterval(iv); ok(); } }, 40); });
+  rec.stop(); await done; try{ osc.stop(); ac.close(); }catch(e){}
+  const blob = new Blob(ch, {type: mime || "video/webm"}), mid = "still" + i + "_" + Date.now(), url = URL.createObjectURL(blob);
+  (M.takes[i] = M.takes[i] || []).push({mid, dur: sec, blob, url, still: true});
+  const th = document.createElement("canvas"); th.width = 54; th.height = 96; th.getContext("2d").drawImage(cv, 0, 0, 54, 96);
+  M.shots[mid] = [{a: 0, b: sec, img: th.toDataURL("image/jpeg", .6)}];
+  if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
+  const ls = M.lanes[i] = M.lanes[i] || [], l = ls[M.act[i]];
+  if(append && l && l.segs.length){ l.segs.push({mid, a: 0, b: sec}); M.hide[mid] = true; }
+  else{ ls.push({src: mid, segs: [{mid, a: 0, b: sec}]}); M.act[i] = ls.length - 1; }
+  if(M.off[i] && M.offBy[i] !== "me"){ delete M.off[i]; delete M.offBy[i]; }
+  mSave(); mRender();
+  return {mid, dur: sec};
+}
+
+/* ---------- a copy of a book (records and media) under a new id, for trying things without touching the original ---------- */
+async function copyBook(id, title){
+  const rec = await dbDo("readonly", st => st.get(id)); if(!rec) throw new Error("no book");
+  const nid = "copy" + Date.now(), keys = (await dbDo("readonly", st => st.getAllKeys(), "media")) || [];
+  const mine = keys.filter(k => String(k).startsWith(id + "|"));
+  for(const k of mine){ const it = await dbDo("readonly", st => st.get(k), "media"); if(it) await dbDo("readwrite", st => st.put(Object.assign({}, it, {key: nid + "|" + String(k).slice(String(id).length + 1), bookId: nid})), "media"); }
+  const c = structuredClone(rec); c.id = nid; c.title = title || ((rec.title || "Book") + " · " + tx("copyOf")); c.date = Date.now(); c.copyOf = id;
+  await dbDo("readwrite", st => st.put(c)); await listBooks();
+  return {id: nid, media: mine.length};
+}
+/* ---------- AI producer: one loop for pictures, videos, voice, montage and music; the AI reads the bot chat and decides, jobs run side by side ---------- */
+const AIM = {on: false, paused: false, log: [], fails: [], note: false};
 const snap = () => JSON.stringify({lanes: M.lanes, act: M.act, off: M.off});
 function restore(js){ const o = JSON.parse(js); M.lanes = o.lanes; M.act = o.act; M.off = o.off; mStop(); mSave(); mRender(); }
 function aimRender(){
   const L = $("#aimLog"); L.innerHTML = "";
-  AIM.log.forEach((e, k) => {
+  AIM.log.slice(-200).forEach(e => {
+    const k = AIM.log.indexOf(e);
     const li = document.createElement("li"); li.className = "aim-it" + (e.undone ? " undone" : "");
     if(e.who) li.classList.add(e.who);
-    li.innerHTML = `<div><b></b><span></span></div><button class="tk"></button>`;
+    li.innerHTML = `<div><small class="tm"></small> <b></b><span></span></div><button class="tk"></button>`;
+    li.querySelector(".tm").textContent = e.t ? new Date(e.t).toTimeString().slice(0, 8) : "";
     li.querySelector("b").textContent = e.what; li.querySelector("span").textContent = e.why ? " " + e.why : "";
     const btn = li.querySelector("button");
     if(!e.before){ btn.remove(); }
@@ -1579,95 +1736,129 @@ function aimRender(){
     L.appendChild(li);
   });
   L.scrollTop = L.scrollHeight;
-  const busy = AIM.on || (typeof AP !== "undefined" && AP.on);
-  $("#aimPause").hidden = !AIM.on; $("#aimStop").hidden = !busy;
-  $("#aimPause").textContent = tx(AIM.paused ? "aimGo" : "aimPause");
-  $("#aimStart").hidden = busy;
+  const busy = PR.on;
+  $("#aimPause").hidden = !busy; $("#aimStop").hidden = !busy;
+  $("#aimPause").textContent = tx(PR.paused ? "aimGo" : "aimPause");
+  $("#apStart").hidden = busy; $("#aimStart").disabled = busy;
+  $("#prDry").hidden = !DRY.on;
+  prJobsRender();
 }
-const aimSay = (what, why) => { AIM.log.push({what, why}); aimRender(); };
-const aimSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms || AIM.paused){ if(!AIM.on) throw "stop"; await new Promise(r => setTimeout(r, 150)); } };
-function aimFlash(sel){ const el = document.querySelector(sel); if(!el) return; el.scrollIntoView({block: "center", behavior: "smooth"}); el.classList.add("aihl"); setTimeout(() => el.classList.remove("aihl"), 1600); }
+const aimSay = (what, why) => { AIM.log.push({what, why, t: Date.now()}); aimRender(); };
+const aimSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms || PR.paused){ if(!PR.on) throw "stop"; await new Promise(r => setTimeout(r, 100)); } };
+function aimFlash(sel){ const el = document.querySelector(sel); if(!el) return; el.scrollIntoView({block: "nearest", behavior: "smooth"}); el.classList.add("aihl"); setTimeout(() => el.classList.remove("aihl"), 1600); }
 const pieceSel = (p, l, k) => `.mrow[data-i="${p}"] .lane[data-l="${l}"] .seg[data-k="${k}"]`;
 const laneSel = (p, l) => `.mrow[data-i="${p}"] .lane[data-l="${l}"]`;
-// what the AI sees: every page with its text, its lanes and pieces, the voice, what the person already did
+const feedLine = m => `msg ${m.id} ${m.me ? "WE" : "BOT"}${m.time ? " " + m.time : ""}: ${m.kind !== "text" ? "[" + m.kind + (m.dur ? " " + m.dur : "") + "] " : ""}${m.quote ? "(reply to: " + m.quote + ") " : ""}${(m.text || "").replace(/https?:\/\/\S+/g, "<link>")}${m.buttons && m.buttons.length ? " {buttons: " + m.buttons.join(" | ") + "}" : ""}`;
 async function botFeed(){
   if(!document.documentElement.dataset.sbExt) return "";
-  try{ const r = await mediaAsk({op: "feed", n: 25}); if(r.status !== "ok") return "";
-    return r.items.map(m => `msg ${m.id} ${m.me ? "WE" : "BOT"}: ${m.kind !== "text" ? "[" + m.kind + (m.dur ? " " + m.dur : "") + "] " : ""}${m.quote ? "(reply to: " + m.quote + ") " : ""}${m.text}`).join("\n"); }catch(e){ return ""; }
+  try{ const r = await mediaAsk({op: "feed", n: 25}); if(r.status !== "ok") return ""; return r.items.map(feedLine).join("\n"); }catch(e){ return ""; }
 }
-async function aimState(){
+// a take is usable when it is a real video at least as long as the page's narration
+const pageText = i => ((cards[i] && cards[i].text) || "").trim();
+function takeBroken(i, t){ if(!t) return true; if(t.still) return false; const vo = M.vo[i]; return !(t.dur >= 5) || (vo ? t.dur + .3 < vo.dur : false); }
+// frames of a take for the AI's eyes: three moments side by side in one small picture
+const FR = new Map();
+async function takeFrames(t){
+  if(FR.has(t.mid)) return FR.get(t.mid);
+  let out = null;
+  try{
+    const v = document.createElement("video"); v.muted = true; v.preload = "auto"; v.src = t.url;
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 10000); });
+    const d = isFinite(v.duration) && v.duration ? v.duration : (t.dur || 0);
+    const c = document.createElement("canvas"); c.width = 3 * 144 + 8; c.height = 256; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    for(let n = 0; n < 3; n++){ await new Promise(ok => { v.onseeked = ok; v.currentTime = d * [.15, .5, .85][n]; setTimeout(ok, 3000); }); g.drawImage(v, n * 148, 0, 144, 256); }
+    v.removeAttribute("src"); v.load();
+    out = await toBlob(c, "image/jpeg", .75);
+  }catch(e){ out = null; }
+  FR.set(t.mid, out); return out;
+}
+async function aimState(feed){
   const imgs = [], lines = [];
-  const addImg = async (src, label) => { if(!src || imgs.length >= 40) return ""; try{ imgs.push(await (await fetch(src)).blob()); return " [image " + imgs.length + "]"; }catch(e){ return ""; } };
+  const film = mPicked().reduce((a, x) => a + x.b - x.a, 0);
   for(let i = 0; i < cards.length; i++){
-    const ls = M.lanes[i] || [];
-    lines.push(`PAGE ${i}${M.off[i] ? " (excluded from the film)" : ""}: text "${(cards[i].text || "").slice(0, 300)}"`);
-    lines.push(`  new voice: ${M.vo[i] ? "yes, voice " + M.vo[i].voice + ", " + M.vo[i].dur.toFixed(1) + " s" : "no"}; takes: ${(M.takes[i] || []).length}; active lane: ${M.act[i] ?? "none"}`);
-    { const c = pageCheck(i); lines.push(`  length: video ${c.video.toFixed(1)} s, narration ${c.voice.toFixed(1)} s (${c.own ? "the take's own voice" : "new voice"})${c.problem ? " -> PROBLEM: " + c.problem : " -> ok"}`); }
-    for(let l = 0; l < ls.length; l++){
-      const ln = ls[l], tk = ln.src && takeOf(ln.src); let s = `  lane ${l}${ln.src ? " (from take " + takeNo(ln.src) + ", the whole take is " + ((tk && tk.dur) || 0).toFixed(1) + " s, this lane uses " + laneLen(ln).toFixed(1) + " s" + (tk && laneLen(ln) + .5 < tk.dur ? ": it was cut, \"restore\" brings the whole take back" : "") + ")" : " (custom)"}, voice offset ${(ln.vo || 0).toFixed(1)} s, pieces:`;
-      for(let k = 0; k < ln.segs.length; k++){ const g = ln.segs[k]; s += `\n    piece ${k}: take ${takeNo(g.mid)} ${g.a.toFixed(2)}-${g.b.toFixed(2)} s (${(g.b - g.a).toFixed(1)} s)` + await addImg(shotImg(g)); }
+    const text = pageText(i), ls = M.lanes[i] || [], takes = M.takes[i] || [];
+    lines.push(`PAGE ${i}${!text ? " (NO TEXT)" : ""}${M.off[i] ? (M.offBy[i] === "me" ? " (EXCLUDED BY THE PERSON)" : " (excluded)") : ""}: "${text.slice(0, 260)}"`);
+    if(!text && M.off[i]) continue;
+    const c = pageCheck(i);
+    lines.push(`  narration: ${M.vo[i] ? "new voice " + M.vo[i].dur.toFixed(1) + " s" : takes.length ? "the take's own voice" : "none yet"}; active lane: ${M.act[i] ?? "none"}; video ${c.video.toFixed(1)} s vs narration ${c.voice.toFixed(1)} s${c.problem ? " -> PROBLEM: " + c.problem : " -> ok"}`);
+    const real = takes.filter(t => !t.still), judge = real.filter(t => !takeBroken(i, t)).length >= 2 && PR.judged[i] !== real.map(t => t.mid).join();
+    for(let k = 0; k < takes.length; k++){
+      const t = takes[k]; let s = `  take ${k + 1} (msg ${t.mid}${t.still ? ", the page picture as a still" : ""}): ${(t.dur || 0).toFixed(1)} s${takeBroken(i, t) ? " BROKEN: too short for the narration, do not use unless nothing else" : ""}`;
+      if(judge && !t.still && imgs.length < 12){ const f = await takeFrames(t); if(f){ imgs.push(f); s += ` [image ${imgs.length}: frames at 15%, 50%, 85%]`; } }
       lines.push(s);
     }
+    if(judge) PR.judging.push([i, real.map(t => t.mid).join()]);
+    for(let l = 0; l < ls.length; l++){
+      const ln = ls[l];
+      lines.push(`  lane ${l}${M.act[i] === l ? " ACTIVE" : ""}${ln.src ? " (take " + takeNo(ln.src) + ")" : " (custom)"}: ${laneLen(ln).toFixed(1)} s, voice offset ${(ln.vo || 0).toFixed(1)} s, pieces: ` + ln.segs.map((g, k) => `${k}=take ${takeNo(g.mid)}${(takeOf(g.mid) || {}).still ? "(still)" : ""} ${g.a.toFixed(1)}-${g.b.toFixed(1)}`).join(", "));
+    }
   }
-  const feed = await botFeed();
-  if(feed) lines.push("\nTELEGRAM BOT CHAT (latest messages, oldest first; videos already taken into the book are listed above as takes):\n" + feed);
-  lines.push("\nTakes already in the book come from bot messages: " + (Object.values(M.takes).flat().map(t => t.mid).join(", ") || "none"));
+  const age = t => ((Date.now() - t) / 60000).toFixed(1);
+  lines.push(`\nFILM: ${film.toFixed(1)} s. MUSIC: ${M.music ? "track ready" + (M.fit ? ", fitted to " + M.fit.dur.toFixed(1) + " s (film " + M.fit.film.toFixed(1) + " s), music " + (M.fit.voiceDb - M.fit.underDb).toFixed(1) + " dB under the narration (setting " + M.mdb + " dB)" : ", not fitted yet") : "none"}.`);
+  lines.push("\nJOBS (newest last):\n" + (PR.jobs.slice(-25).map(j => `job ${j.id} ${j.kind}${j.page != null ? " page " + j.page : ""}: ${j.status}, started ${age(j.since)} min ago${j.before ? ", bot messages after msg " + j.before + " answer it" : ""}${j.note ? " - " + j.note : ""}${j.verdict ? " (your last reading: " + j.verdict + ")" : ""}`).join("\n") || "none"));
+  if(DRY.on) lines.push("\nTEST MODE: nothing is really sent to the bot. A send ends at once with status \"dry\" (not sent). Never wait for a dry job: go on without it.");
+  if(PR.noBot) lines.push("\nMONTAGE ONLY: do not use the bot (no take, music, pictures); work with what is in the book.");
+  if(feed && feed.text) lines.push("\nTELEGRAM BOT CHAT (latest messages, oldest first; WE = our messages):\n" + feed.text);
+  else if(feed && feed.err) lines.push("\nTELEGRAM BOT CHAT: could not be read (" + feed.err + ")");
   return {text: lines.join("\n"), imgs};
 }
-const AIM_RULES = `You are the film editor of a short animated children's film made of book pages. Think like an editor: the NARRATION is the backbone of every page, the picture serves it.
-How the material is made: every take is a ~15 s video from an AI generator with the narrator's voice for that page already inside it, running through the whole take. The takes are split into pieces at shot changes only for convenience: the pieces of one take belong together.
-Rules, in this order:
-1. Never cut the narration. For a page that plays the take's own voice, keep the whole take: all its pieces, in order, untrimmed. Cutting or removing a piece cuts the narrator mid-sentence.
-2. A page with a new voice ("new voice: yes") must have at least as much video as the voice (the "length" line shows both). Never make a page's video shorter than its narration.
-3. If a page needs MORE video than it has (new voice longer than the take, or a piece is broken), do not squeeze it: use another take of the same page, or ask the bot for one more take of that page ("take"), and put it after the first one.
-4. Pieces may go to another page only as extra picture under that page's own narration, never instead of it, and only when that page's narration still has enough video.
-5. Choose the best take when a page has several (active lane). A broken, frozen or off-story take: ask for a new take of the page instead of patching it with pieces.
-6. A page with no video: take a matching BOT [video] from the chat ("grab" by msg id, or "collect"); if there is none, ask for a take; exclude a page only when it has no text, or the person says so.
-7. Re-voice pages ("voice") only if the person already gave some pages a new voice; then give every included page the same voice and make sure the video covers it.
-8. If a page shows "PROBLEM", fix it first. A lane of a take that was cut can be restored whole with "restore".
-9. Read the TELEGRAM BOT CHAT: see what the bot answered (finished videos, errors, queue, limits) and act on it. If the bot refused or reports a limit, do not ask it again now; say so.
-Actions (JSON objects; field "why" is a short reason in Russian for the person, field "what" a short description in Russian of the action):
+const PR_RULES = `You are the producer and film editor of a short animated children's film made from the pages of a book. You run everything at once: pictures, videos from a Telegram bot, narration voice, montage and music. Think like a person doing the job: look at what is really there, read what the bot actually wrote, decide, and say what you think.
+How the material is made: each take is a ~15 s video the bot made for one page; the page's narration is usually a new voice ("new voice") laid over it. The takes are split into pieces at shot changes only for convenience.
+RULES
+1. The narration is the backbone. Every page with text must be in the film. Never exclude a page that has text (only a page with no text, or one the person excluded). A page's active video must be at least as long as its narration (new voice + its offset). Never cut the narration.
+2. Best material: when a page has several takes, pick the best one for the active lane (look at the frames when given: the story of the page, the characters, no frozen or broken picture) and say why. Do not use a BROKEN take (too short) unless there is nothing else.
+3. Missing video: first look in the bot chat for a BOT [video] that answers this page's command ("grab" by msg id) or "collect"; if there is none and nothing for this page is in progress, order a take; if the bot cannot give one, the last resort is "still": the page's own picture under its narration (say clearly that it is a fallback).
+4. Video shorter than the narration: add another take's pieces of the SAME page after it, or order a take; a still only as the last resort.
+5. Nothing extra: no takes, inserts from other pages or effects "just because". A "take" needs a concrete reason (the page has no usable video, or the take is broken/off-story) and a description of what the new video should show. Never order a second take for a page that already has a usable one unless the person asks.
+6. Do not wait blindly. A job sent to the bot is in progress only if the chat shows it is (it answered with progress/queue, or it is plainly still within its normal time, a few minutes). For every bot job in progress give your reading in "jobs": "working" (the chat shows it is being made), "lost" (the bot said nothing about it for too long or the message is gone), "failed" (the bot answered with an error/limit). If the bot reports an error, limit or full queue, act on it: send again later, choose another route, or go on without it; never send the same thing into a full queue.
+7. Do everything that does not depend on the bot right away and in parallel: montage, voice, fitting the music. Music is made for the final film length; it is fitted to the film automatically (trimmed with a fade or extended) and its level is set under the narration automatically; you can change how far under the voice it sits ("musiclevel", default -18 dB, keep it between -24 and -12).
+8. Pictures: improve them only if they were not improved yet and the person runs the whole job; never redo improved pictures.
+9. The person's comments come first: follow them and answer in "thought".
+10. Bot replies you will see: "Слишком много запросов. В очереди уже N запроса" (queue full: send nothing more now), "Генератор перегружен" (overloaded: try later), "Закончился лимит: <model> ... через ~N мин" (limit: no takes until then), "Модель вернула ошибку" / "Модель временно недоступна" (error: try again later or another model), "Технические трудности ... переключаюсь" (fallback model: its "[assistant sent an audio file]" is only text, not a file), "Ваше видео всё ещё генерируется" (in progress), "Проверьте параметры видео" (a confirmation: our message was not a command).
+ACTIONS (each has "what": a short description in Russian for the person and "why": a short reason in Russian)
 {"do":"active","page":P,"lane":L}
-{"do":"restore","page":P,"lane":L}  puts the whole take back into the lane
+{"do":"restore","page":P,"lane":L}   whole take back into the lane
 {"do":"newlane","page":P}
-{"do":"copy","from":[P,L,K],"to":[P,L,POS]}  copies piece K to position POS
-{"do":"move","page":P,"lane":L,"from":K,"to":POS}  reorders inside a lane
+{"do":"copy","from":[P,L,K],"to":[P,L,POS],"reason":"..."}   piece K to position POS (from another page only with a concrete reason)
+{"do":"move","page":P,"lane":L,"from":K,"to":POS}
 {"do":"remove","page":P,"lane":L,"piece":K}
 {"do":"trim","page":P,"lane":L,"piece":K,"start":S,"end":E}
-{"do":"exclude","page":P} / {"do":"include","page":P}
-{"do":"voice","page":P}  re-voice the page text with the voice already used
+{"do":"include","page":P}  {"do":"exclude","page":P} (only pages with no text)
 {"do":"voshift","page":P,"lane":L,"sec":S}
-{"do":"take","page":P}  generate one more take of the page in the bot
-{"do":"grab","msg":ID,"page":P}  take a video the bot already made (a BOT [video] message not in the book yet) as a take of page P
-{"do":"collect"}  take all new videos from the bot chat that match the pages
-An action that would cut a page's narration is refused and undone automatically.
-The person can talk to you while you work: follow their latest comments over everything else, and answer questions in "say" (Russian, short).
-Indexes refer to the state BEFORE your actions; list actions in the order to do them (earlier actions shift piece indexes).
-Reply with JSON only: {"say":"short reply to the person in Russian: what you see and what you will do","actions":[...]}. If nothing needs doing, give an empty actions list.`;
-async function aimPlan(extra){
-  const st = await aimState();
-  const hist = AIM.log.filter(e => e.what !== tx("aimThink")).slice(-40).map(e => (e.who === "me" ? "PERSON: " : e.who === "ai" ? "YOU SAID: " : e.undone ? "UNDONE BY THE PERSON: " : "") + e.what + (e.why ? " (" + e.why + ")" : "")).join("\n");
-  const r = await callApi(AIM_RULES + (extra ? "\n\n" + extra : "") + (AIM.botBlocked ? "\n\nTHE BOT REFUSED NEW TAKES: no more \"take\" actions." : "") + "\n\nWHAT HAPPENED SO FAR (oldest first):\n" + (hist || "nothing yet") + "\n\nCURRENT STATE:\n" + st.text, st.imgs, OPUS);
-  const m = r.match(/\{[\s\S]*\}/); if(!m) return {actions: []};
-  try{ const o = JSON.parse(m[0]); return {say: o.say || "", actions: o.actions || []}; }catch(e){ return {actions: []}; }
+{"do":"voice","pages":[P,...]}   new narration voice for pages without it (same voice as the others)
+{"do":"take","page":P,"reason":"...","look":"what the new video must show"}   one more video of the page from the bot
+{"do":"grab","msg":ID,"page":P}   a BOT [video] from the chat that is not in the book yet, as a take of page P
+{"do":"collect"}   take all new matching videos from the bot chat
+{"do":"still","page":P}   last resort: the page picture as video under its narration
+{"do":"music"}   order the film music in the bot (only if there is none or the person asks)
+{"do":"musiclevel","db":-18}
+{"do":"pictures","mode":"gpt|runway"}
+Indexes refer to the state BEFORE your actions; list them in the order to do them.
+Reply with JSON only: {"thought":"2-4 sentences in Russian: what you see (also in the bot chat), what you conclude and do","jobs":[{"job":N,"state":"working|lost|failed","why":"short, Russian"}],"actions":[...],"wait":{"reason":"what exactly you wait for, in Russian","max_s":N}}
+"wait" only when something is really in progress; max_s at most 600. When everything is done and checked, give empty actions and no wait.`;
+async function prPlan(feed){
+  PR.judging = [];
+  const st = await aimState(feed);
+  const hist = AIM.log.slice(-45).map(e => (e.who === "me" ? "PERSON: " : e.who === "ai" ? "YOU: " : e.undone ? "UNDONE BY THE PERSON: " : "") + e.what + (e.why ? " (" + e.why + ")" : "")).join("\n");
+  const fails = AIM.fails.splice(0);
+  const extra = (aimProblems().length ? "\nPAGES WITH A NARRATION PROBLEM (fix first): " + aimProblems().map(p => p.text).join("; ") : "") +
+    (aimMissing().length ? "\nPAGES WITH TEXT STILL WITHOUT VIDEO IN THEIR ACTIVE LANE: " + aimMissing().join(", ") : "") +
+    (fails.length ? "\nYOUR LAST ACTIONS THAT DID NOT WORK (do not repeat them the same way):\n" + fails.join("\n") : "");
+  const r = await callApi(PR_RULES + "\n" + extra + "\n\nWHAT HAPPENED SO FAR (oldest first):\n" + (hist || "nothing yet") + "\n\nCURRENT STATE (" + new Date().toTimeString().slice(0, 5) + "):\n" + st.text, st.imgs, OPUS);
+  const m = r.match(/\{[\s\S]*\}/); if(!m) throw {code: "invalid_json"};
+  let o; try{ o = JSON.parse(m[0]); }catch(e){ throw {code: "invalid_json"}; }
+  for(const [i, sig] of PR.judging) PR.judged[i] = sig;
+  return {thought: o.thought || o.say || "", actions: Array.isArray(o.actions) ? o.actions : [], jobs: Array.isArray(o.jobs) ? o.jobs : [], wait: o.wait || null};
 }
 const recentlySent = i => M.sent[i] && Date.now() - M.sent[i] < 40 * 60000;
 const voiceInUse = () => { const v = Object.values(M.vo)[0]; return v ? v.voice : null; };
+// one take request: the page picture with its command; the answer is read by the AI in the next rounds, nothing waits here
 async function aimTake(i){
   const c = cards[i]; if(!c || !document.documentElement.dataset.sbExt) return {status: "noext"};
   let img = ""; if(c.blob){ try{ img = await blobToData(c.blob); }catch(e){} }
-  const st = await gridAsk({img, text: img ? await fitCaption(compose(c)) : compose(c)});
-  if(st.status !== "sent") return st;
-  M.sent[i] = Date.now(); mSave(); AP.lastBefore = st.before || AP.lastBefore || 0;
-  // the bot answers within seconds when it cannot take the job (queue full, daily limit): then no more takes
-  const t0 = Date.now();
-  while(Date.now() - t0 < 25000){
-    await new Promise(r => setTimeout(r, 5000));
-    const p = await gridAsk({poll: true, after: st.before || 0});
-    if(p.status === "busy"){ delete M.sent[i]; mSave(); return {status: "refused", text: p.text || ""}; }
-    if(p.status === "ready") break;
-  }
-  return {status: "sent"};
+  const st = await gridAsk({img, text: img && !DRY.on ? await fitCaption(compose(c)) : compose(c)});
+  if(st.status === "sent"){ M.sent[i] = Date.now(); mSave(); }
+  return st;
 }
 async function aimDo(a){
   const P = a.page, ls = M.lanes[P] || [];
@@ -1677,170 +1868,296 @@ async function aimDo(a){
   const GP = a.do === "copy" ? (a.to || [])[0] : P, guard = ["remove", "trim", "copy", "move", "active", "voshift"].includes(a.do) && cards[GP];
   const prob0 = guard ? pageCheck(GP).problem : "";
   switch(a.do){
-    case "active": if(!ls[a.lane]) { ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(700); M.act[P] = a.lane; break;
-    case "restore": { const l = ls[a.lane], t = l && l.src && takeOf(l.src); if(!t){ ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(700); l.segs = (M.shots[l.src] || [{a: 0, b: t.dur || 0}]).map(g => ({mid: l.src, a: g.a, b: g.b})); break; }
+    case "active": if(!ls[a.lane]) { ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(300); M.act[P] = a.lane; break;
+    case "restore": { const l = ls[a.lane], t = l && l.src && takeOf(l.src); if(!t){ ok = false; break; } aimFlash(laneSel(P, a.lane)); await aimSleep(300); l.segs = (M.shots[l.src] || [{a: 0, b: t.dur || 0}]).map(g => ({mid: l.src, a: g.a, b: g.b})); break; }
     case "newlane": (M.lanes[P] = ls).push({src: null, segs: []}); if(M.act[P] == null) M.act[P] = ls.length - 1; break;
     case "copy": { const [fp, fl, fk] = a.from || [], [tp, tl, pos] = a.to || []; const s = M.lanes[fp] && M.lanes[fp][fl] && M.lanes[fp][fl].segs[fk]; const d = M.lanes[tp] && M.lanes[tp][tl];
-      if(!s || !d){ ok = false; break; } aimFlash(pieceSel(fp, fl, fk)); await aimSleep(800); d.segs.splice(Math.min(pos ?? d.segs.length, d.segs.length), 0, {...s}); break; }
-    case "move": { const l = ls[a.lane]; if(!l || !l.segs[a.from]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.from)); await aimSleep(800); const [s] = l.segs.splice(a.from, 1); l.segs.splice(Math.min(a.to, l.segs.length), 0, s); break; }
-    case "remove": { const l = ls[a.lane]; if(!l || !l.segs[a.piece]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(800); l.segs.splice(a.piece, 1); break; }
-    case "trim": { const l = ls[a.lane], s = l && l.segs[a.piece], t = s && takeOf(s.mid); if(!s){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(800);
+      if(!s || !d){ ok = false; break; }
+      if(fp !== tp && String(a.reason || "").trim().length < 12){ AIM.fails.push(what + ": a piece from another page needs a concrete reason"); aimSay("⏭ " + what, tx("prNoReason")); return false; }
+      aimFlash(pieceSel(fp, fl, fk)); await aimSleep(300); d.segs.splice(Math.min(pos ?? d.segs.length, d.segs.length), 0, {...s}); break; }
+    case "move": { const l = ls[a.lane]; if(!l || !l.segs[a.from]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.from)); await aimSleep(300); const [s] = l.segs.splice(a.from, 1); l.segs.splice(Math.min(a.to, l.segs.length), 0, s); break; }
+    case "remove": { const l = ls[a.lane]; if(!l || !l.segs[a.piece]){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(300); l.segs.splice(a.piece, 1); break; }
+    case "trim": { const l = ls[a.lane], s = l && l.segs[a.piece], t = s && takeOf(s.mid); if(!s){ ok = false; break; } aimFlash(pieceSel(P, a.lane, a.piece)); await aimSleep(300);
       const na = Math.max(0, +a.start), nb = Math.min((t && t.dur) || s.b, +a.end); if(isFinite(na) && isFinite(nb) && nb - na >= .2){ s.a = +na.toFixed(3); s.b = +nb.toFixed(3); } else ok = false; break; }
-    case "collect": { aimSay("⬇ " + what, why); const n0 = Object.values(M.takes).flat().length; await mCollect(); const got = Object.values(M.takes).flat().length - n0; if(!got){ AIM.fails.push(what + ": no new matching videos were found automatically, use grab with a message id"); aimSay("⚠ " + what, tx("aimNoNew")); } return got > 0; }
-    case "grab": { if(Object.values(M.takes).flat().some(t => t.mid === a.msg)){ aimSay("⏭ " + what, tx("aimHave")); AIM.fails.push(what + ": msg " + a.msg + " is already in the book"); return false; }
+    case "grab": { if(Object.values(M.takes).flat().some(t => +t.mid === +a.msg)){ aimSay("⏭ " + what, tx("aimHave")); AIM.fails.push(what + ": msg " + a.msg + " is already in the book"); return false; }
       if(!cards[P]){ AIM.fails.push(what + ": no page " + P); aimSay("⚠ " + what, tx("aimSkip")); return false; }
-      aimSay("⬇ " + what, why); let g = await mediaAsk({op: "get", mid: a.msg}); if(g.status !== "ok") g = await mediaAsk({op: "get", mid: a.msg}); if(g.status !== "ok"){ AIM.fails.push(what + ": could not download msg " + a.msg + " (" + g.status + ")"); aimSay("⚠ " + what, tx("mGetFail", {n: 1})); return false; }
+      let g = await mediaAsk({op: "get", mid: +a.msg}); if(g.status !== "ok") g = await mediaAsk({op: "get", mid: +a.msg}); if(g.status !== "ok"){ AIM.fails.push(what + ": could not download msg " + a.msg + " (" + g.status + ")"); aimSay("⚠ " + what, tx("mGetFail", {n: 1}) + " (" + g.status + ")"); return false; }
       const blob = await dataToBlob(g.data), url = URL.createObjectURL(blob), dur = await vidDur(url);
-      (M.takes[P] = M.takes[P] || []).push({mid: a.msg, dur, blob, url});
+      (M.takes[P] = M.takes[P] || []).push({mid: +a.msg, dur, blob, url});
       if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + a.msg, bookId: curBookId, blob}), "media"); }catch(e){}
-      ensureLanes && ensureLanes(); mSave(); mRender(); return true; }
-    case "exclude": M.off[P] = true; break;
-    case "include": delete M.off[P]; break;
+      ensureLanes(); mSave(); mRender(); aimSay("⬇ " + what, why); return true; }
+    case "exclude": if(pageText(P)){ AIM.fails.push(what + ": page " + P + " has text, it must stay in the film"); aimSay("⛔ " + what, tx("prKeepText")); return false; } M.off[P] = true; M.offBy[P] = "ai"; break;
+    case "include": delete M.off[P]; delete M.offBy[P]; break;
     case "voshift": { const l = ls[a.lane]; if(!l){ ok = false; break; } l.vo = Math.max(0, +a.sec || 0); break; }
-    case "voice": { if(M.vo[P]) break; const v = voiceInUse(); if(v) lsSet("sbVoice", v); aimSay("🎙 " + what, why); await vScenes([P]); return !!M.vo[P]; }
-    case "take": {
-      if(AIM.botBlocked){ aimSay("⏭ " + what, tx("aimNoTakes")); AIM.fails.push(what + ": the bot refuses new takes now"); return false; }
-      if(recentlySent(P)){ aimSay("⏭ " + what, tx("apAlready")); AIM.takes.add(P); return true; }
-      aimSay("✈ " + what, why); const st = await aimTake(P);
-      if(st.status === "sent"){ AIM.takes.add(P); return true; }
-      else{ AIM.botBlocked = true; AIM.fails.push(what + ": the bot refused (" + (st.text || st.status).slice(0, 120) + ")"); aimSay("⛔ " + tx("aimBotNo"), (st.text || (st.status === "noext" ? tx("tgNoExt") : (T[UI]["tg_" + st.status] || T.en["tg_" + st.status]) ? tx("tg_" + st.status) : tx("tg_err"))).slice(0, 200)); }
-      return false; }
     default: ok = false;
   }
   if(!ok){ AIM.fails.push(JSON.stringify(a).slice(0, 200) + ": invalid (wrong page/lane/piece index or unknown action)"); aimSay("⚠ " + what, tx("aimSkip")); return false; }
   if(guard){ const prob1 = pageCheck(GP).problem; if(prob1 && !prob0){ restore(before); mRender(); AIM.fails.push(what + ": refused and undone, page " + GP + ": " + prob1); aimSay("⛔ " + what, tx("aimCutNo")); return false; } }
   mSave(); mRender();
-  AIM.log.push({what: "✓ " + what, why, before, after: snap()}); aimRender(); return true;
+  AIM.log.push({what: "✓ " + what, why, before, after: snap(), t: Date.now()}); aimRender(); return true;
 }
-// what is still missing: included pages without a single piece in their active lane
-function aimMissing(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i]) continue; const l = (M.lanes[i] || [])[M.act[i]]; if(!l || !l.segs.length) r.push(i); } return r; }
+// pages with text that have no video in their active lane
+function aimMissing(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i] || !pageText(i)) continue; const l = (M.lanes[i] || [])[M.act[i]]; if(!l || !l.segs.length) r.push(i); } return r; }
 // the narration decides the length of a page: the new voice (with its offset), or the take's own voice, which runs through the whole take
 function pageCheck(i){
-  const l = (M.lanes[i] || [])[M.act[i]]; if(!l) return {video: 0, voice: 0, own: false, problem: "no video"};
+  const l = (M.lanes[i] || [])[M.act[i]]; if(!l || !l.segs.length) return {video: 0, voice: M.vo[i] ? M.vo[i].dur : 0, own: !M.vo[i], problem: "no video"};
   const video = laneLen(l), vo = M.vo[i];
   if(vo){ const voice = (l.vo || 0) + (vo.dur || 0); return {video, voice, own: false, problem: video + .3 < voice ? "video " + video.toFixed(1) + " s is shorter than the new voice " + voice.toFixed(1) + " s (the end of the narration would be lost): add video, do not cut" : ""}; }
   // no new voice: the take speaks for itself, cutting it cuts the narrator mid-sentence
-  const mine = new Set((M.takes[i] || []).map(t => t.mid)), mids = [...new Set(l.segs.map(g => g.mid))].filter(m => mine.has(m));
+  const mine = new Set((M.takes[i] || []).filter(t => !t.still).map(t => t.mid)), mids = [...new Set(l.segs.map(g => g.mid))].filter(m => mine.has(m));
   const full = mids.reduce((a, m) => a + ((takeOf(m) || {}).dur || 0), 0), kept = l.segs.filter(g => mine.has(g.mid)).reduce((a, g) => a + g.b - g.a, 0);
-  if(!mids.length) return {video, voice: 0, own: true, problem: "this page plays only pieces of other pages: their narration belongs to other pages. Use this page's own take, or give it a new voice"};
+  if(!mids.length) return {video, voice: 0, own: true, problem: "this page has no narration of its own here (no own take, no new voice): give it a new voice"};
   return {video, voice: full, own: true, problem: kept + .5 < full ? "the take's own narration is cut: " + kept.toFixed(1) + " s of " + full.toFixed(1) + " s left. Restore the whole take (\"restore\") or give the page a new voice first" : ""};
 }
-function aimProblems(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i]) continue; const c = pageCheck(i); if(c.problem) r.push({i, text: "page " + i + ": " + c.problem}); } return r; }
-async function aimRun(){
-  if(AIM.on) return; AIM.on = true; AIM.paused = false; AIM.takes = AIM.takes || new Set(); AIM.fails = []; AIM.note = false; aimRender();
-  let stuck = 0;
-  try{
-    for(let round = 0; round < 12 && AIM.on; round++){
-      AIM.note = false;
-      if(document.documentElement.dataset.sbExt){ AIM.log.push({what: "🔎 " + tx("apScan"), why: ""}); aimRender(); await mCollect(); AIM.log.pop(); }
-      AIM.log.push({what: tx("aimThink"), why: ""}); aimRender();
-      const miss0 = aimMissing(), fails = AIM.fails.splice(0);
-      const plan = await aimPlan((round ? "Follow-up round: new takes or new comments may have arrived; finish what is left." : "") +
-        (aimProblems().length ? "\nPAGES WITH A NARRATION PROBLEM (fix first): " + aimProblems().map(p => p.text).join("; ") : "") +
-        (miss0.length ? "\nPAGES STILL WITHOUT ANY VIDEO IN THEIR ACTIVE LANE: " + miss0.join(", ") + ". Fix them first: grab a matching BOT [video] from the chat by its msg id, or copy a fitting piece, or ask for a take, or exclude the page if nothing can be done." : "") +
-        (fails.length ? "\nYOUR LAST ACTIONS THAT DID NOT WORK (do not repeat them the same way):\n" + fails.join("\n") : ""));
-      AIM.log.pop(); aimRender();
-      if(plan.say){ AIM.log.push({who: "ai", what: "🤖 " + plan.say, why: ""}); aimRender(); }
-      let done = 0;
-      for(const a of plan.actions){ if(AIM.note) break; await aimSleep(500); if(await aimDo(a)) done++; }
-      if(AIM.note) continue;
-      if(!AIM.takes.size){
-        const miss = aimMissing(), probs = aimProblems();
-        if(!miss.length && !probs.length && !AIM.fails.length){ aimSay(tx("aimDone"), ""); break; }
-        if(!miss.length && probs.length) AIM.fails.push(...probs.map(p => "still a problem on " + p.text));
-        if(!done){ stuck++; if(stuck >= 2){ aimSay("⚠ " + tx("aimStuck", {p: (miss.length ? miss : aimProblems().map(x => x.i)).map(i => i + 1).join(", ") || "-"}), AIM.fails.slice(-3).join("; ").slice(0, 300)); break; } }
-        else stuck = 0;
-        continue;
-      }
-      // new takes were asked for: wait for them in the bot chat, then look again (a comment from the person cuts the wait short)
-      aimSay(tx("aimWaitTakes"), "");
-      const want = [...AIM.takes]; AIM.takes = new Set();
-      const t0 = Date.now();
-      const had = want.map(i => (M.takes[i] || []).length);
-      let seenBot = 0; { const f = await mediaAsk({op: "feed", n: 30}); if(f.status === "ok") seenBot = Math.max(0, ...f.items.map(m => m.id)); }
-      while(Date.now() - t0 < 15 * 60000 && !AIM.note){
-        for(let w = 0; w < 60 && !AIM.note; w++) await aimSleep(1000);
-        await mCollect();
-        if(want.every((i, k) => (M.takes[i] || []).length > had[k])) break;
-        // the bot wrote something that is not a video (an error, a limit, a question): the AI reads it and decides, no blind waiting
-        const f = await mediaAsk({op: "feed", n: 30});
-        const news = f.status === "ok" ? f.items.filter(m => m.id > seenBot && !m.me && m.kind === "text" && (m.text || "").trim().length > 3) : [];
-        if(news.length){ seenBot = Math.max(seenBot, ...news.map(m => m.id)); aimSay("📨 " + tx("aimBotSaid"), news.map(m => m.text).join(" / ").slice(0, 200)); break; }
-      }
-    }
-  }catch(e){ if(e !== "stop") aimSay("⚠ " + (e && e.message || e), ""); }
-  finally{ AIM.on = false; AIM.paused = false; aimRender(); }
+function aimProblems(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i] || !pageText(i)) continue; const c = pageCheck(i); if(c.problem) r.push({i, text: "page " + i + ": " + c.problem}); } return r; }
+
+// ----- jobs: everything that takes time runs as a job beside the others; Telegram requests still go one after another (tgSerial)
+const PR = {on: false, paused: false, jobs: [], seq: 0, tl: [], poke: null, feedSig: "", noBot: false, judged: {}, judging: [], triedVid: new Set(), rounds: 0};
+const prActive = j => j.status === "running" || j.status === "sent";
+const prBusy = (kind, page) => PR.jobs.some(j => prActive(j) && j.kind === kind && (page == null || j.page === page));
+function prPoke(why){ const f = PR.poke; PR.poke = null; if(f) f(why || "event"); }
+const JOB_ICON = {take: "✈", voice: "🎙", music: "🎵", collect: "⬇", pictures: "✨", still: "🖼"};
+function prJobsRender(){
+  const box = $("#prJobs"); if(!box) return;
+  const show = PR.jobs.filter(j => prActive(j) || (j.end && Date.now() - j.end < 20000));
+  box.innerHTML = "";
+  for(const j of show){ const s = document.createElement("span"); s.className = "jb " + j.status;
+    s.textContent = (JOB_ICON[j.kind] || "•") + " " + j.label + " · " + (prActive(j) ? fmt((Date.now() - j.since) / 1000) : tx("prSt_" + j.status)); box.appendChild(s); }
 }
-// the person's line: a comment while it works makes it re-plan after the current step; when idle it starts a new pass
+setInterval(() => { if(PR.on) prJobsRender(); }, 1000);
+function prJob(kind, page, label, fn){
+  const j = {id: ++PR.seq, kind, page, label, since: Date.now(), status: "running", note: ""};
+  PR.jobs.push(j); PR.tl.push({t: Date.now(), id: j.id, kind, page, ev: "start"}); prJobsRender();
+  (async () => {
+    try{ const r = await fn(j); if(j.status === "running"){ j.status = (r && r.status) || (r === false ? "failed" : "done"); if(r && r.note) j.note = r.note; } }
+    catch(e){ j.status = e === "stop" ? "stopped" : "failed"; if(e !== "stop") j.note = String((e && e.message) || (e && e.code) || e).slice(0, 200); }
+    j.end = Date.now(); PR.tl.push({t: j.end, id: j.id, kind, page, ev: "end", status: j.status});
+    if(j.status === "failed") aimSay("⚠ " + j.label, j.note);
+    else if(j.status === "dry") aimSay("🧪 " + j.label, tx("tg_dry"));
+    else if(j.status === "done") aimSay("✓ " + j.label, j.note || "");
+    prJobsRender(); prPoke("job " + j.id + " " + j.status);
+  })();
+  return j;
+}
+// a take sent to the bot is done when a video of that page newer than our message is in the book
+function prResolve(){
+  for(const j of PR.jobs){
+    if(j.kind !== "take" || j.status !== "sent") continue;
+    if((M.takes[j.page] || []).some(t => !t.still && +t.mid > (j.before || 0))){ j.status = "done"; j.done = Date.now(); j.note = tx("prGotVid"); PR.tl.push({t: j.done, id: j.id, kind: "take", page: j.page, ev: "resolved"}); aimSay("✓ " + j.label, j.note); }
+    else if(Date.now() - j.since > 25 * 60000){ j.status = "lost"; j.note = tx("prNoVid25"); aimSay("⌛ " + j.label, j.note); }
+    // without the AI saying the bot works on it, a request older than 8 minutes is not counted as in progress
+    else if(Date.now() - j.since > 8 * 60000 && !j.working){ j.status = "lost"; j.note = tx("prNoSign"); aimSay("⌛ " + j.label, j.note); }
+  }
+}
+async function prFeed(){
+  if(PR.noBot || !document.documentElement.dataset.sbExt) return null;
+  const r = await mediaAsk({op: "feed", n: 30});
+  if(r.status !== "ok") return {err: tx("tg_" + r.status) !== "tg_" + r.status ? tx("tg_" + r.status) : r.status, text: "", items: [], sig: "err:" + r.status, newVideos: []};
+  const have = new Set(Object.values(M.takes).flat().map(t => +t.mid));
+  const items = r.items || [];
+  return {items, text: items.map(feedLine).join("\n"), sig: items.map(m => m.id + m.kind + (m.dur || "") + (m.text || "").length).join("|"),
+    newVideos: items.filter(m => !m.me && m.kind === "video" && !have.has(m.id) && !PR.triedVid.has(m.id)).map(m => m.id)};
+}
+const prSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms){ if(!PR.on) throw "stop"; await new Promise(r => setTimeout(r, 200)); } };
+// a wait has a reason and a cap; it ends at once when a job ends, the person writes, or the bot chat changes
+async function prWait(cap, reason){
+  const t0 = Date.now(); let lastFeed = Date.now(), busyFeed = false;
+  const botSide = () => PR.jobs.some(j => j.status === "sent" || (j.kind === "music" && j.status === "running"));
+  aimSay("⏳ " + reason, tx("prWaitCap", {t: fmt(cap / 1000)}));
+  const why = await new Promise(ok => {
+    PR.poke = ok;
+    const tick = async () => {
+      if(PR.poke !== ok) return;
+      if(!PR.on) return prPoke("stop");
+      if(AIM.note) return prPoke("person");
+      if(Date.now() - t0 >= cap) return prPoke("cap");
+      if(!PR.jobs.some(prActive)) return prPoke("nothing in progress");
+      mMsg("⏳ " + reason + " · " + fmt((Date.now() - t0) / 1000) + " / " + fmt(cap / 1000));
+      if(botSide() && !busyFeed && Date.now() - lastFeed > 20000){
+        busyFeed = true; lastFeed = Date.now();
+        try{ const f = await prFeed(); if(f && f.sig !== PR.feedSig && PR.poke === ok) return prPoke("chat"); }catch(e){} finally{ busyFeed = false; }
+      }
+      setTimeout(tick, 1000);
+    };
+    tick();
+  });
+  PR.tl.push({t: Date.now(), ev: "wake", why, waited: Date.now() - t0, cap});
+  return why;
+}
+// at the end the code itself checks every page: text pages in the film, video not shorter than narration, music as long as the film
+async function prFinish(){
+  let changed = false;
+  for(let i = 0; i < cards.length; i++){
+    if(!pageText(i)) continue;
+    if(M.off[i] && M.offBy[i] !== "me"){ delete M.off[i]; delete M.offBy[i]; changed = true; aimSay("↩ " + tx("prBackIn", {p: sceneName(i)}), tx("prKeepText")); }
+    if(M.off[i]) continue;
+    const ls = M.lanes[i] || [];
+    if(!(ls[M.act[i]] && ls[M.act[i]].segs.length) && ls.some(l => l.segs.length)){
+      let best = -1, bl = -1; ls.forEach((l, k) => { const L = laneLen(l), bad = l.src && takeBroken(i, takeOf(l.src)); const sc = L - (bad ? 1000 : 0); if(l.segs.length && sc > bl){ bl = sc; best = k; } });
+      M.act[i] = best; changed = true; aimSay("✓ " + tx("prPickLane", {p: sceneName(i)}), "");
+    }
+    let c = pageCheck(i);
+    if(!c.video && !M.vo[i]){
+      if(prBusy("voice", i) || PR.voiceTried.has(i)) continue;
+      PR.voiceTried.add(i);
+      prJob("voice", i, tx("prVoiceP", {p: sceneName(i)}), async () => { await vScenes([i]); return M.vo[i] ? {status: "done"} : {status: "failed", note: tx("vFail", {t: ""})}; });
+      changed = true; continue;
+    }
+    if(c.video + .05 < c.voice || !c.video){
+      if(prBusy("still", i)) continue;
+      const need = +(c.voice - c.video + .4).toFixed(2);
+      aimSay("🖼 " + tx("prStill", {p: sceneName(i), s: need.toFixed(1)}), tx("prStillWhy"));
+      try{ await makeStill(i, need, true); changed = true; }catch(e){ aimSay("⚠ " + tx("prStill", {p: sceneName(i), s: need.toFixed(1)}), String(e && e.message || e)); }
+    }
+  }
+  if(PR.jobs.some(prActive)) return true;
+  if(!M.music && !PR.noBot && !PR.musicTried){ PR.musicTried = true; prStartMusic(); return true; }
+  if(M.music) await mFitMusic();
+  if(changed){ mSave(); mRender(); }
+  return changed;
+}
+function prStartMusic(){
+  if(prBusy("music")) return null;
+  return prJob("music", null, tx("apMusic"), async () => { const r = await mMusic(); if(M.music) mFitSoon(); return r && r.ok ? {status: "done"} : {status: r && r.dry ? "dry" : "failed", note: (r && r.why) || ""}; });
+}
+// the AI's actions: edits happen at once, long work starts as a job and the loop goes on
+async function prDo(a){
+  const what = a.what || a.do, why = a.why || "";
+  const P = a.page;
+  switch(a.do){
+    case "voice": {
+      const pages = [].concat(a.pages != null ? a.pages : P).map(Number).filter(i => cards[i] && pageText(i) && !M.vo[i] && !prBusy("voice", i));
+      if(!pages.length){ AIM.fails.push(what + ": no page needs a voice"); return false; }
+      const v = voiceInUse() || await apVoice(); lsSet("sbVoice", v); vBtn();
+      aimSay("🎙 " + what, why);
+      for(const i of pages) prJob("voice", i, tx("prVoiceP", {p: sceneName(i)}), async () => { await vScenes([i]); return M.vo[i] ? {status: "done"} : {status: "failed", note: tx("vFail", {t: ""})}; });
+      return true; }
+    case "take": {
+      if(PR.noBot){ AIM.fails.push(what + ": montage only, no bot"); return false; }
+      if(!cards[P] || !pageText(P)){ AIM.fails.push(what + ": no such page with text"); return false; }
+      if(prBusy("pictures")){ AIM.fails.push(what + ": the pictures are being improved, takes come after them"); return false; }
+      if(prBusy("take", P)){ AIM.fails.push(what + ": a take for page " + P + " is already in progress"); aimSay("⏭ " + what, tx("apAlready")); return false; }
+      const usable = (M.takes[P] || []).some(t => !t.still && !takeBroken(P, t));
+      if(String(a.reason || "").trim().length < 12 || String(a.look || "").trim().length < 8 || (usable && !/person|человек|просил/i.test(a.reason))){
+        AIM.fails.push(what + ": refused, " + (usable ? "page " + P + " already has a usable take" : "a take needs a concrete reason and what it must show")); aimSay("⏭ " + what, tx("prNoReason")); return false; }
+      aimSay("✈ " + what, why + (a.look ? " · " + a.look : ""));
+      prJob("take", P, tx("apTake", {p: sceneName(P)}), async j => {
+        const st = await aimTake(P);
+        if(st.status === "sent"){ j.before = st.before || 0; j.status = "sent"; j.note = tx("prSent"); return; }
+        if(st.status === "dry") return {status: "dry", note: tx("tg_dry")};
+        return {status: "failed", note: (st.text || (T.en["tg_" + st.status] ? tx("tg_" + st.status) : st.status)).slice(0, 200)};
+      });
+      return true; }
+    case "collect":
+      if(PR.noBot || prBusy("collect")) return false;
+      prJob("collect", null, tx("apScan"), async () => { const n0 = Object.values(M.takes).flat().length; await mCollect(); prResolve(); const got = Object.values(M.takes).flat().length - n0; return {status: "done", note: tx("mFound", {n: Object.values(M.takes).flat().length, k: got})}; });
+      return true;
+    case "grab":
+      if(PR.noBot) return false;
+      prJob("collect", P, what, async () => { const ok = await aimDo(a); prResolve(); return ok ? {status: "done"} : {status: "failed", note: AIM.fails[AIM.fails.length - 1] || ""}; });
+      return true;
+    case "still":
+      if(!cards[P] || prBusy("still", P)) return false;
+      prJob("still", P, tx("prStillJ", {p: sceneName(P)}), async () => { const c = pageCheck(P); const len = Math.max(1, c.video ? c.voice - c.video + .4 : (c.voice || 12) + .4); await makeStill(P, +len.toFixed(2), !!c.video); return {status: "done"}; });
+      aimSay("🖼 " + what, why || tx("prStillWhy")); return true;
+    case "music":
+      if(PR.noBot){ AIM.fails.push(what + ": montage only, no bot"); return false; }
+      if(prBusy("music")){ AIM.fails.push(what + ": music is already being made"); return false; }
+      PR.musicTried = true; aimSay("🎵 " + what, why); prStartMusic(); return true;
+    case "musiclevel": {
+      const db = Math.max(-30, Math.min(-8, Math.round(+a.db)));
+      if(!isFinite(db)) return false;
+      M.mdb = db; $("#mVol").value = db; mLvlLabel(); mSave(); aimSay("🎚 " + tx("prLevel", {d: db}), why); await mFitMusic(); return true; }
+    case "pictures":
+      if(PR.noBot) return false;
+      if(!prPictures(a.mode)){ AIM.fails.push(what + ": pictures are already improved or being improved"); return false; }
+      return true;
+    default: return await aimDo(a);
+  }
+}
+async function prRun(opt){
+  opt = opt || {};
+  if(PR.on || !cards.length) return;
+  PR.on = true; AIM.on = true; PR.paused = false; PR.noBot = !!opt.noBot || !document.documentElement.dataset.sbExt; PR.t0 = Date.now(); PR.rounds = 0; PR.musicTried = !!M.music; PR.feedSig = ""; PR.voiceTried = new Set();
+  AIM.fails = []; AIM.note = false;
+  $("#montage").hidden = false; $("#montage").open = true;
+  aimSay("🚀 " + tx(PR.noBot ? "prStartM" : "apStart"), DRY.on ? tx("prDryOn") : "");
+  if(opt.pictures && !PR.noBot) prPictures();
+  let stuck = 0, aiErr = 0;
+  try{
+    while(PR.on){
+      while(PR.paused && PR.on) await prSleep(500);
+      if(Date.now() - PR.t0 > 120 * 60000 || PR.rounds >= 60){ aimSay("⏹ " + tx("prCapAll"), ""); break; }
+      PR.rounds++;
+      prResolve();
+      let feed = null;
+      if(!PR.noBot){ mMsg(tx("prReading")); feed = await prFeed(); }
+      if(feed && feed.newVideos.length && !prBusy("collect")){
+        feed.newVideos.forEach(id => PR.triedVid.add(id));
+        prJob("collect", null, tx("prNewVid", {n: feed.newVideos.length}), async () => { const n0 = Object.values(M.takes).flat().length; await mCollect(); prResolve(); return {status: "done", note: tx("mFound", {n: Object.values(M.takes).flat().length, k: Object.values(M.takes).flat().length - n0})}; });
+      }
+      if(feed) PR.feedSig = feed.sig;
+      AIM.note = false;
+      mMsg("💭 " + tx("aimThink"));
+      let plan;
+      try{ plan = await prPlan(feed); aiErr = 0; }
+      catch(e){
+        if(e === "stop") throw e;
+        aimSay("⚠ " + tx("prAiErr"), errText(e));
+        if(++aiErr >= 4) break;
+        await prSleep(15000 * aiErr); continue;
+      }
+      if(!PR.on) break;
+      if(plan.thought){ AIM.log.push({who: "ai", what: "💭 " + plan.thought, why: "", t: Date.now()}); aimRender(); mMsg("💭 " + plan.thought); }
+      for(const v of plan.jobs){ const j = PR.jobs.find(x => x.id === +v.job); if(!j) continue; j.verdict = (v.state || "") + (v.why ? ": " + v.why : ""); j.working = v.state === "working";
+        if(prActive(j) && j.kind === "take" && /^(lost|failed)$/.test(v.state)){ j.status = v.state; j.note = v.why || ""; j.end = Date.now(); aimSay("🧭 " + j.label + ": " + tx("prSt_" + v.state), v.why || ""); } }
+      let tried = 0, done = 0;
+      for(const a of plan.actions){ if(!PR.on || AIM.note) break; tried++; try{ if(await prDo(a)) done++; }catch(e){ if(e === "stop") throw e; AIM.fails.push((a.what || a.do) + ": error " + (e && e.message || e)); } }
+      prResolve();
+      const busy = PR.jobs.filter(prActive);
+      if(!tried && !busy.length){
+        if(await prFinish()) continue;
+        break;
+      }
+      if(tried && !done && !busy.length){ if(++stuck >= 3){ aimSay("⚠ " + tx("aimStuck", {p: (aimMissing().concat(aimProblems().map(x => x.i))).map(i => i + 1).join(", ") || "-"}), AIM.fails.slice(-3).join("; ").slice(0, 300)); await prFinish(); break; } }
+      else stuck = 0;
+      if(AIM.note || !busy.length){ await prSleep(800); continue; }
+      const reason = (plan.wait && plan.wait.reason) || busy.map(j => j.label).join(", ");
+      const cap = Math.min(600, Math.max(20, +(plan.wait && plan.wait.max_s) || 240)) * 1000;
+      await prWait(cap, reason);
+    }
+    if(PR.on){ await prReport(); aimSay("✅ " + tx("apDone"), ""); }
+  }catch(e){ if(e !== "stop") aimSay("⚠ " + ((e && e.message) || errText(e)), ""); else aimSay(tx("aimStopped"), ""); }
+  finally{ PR.on = false; AIM.on = false; PR.paused = false; PR.poke = null; mMsg(""); aimRender(); }
+}
+// what the film looks like now, measured: pages, lengths, music length and level
+function prChecks(){
+  const pages = cards.map((c, i) => { const ch = pageCheck(i); return {i, text: !!pageText(i), inFilm: !M.off[i] && ch.video > 0, offBy: M.offBy[i] || "", video: +ch.video.toFixed(2), narration: +ch.voice.toFixed(2), ok: !pageText(i) || (!M.off[i] && ch.video > 0 && ch.video + .05 >= ch.voice)}; });
+  const film = +mPicked().reduce((a, x) => a + x.b - x.a, 0).toFixed(2);
+  return {pages, film, music: M.fit ? {dur: +M.fit.dur.toFixed(2), diff: +(M.fit.dur - film).toFixed(2), voiceDb: +M.fit.voiceDb.toFixed(1), musicUnderDb: +M.fit.underDb.toFixed(1), musicGapDb: +M.fit.gapDb.toFixed(1), below: +(M.fit.voiceDb - M.fit.underDb).toFixed(1)} : null};
+}
+async function prReport(){
+  const c = prChecks(), bad = c.pages.filter(p => !p.ok);
+  aimSay((bad.length ? "⚠ " : "✓ ") + tx("prCheckPages", {n: c.pages.filter(p => p.text).length, b: bad.length}), bad.map(p => sceneName(p.i) + ": " + p.video + " / " + p.narration + " s").join("; "));
+  if(c.music) aimSay((Math.abs(c.music.diff) <= .3 ? "✓ " : "⚠ ") + tx("prCheckMusic", {m: fmt(c.music.dur), f: fmt(c.film), d: c.music.below}), "");
+}
+// the person's line: a comment while it works makes it re-plan at once; when idle it starts a new pass
 function aimSend(){
   const inp = $("#aimMsg"), t = inp.value.trim(); if(!t) return; inp.value = "";
-  $("#aimBox").hidden = false; AIM.log.push({who: "me", what: "🗨 " + t, why: ""}); AIM.note = true; aimRender();
-  if(!AIM.on) aimRun();
+  AIM.log.push({who: "me", what: "🗨 " + t, why: "", t: Date.now()}); AIM.note = true; aimRender();
+  if(!PR.on) prRun({}); else prPoke("person");
 }
 $("#aimSend").onclick = aimSend;
 $("#aimMsg").onkeydown = e => { if(e.key === "Enter") aimSend(); };
-$("#aimStart").onclick = () => { $("#aimBox").hidden = false; AIM.botBlocked = false; aimRun(); };
-$("#aimPause").onclick = () => { AIM.paused = !AIM.paused; aimRender(); };
-$("#aimStop").onclick = () => { AIM.on = false; AIM.paused = false; if(AP.on){ AP.on = false; impAbort = true; } aimSay(tx("aimStopped"), ""); };
-/* ---------- autopilot: after the book comes in, the whole job runs by itself: pictures, videos, montage, voice, music ---------- */
-const AP = {on: false};
-const apSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms){ if(!AP.on) throw "stop"; await new Promise(r => setTimeout(r, 300)); } };
-// at every fork the AI looks at the situation and decides, and says why; the person's comments count first
-// The bot is watched by the AI, not by a script: every new message in its chat is read and the AI decides what it means and what to do
-async function botWatch(o){
-  try{ $("#aimBox").hidden = false; }catch(e){}
-  const t0 = Date.now(); let before = o.before || 0, sends = 1, lastSig = "", lastAsk = 0, firstBefore = before; const notes = [];
-  const said = () => AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
-  while(Date.now() - t0 < (o.maxMin || 15) * 60000){
-    await new Promise(r => setTimeout(r, lastAsk ? 10000 : 6000));
-    const r = await mediaAsk({op: "feed", n: 40}); if(r.status !== "ok") continue;
-    const items = r.items.filter(m => m.id > firstBefore);
-    const sig = items.map(m => m.id + m.kind + (m.dur || "") + (m.text || "").length).join("|");
-    // nothing new in the chat: ask the AI again only every 3 minutes
-    if(sig === lastSig && Date.now() - lastAsk < 180000) continue;
-    lastSig = sig; lastAsk = Date.now();
-    let d = {};
-    try{
-      const ans = await callApi(`You watch a Telegram bot that makes media on request, and decide what to do from what the bot actually wrote. Read every message.
-GOAL: ${o.goal}
-WE SENT (${sends} time(s), last ${Math.round((Date.now() - t0) / 60000)} min ago at most): ${String(o.sent).slice(0, 3000)}
-BOT CHAT SINCE OUR FIRST REQUEST (oldest first):
-${items.map(m => `msg ${m.id} ${m.me ? "WE" : "BOT"}: ${m.kind !== "text" ? "[" + m.kind + (m.dur ? " " + m.dur : "") + "] " : ""}${m.text || ""}${m.buttons && m.buttons.length ? " {buttons: " + m.buttons.join(" | ") + "}" : ""}`).join("\n") || "(nothing yet)"}
-${said() ? "THE PERSON SAID (follow it):\n" + said() + "\n" : ""}${notes.length ? "CHECKED BY THE SITE:\n" + notes.join("\n") + "\n" : ""}
-A real file shows as [${o.kind}] in the list; a text like \"[assistant sent an audio file]\" is only text (the bot's fallback model failed), not a file.
-Decide:
-- "take": the finished result of the goal is there (give its msg id; it must be a ${o.kind} message from the BOT after our latest request)
-- "wait": the bot is still working (progress, queue position, "generating") or has not answered yet
-- "resend": the bot reported an error that a new try can fix (overload, timeout, "try again"); you may change the command to avoid the error the bot named (shorter, simpler, without the part it rejected); the command must start with ${o.cmd}${o.models ? "\n  You may also switch the model for the new try (field \"model\"): " + o.models : ""}
-${o.canSplit ? "- \"split\": " + o.canSplit + "\n" : ""}- "give_up": an error a new try will not fix (limit reached, no subscription, forbidden content that cannot be avoided), or ${o.maxSends || 3} tries already failed
-Never resend while the bot is still working on our request.
-Reply with JSON only: {"do":"take|wait|resend|split|give_up","msg":0,"command":"","model":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
-      const m = ans.match(/\{[\s\S]*\}/); d = m ? JSON.parse(m[0]) : {};
-    }catch(e){ continue; }
-    if(d.thought){ aimSay("💭 " + d.thought, ""); mMsg("💭 " + d.thought); }
-    if(d.do === "take" && d.msg){
-      const it = items.find(m => m.id === +d.msg);
-      // only a real file counts: a text that only says "sent an audio file" is not one
-      if(it && !it.me && it.kind === o.kind) return {mid: +d.msg};
-      notes.push("msg " + d.msg + " is NOT a real " + o.kind + " file, it is " + (it ? "a " + it.kind + " message: \"" + (it.text || "").slice(0, 120) + "\"" : "not in the chat") + ". Do not take it.");
-      aimSay("⛔ " + tx("bwNotFile", {m: d.msg}), ""); lastSig = ""; continue;
-    }
-    if(d.do === "split" && o.canSplit) return {split: true, why: d.thought || ""};
-    if(d.do === "give_up") return {why: d.thought || "give up"};
-    if(d.do === "resend"){
-      if(sends >= (o.maxSends || 3)) return {why: d.thought || "too many tries"};
-      const cmd = (d.command && d.command.trim().startsWith(o.cmd)) ? d.command.trim() : o.sent;
-      const st = await o.send(cmd, d.model || ""); sends++; lastSig = ""; if(d.model) aimSay("🔁 " + d.model, ""); 
-      if(st.status !== "sent") return {why: tx("tg_" + st.status) || tx("tg_err")};
-      o.sent = cmd;
-    }
-  }
-  return {why: tx("mMusicFail")};
-}
+$("#aimStart").onclick = () => prRun({noBot: true});
+$("#aimPause").onclick = () => { PR.paused = !PR.paused; aimRender(); };
+$("#aimStop").onclick = () => { PR.on = false; AIM.on = false; PR.paused = false; impAbort = true; [...askWait].forEach(a => a()); prPoke("stop"); };
+const AP = PR;
+// at a fork that is not part of the main loop (pictures failed) the AI decides and says why
 async function apThink(situation, options){
   const said = AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
   try{
-    const r = await callApi(`You run the automatic production of a short children's storybook film (pictures improved through a Telegram bot or Runway, videos from the bot, montage, voice, music). Decide the next step like a sensible producer: do not wait for nothing, do not spam the bot when it is overloaded or its queue is full, use the fallbacks, keep the film moving.
+    const r = await callApi(`You run the automatic production of a short children's storybook film. Decide the next step like a sensible producer: do not wait for nothing, do not spam the bot when it is overloaded or its queue is full, use the fallbacks, keep the film moving.
 SITUATION:
 ${situation}
 ${await botFeed().then(f => f ? "\nTELEGRAM BOT CHAT (latest):\n" + f : "")}
@@ -1854,6 +2171,62 @@ Reply with JSON only: {"choice":"<option id>","thought":"one or two short senten
     if(o.thought) aimSay("💭 " + o.thought, "");
     return ok ? ok[0] : options[0][0];
   }catch(e){ return options[0][0]; }
+}
+// The bot is watched by the AI, not by a script: every new message in its chat is read and the AI decides what it means and what to do
+async function botWatch(o){
+  o.wasOn = PR.on; const t0 = Date.now(); let sends = 1, lastSig = "", lastAsk = 0, firstBefore = o.before || 0, lastBefore = firstBefore, lastSend = Date.now(), feedFails = 0; const notes = [];
+  const said = () => AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
+  while(Date.now() - t0 < (o.maxMin || 15) * 60000){
+    await new Promise(r => setTimeout(r, lastAsk ? 10000 : 6000));
+    if(o.pr && o.wasOn && !PR.on) return {why: tx("aimStopped")};
+    const r = await mediaAsk({op: "feed", n: 40});
+    if(r.status !== "ok"){ if(++feedFails >= 5) return {why: tx("prTgDown") + " (" + r.status + ")"}; continue; }
+    feedFails = 0;
+    const items = r.items.filter(m => m.id > firstBefore);
+    // the bot said nothing at all to our last request for 6 minutes: it is not working on it
+    if(!items.some(m => !m.me && m.id > lastBefore) && Date.now() - lastSend > 6 * 60000) return {why: tx("prSilent", {m: 6})};
+    const sig = items.map(m => m.id + m.kind + (m.dur || "") + (m.text || "").length).join("|");
+    // nothing new in the chat: ask the AI again only every 2 minutes
+    if(sig === lastSig && Date.now() - lastAsk < 120000) continue;
+    lastSig = sig; lastAsk = Date.now();
+    let d = {};
+    try{
+      const ans = await callApi(`You watch a Telegram bot that makes media on request, and decide what to do from what the bot actually wrote. Read every message.
+GOAL: ${o.goal}
+WE SENT (${sends} time(s), the last one ${Math.round((Date.now() - lastSend) / 60000)} min ago): ${String(o.sent).slice(0, 3000)}
+BOT CHAT SINCE OUR FIRST REQUEST (oldest first):
+${items.map(feedLine).join("\n") || "(nothing yet)"}
+${said() ? "THE PERSON SAID (follow it):\n" + said() + "\n" : ""}${notes.length ? "CHECKED BY THE SITE:\n" + notes.join("\n") + "\n" : ""}
+A real file shows as [${o.kind}] in the list; a text like \"[assistant sent an audio file]\" is only text (the bot's fallback model failed), not a file.
+Decide:
+- "take": the finished result of the goal is there (give its msg id; it must be a ${o.kind} message from the BOT after our latest request)
+- "wait": the chat shows the bot is still working on our request (progress, queue position, "generating"), or our request is only a few minutes old
+- "resend": the bot reported an error that a new try can fix (overload, timeout, "try again"); you may change the command to avoid the error the bot named (shorter, simpler, without the part it rejected); the command must start with ${o.cmd}${o.models ? "\n  You may also switch the model for the new try (field \"model\"): " + o.models : ""}
+${o.canSplit ? "- \"split\": " + o.canSplit + "\n" : ""}- "give_up": an error a new try will not fix (limit reached, no subscription, forbidden content that cannot be avoided), or ${o.maxSends || 3} tries already failed, or the bot has said nothing about our request for a long time
+Never resend while the bot is still working on our request.
+Reply with JSON only: {"do":"take|wait|resend|split|give_up","msg":0,"command":"","model":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
+      const m = ans.match(/\{[\s\S]*\}/); d = m ? JSON.parse(m[0]) : {};
+    }catch(e){ continue; }
+    if(d.thought){ aimSay("💭 🎵 " + d.thought, ""); }
+    if(d.do === "take" && d.msg){
+      const it = items.find(m => m.id === +d.msg);
+      // only a real file counts: a text that only says "sent an audio file" is not one
+      if(it && !it.me && it.kind === o.kind) return {mid: +d.msg};
+      notes.push("msg " + d.msg + " is NOT a real " + o.kind + " file, it is " + (it ? "a " + it.kind + " message: \"" + (it.text || "").slice(0, 120) + "\"" : "not in the chat") + ". Do not take it.");
+      aimSay("⛔ " + tx("bwNotFile", {m: d.msg}), ""); lastSig = ""; continue;
+    }
+    if(d.do === "split" && o.canSplit) return {split: true, why: d.thought || ""};
+    if(d.do === "give_up") return {why: d.thought || "give up"};
+    if(d.do === "resend"){
+      if(sends >= (o.maxSends || 3)) return {why: d.thought || "too many tries"};
+      const cmd = (d.command && d.command.trim().startsWith(o.cmd)) ? d.command.trim() : o.sent;
+      const st = await o.send(cmd, d.model || ""); sends++; lastSig = ""; if(d.model) aimSay("🔁 " + d.model, "");
+      if(st.status !== "sent") return {why: tx("tg_" + st.status) || tx("tg_err"), dry: st.status === "dry"};
+      lastSend = Date.now(); lastBefore = st.before || lastBefore;
+      o.sent = cmd;
+    }
+  }
+  return {why: tx("mMusicFail")};
 }
 async function apVoice(){
   // the voice the person chose (or already used) is kept; otherwise the AI picks one that suits the book
@@ -1871,89 +2244,25 @@ async function apVoice(){
   }catch(e){}
   return vCur();
 }
-async function apRun(){
-  if(AP.on || !cards.length) return;
-  AP.on = true; AP.refused = []; $("#montage").hidden = false; $("#montage").open = true; $("#aimBox").hidden = false; AIM.botBlocked = false;
-  aimSay("🚀 " + tx("apStart"), ""); aimRender();
-  try{
-    // 1. pictures: through the bot, and if the bot cannot, through Runway
-    // pictures already improved (this time or earlier for the same book): not redone
-    const improved = !$("#origImgs").hidden || cards.some(c => c.origBlob && c.origBlob !== c.blob);
-    if(improved) aimSay("✓ " + tx("apPicsHave"), "");
-    else if(cards.some(c => c.blob)){
-      aimSay("✨ " + tx("apPics"), tx("apPicsWhy"));
-      $("#impMode").value = "gpt"; let ok = await improvePictures({noRetry: true});
-      for(let k = 0; !ok && AP.on && k < 3; k++){
-        const was = $("#impMode").value;
-        const c = await apThink(`Improving the book pictures (one storyboard of ${cards.filter(c => c.blob).length} pages) failed in ${was === "gpt" ? "the Telegram bot" : "Runway"}: "${impErr}".`,
-          [["runway", "make the storyboard in Runway now (one picture, 7 credits, through Yuri's laptop queue)"], ["bot", "send it to the Telegram bot again"], ["skip", "keep the original pictures and go on with the film"]]);
-        if(c === "skip" || !AP.on) break;
-        if(c === "runway") aimSay("↪ " + tx("apPicsRw"), "");
-        $("#impMode").value = c === "runway" ? "runway" : "gpt"; ok = await improvePictures({noRetry: true});
-      }
-      if(!AP.on) throw "stop";
-      aimSay(ok ? "✓ " + tx("gridDone") : "⚠ " + tx("apPicsFail"), "");
+// "Do everything": the same loop with the pictures as one of its jobs (only if they were never improved: the takes need them)
+function prPictures(mode){
+  const improved = !$("#origImgs").hidden || cards.some(c => c.origBlob && c.origBlob !== c.blob);
+  if(improved){ aimSay("✓ " + tx("apPicsHave"), ""); return false; }
+  if(!cards.some(c => c.blob) || prBusy("pictures")) return false;
+  aimSay("✨ " + tx("apPics"), tx("apPicsWhy"));
+  prJob("pictures", null, tx("apPics"), async () => {
+    $("#impMode").value = mode === "runway" ? "runway" : "gpt"; let ok = await improvePictures({noRetry: true});
+    for(let k = 0; !ok && k < 2 && PR.on && !DRY.on; k++){
+      const c = await apThink(`Improving the book pictures (one storyboard of ${cards.filter(c => c.blob).length} pages) failed in ${$("#impMode").value === "gpt" ? "the Telegram bot" : "Runway"}: "${impErr}".`,
+        [["runway", "make the storyboard in Runway now (one picture, 7 credits, through Yuri's laptop queue)"], ["bot", "send it to the Telegram bot again"], ["skip", "keep the original pictures and go on with the film"]]);
+      if(c === "skip") break;
+      $("#impMode").value = c === "runway" ? "runway" : "gpt"; ok = await improvePictures({noRetry: true});
     }
-    // 2. videos: every page without a take goes to the bot, one by one; a refusal stops the sending
-    aimSay("🔎 " + tx("apScan"), tx("apScanWhy"));
-    await mCollect();
-    const pending = cards.map((c, i) => i).filter(i => !(M.takes[i] || []).length && !M.off[i] && recentlySent(i));
-    if(pending.length) aimSay("⏳ " + tx("apPending", {n: pending.length}), tx("apAlready"));
-    const need = cards.map((c, i) => i).filter(i => !(M.takes[i] || []).length && !M.off[i] && !recentlySent(i));
-    const sent = [...pending];
-    for(const i of need){
-      if(AIM.botBlocked || !AP.on) break;
-      aimSay("✈ " + tx("apTake", {p: sceneName(i)}), "");
-      const st = await aimTake(i);
-      if(st.status === "sent") sent.push(i);
-      else{ AIM.botBlocked = true; AP.refused = need.slice(need.indexOf(i)); aimSay("⛔ " + tx("aimBotNo"), (st.text || (st.status === "noext" ? tx("tgNoExt") : (T[UI]["tg_" + st.status] || T.en["tg_" + st.status]) ? tx("tg_" + st.status) : tx("tg_err"))).slice(0, 200)); }
-      await apSleep(3000);
-    }
-    // 3. from here everything runs side by side: voice from the text (needs no video), montage of what is there,
-    // music as soon as there is a first cut, and the videos still on their way are collected and cut in when they come
-    const voiceJob = (async () => {
-      const pages = cards.map((c, i) => i).filter(i => !M.off[i] && !M.vo[i] && (cards[i].text || "").trim());
-      if(!pages.length) return;
-      const v = await apVoice(); lsSet("sbVoice", v); vBtn();
-      aimSay("🎙 " + tx("apVoice", {v: vLabel(v), n: pages.length}), tx("apPar"));
-      await vScenes(pages);
-    })().catch(e => aimSay("⚠ " + (e && e.message || e), ""));
-    let musicJob = null;
-    const waiting = () => [...sent, ...(AP.refused || [])].filter(i => !(M.takes[i] || []).length && !M.off[i]);
-    const t0 = Date.now();
-    for(let pass = 0; AP.on; pass++){
-      while(mDetBusy) await apSleep(1000);
-      aimSay("🎬 " + tx("apCut"), pass ? tx("apCutAgain") : (waiting().length ? tx("apCutNow", {n: waiting().length}) : ""));
-      await aimRun();
-      if(!AP.on) throw "stop";
-      if(!musicJob && !M.music && mPicked().length){ aimSay("🎵 " + tx("apMusic"), tx("apPar")); musicJob = mMusic().catch(e => aimSay("⚠ " + (e && e.message || e), "")); }
-      if(!waiting().length || Date.now() - t0 > 40 * 60000) break;
-      // videos still on their way: collect every minute, every 3 minutes the AI looks at the bot and decides
-      aimSay("⏳ " + tx("apWaitVid", {n: waiting().length}), tx("apPar"));
-      const had = Object.values(M.takes).flat().length;
-      for(let tick = 1; AP.on && Date.now() - t0 < 40 * 60000; tick++){
-        await apSleep(60000);
-        await mCollect();
-        if(Object.values(M.takes).flat().length > had || !waiting().length) break;
-        if(tick % 3) continue;
-        const c = await apThink(`Waiting for videos from the Telegram bot for ${Math.round((Date.now() - t0) / 60000)} min, while the montage, voice and music go on. Pages with video: ${cards.filter((x, i) => (M.takes[i] || []).length).length} of ${cards.length}. Still waiting for: ${waiting().map(i => sceneName(i)).join(", ")}. Pages the bot refused: ${(AP.refused || []).filter(i => !(M.takes[i] || []).length).map(i => sceneName(i)).join(", ") || "none"}.`,
-          [["wait", "keep waiting, the bot is working on them"], ["send", "send the refused or missing pages to the bot again now (its queue may be free)"], ["go", "stop waiting and finish with what is there"]]);
-        if(c === "go"){ sent.length = 0; AP.refused = []; break; }
-        if(c === "send"){
-          AIM.botBlocked = false; const again = waiting(); AP.refused = [];
-          for(const i of again){ if(AIM.botBlocked || !AP.on) break; aimSay("✈ " + tx("apTake", {p: sceneName(i)}), ""); const st = await aimTake(i);
-            if(st.status === "sent") sent.push(i); else{ AIM.botBlocked = true; AP.refused = again.slice(again.indexOf(i)); aimSay("⛔ " + tx("aimBotNo"), (st.text || "").slice(0, 200)); } await apSleep(3000); }
-        }
-      }
-    }
-    // the voice may have come after the cut: one more look so no page is shorter than its voice
-    await voiceJob;
-    if(AP.on && aimProblems().length){ aimSay("🎬 " + tx("apCut"), tx("apCutAgain")); await aimRun(); }
-    if(musicJob) await musicJob;
-    aimSay("✅ " + tx("apDone"), "");
-  }catch(e){ if(e !== "stop") aimSay("⚠ " + (e && e.message || e), ""); else aimSay(tx("aimStopped"), ""); }
-  finally{ AP.on = false; aimRender(); }
+    return ok ? {status: "done"} : {status: DRY.on ? "dry" : "failed", note: impErr || tx("apPicsFail")};
+  });
+  return true;
 }
+const apRun = () => prRun({pictures: true});
 $("#apStart").onclick = () => apRun();
 $("#apAuto").checked = lsGet("sbAuto", true);
 $("#apAuto").onchange = () => lsSet("sbAuto", $("#apAuto").checked);
@@ -2006,9 +2315,8 @@ async function gemBook(){
   finally{ b.classList.remove("busy"); b.disabled = false; }
 }
 $("#gbGo").onclick = gemBook;
-$("#aimClose").onclick = () => { $("#aimBox").hidden = true; };
-$("#mPlay").onclick = () => { if(M.playing) return mStop(); mPlayList(mPicked(), true); };
-$("#mVol").oninput = () => { M.vol = +$("#mVol").value; $("#mAudio").volume = M.vol; mSave(); };
+$("#mPlay").onclick = async () => { if(M.playing) return mStop(); if(M.music) await mFitMusic().catch(() => {}); mPlayList(mPicked(), true); };
+$("#mVol").oninput = () => { M.mdb = +$("#mVol").value; mLvlLabel(); mSave(); mFitSoon(); };
 
 const wordsOf = t => (String(t || "").toLowerCase().match(/[\p{L}\d]{4,}/gu) || []);
 // which page a bot video belongs to, by the words of the page text found in the command we sent
@@ -2023,11 +2331,11 @@ async function mCollect(){
   const b = $("#mCollect"); b.classList.add("busy"); b.disabled = true;
   try{
     mMsg(tx("mScanning"));
-    const r = await mediaAsk({op: "list", after: Math.min(M.after || 0, Math.max(0, Math.min(...Object.values(M.takes).flat().map(t => t.mid), 1e9) - 80))});
+    const r = await mediaAsk({op: "list", after: Math.min(M.after || 0, Math.max(0, Math.min(...Object.values(M.takes).flat().map(t => +t.mid).filter(n => n > 0), 1e9) - 80))});
     if(r.status !== "ok"){ mMsg(tx("tg_" + r.status) || tx("tg_err")); return; }
     const hs = [];
     for(let i = 0; i < cards.length; i++){ const c = cards[i]; hs.push([c.blob ? await dHash(c.blob) : "", c.origBlob ? await dHash(c.origBlob) : ""]); }
-    const have = new Set(Object.values(M.takes).flat().map(t => t.mid));
+    const have = new Set(Object.values(M.takes).flat().map(t => +t.mid));
     const todo = [];
     for(const it of r.items){
       if(it.kind !== "video" || !it.hash || have.has(it.id)) continue;
@@ -2037,7 +2345,7 @@ async function mCollect(){
       if(best >= 0 && bd <= 12) todo.push({it, i: best});
     }
     // look back a bit before the earliest video of this book next time: takes of earlier pages may sit just before it
-    { const ids = todo.map(t => t.it.id).concat(Object.values(M.takes).flat().map(t => t.mid)); if(ids.length) M.after = Math.max(0, Math.min(...ids) - 80); }
+    { const ids = todo.map(t => t.it.id).concat(Object.values(M.takes).flat().map(t => +t.mid).filter(n => n > 0)); if(ids.length) M.after = Math.max(0, Math.min(...ids) - 80); }
     const total = Object.values(M.takes).flat().length + todo.length;
     if(!total){ mMsg(tx("mNoVid")); return; }
     let got = 0, failed = 0;
@@ -2076,8 +2384,8 @@ async function joinAudio(parts, total){
   return new Blob([data], {type: "audio/wav"});
 }
 async function mMusic(){
-  if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
-  const list = mPicked(); if(!list.length) return toast(tx("mNothing"));
+  if(!document.documentElement.dataset.sbExt){ toast(tx("tgNoExt")); return {ok: false, why: tx("tgNoExt")}; }
+  const list = mPicked(); if(!list.length){ toast(tx("mNothing")); return {ok: false, why: tx("mNothing")}; }
   const b = $("#mMusic"); b.classList.add("busy"); b.disabled = true;
   try{
     mMsg(tx("mMusicAsk"));
@@ -2091,23 +2399,23 @@ async function mMusic(){
       if(ls.length >= plan.length) lines = ls.slice(0, plan.length);
     }catch(e){}
     const body = plan.map((p, k) => fmt(p.from) + "-" + fmt(p.to) + ": " + (lines ? lines[k] : "music for this moment of the story: " + p.text.slice(0, 140))).join("\n");
-    const prompt = "/song Instrumental film score for an animated children's story, no vocals, no singing. Total length exactly " + fmt(acc) + ". One warm main theme that develops through the film. Follow this timeline precisely, changing the music at these exact times:\n" + body + "\nEnd with a clear gentle final chord at " + fmt(acc) + ".";
+    const prompt = "/song Instrumental background score under a narrator's voice for an animated children's story, no vocals, no singing; soft and gentle, quiet even dynamics, light instruments, no drums or sudden loud hits. Total length exactly " + fmt(acc) + ". One warm main theme that develops through the film. Follow this timeline precisely, changing the music at these exact times:\n" + body + "\nEnd with a clear gentle final chord at " + fmt(acc) + ".";
     const st = await mediaAsk({text: prompt.slice(0, 4000)});
-    if(st.status !== "sent"){ mMsg(tx("tg_" + st.status) || tx("tg_err")); return; }
+    if(st.status !== "sent"){ mMsg(tx("tg_" + st.status) || tx("tg_err")); return {ok: false, dry: st.status === "dry", why: tx("tg_" + st.status)}; }
     mMsg(tx("mMusicSent"));
     const MODELS = "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)";
     const w = await botWatch({goal: "get the instrumental music track for the film (" + fmt(acc) + " long, an audio message from the bot)", kind: "audio", cmd: "/song", sent: prompt, before: st.before || 0, maxMin: 15, maxSends: 3,
-      canSplit: acc > 50 ? "the bot keeps failing on one long track: make the music from several short tracks (up to about 30 s each, one per group of scenes, same theme; short enough for Lyria 3 Clip too), which the site joins smoothly into one" : "", models: "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)", send: (t, model) => mediaAsk({text: t.slice(0, 4000), model})});
+      canSplit: acc > 50 ? "the bot keeps failing on one long track: make the music from several short tracks (up to about 30 s each, one per group of scenes, same theme; short enough for Lyria 3 Clip too), which the site joins smoothly into one" : "", models: "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)", send: (t, model) => mediaAsk({text: t.slice(0, 4000), model}), pr: true});
     if(w.mid){
       const it = {id: w.mid};
       {
-        let g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok") g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok"){ mMsg(tx("mGetFail", {n: 1})); return; }
+        let g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok") g = await mediaAsk({op: "get", mid: it.id}); if(g.status !== "ok"){ mMsg(tx("mGetFail", {n: 1})); return {ok: false, why: tx("mGetFail", {n: 1}) + " (" + g.status + ")"}; }
         const blob = await dataToBlob(g.data); M.music = {mid: it.id, blob, url: URL.createObjectURL(blob)};
         if(curBookId) try{ await dbDo("readwrite", st2 => st2.put({key: curBookId + "|" + it.id, bookId: curBookId, blob}), "media"); }catch(e){}
-        mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return;
+        mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return {ok: true};
       }
     }
-    if(w.split || (acc > 50 && !w.mid)){
+    if(w.split || (acc > 50 && !w.mid && !w.dry && w.why !== tx("aimStopped"))){
       // the bot cannot make one long track: short tracks per group of scenes, joined here with soft crossfades
       const groups = []; let g0 = null;
       plan.forEach((p, k) => { if(!g0 || p.to - g0.from > 30){ g0 = {from: p.from, to: p.to, ks: [k]}; groups.push(g0); } else { g0.to = p.to; g0.ks.push(k); } });
@@ -2116,27 +2424,28 @@ async function mMusic(){
       for(let n = 0; n < groups.length; n++){
         const G = groups[n], len = Math.min(30, G.to - G.from + (n < groups.length - 1 ? 2 : 0));
         mMsg(tx("mMusicPart", {i: n + 1, n: groups.length}));
-        const pr = "/song Instrumental film score for an animated children's story, part " + (n + 1) + " of " + groups.length + ", no vocals, no singing. Length exactly " + fmt(len) + ". The same warm main theme as the other parts" + (n ? ", starting softly as a continuation" : "") + (n < groups.length - 1 ? ", ending open, without a final chord" : ", ending with a clear gentle final chord") + ". Timeline:\n" +
+        const pr = "/song Instrumental background score under a narrator's voice for an animated children's story, soft and gentle, quiet even dynamics, no drums or sudden loud hits, part " + (n + 1) + " of " + groups.length + ", no vocals, no singing. Length exactly " + fmt(len) + ". The same warm main theme as the other parts" + (n ? ", starting softly as a continuation" : "") + (n < groups.length - 1 ? ", ending open, without a final chord" : ", ending with a clear gentle final chord") + ". Timeline:\n" +
           G.ks.map(k => fmt(plan[k].from - G.from) + "-" + fmt(plan[k].to - G.from) + ": " + (lines ? lines[k] : plan[k].text.slice(0, 120))).join("\n");
         const s2 = await mediaAsk({text: pr.slice(0, 4000)});
-        if(s2.status !== "sent"){ mMsg(tx("tg_" + s2.status) || tx("tg_err")); return; }
-        const w2 = await botWatch({goal: "get part " + (n + 1) + " of " + groups.length + " of the film music (" + fmt(len) + ", an audio message from the bot)", kind: "audio", cmd: "/song", sent: pr, before: s2.before || 0, maxMin: 12, maxSends: 3, models: MODELS, send: (t, model) => mediaAsk({text: t.slice(0, 4000), model})});
-        if(!w2.mid){ mMsg(tx("mMusicFail") + (w2.why ? ": " + w2.why : "")); aimSay("⚠ " + tx("mMusicFail"), w2.why || ""); return; }
-        let gg = await mediaAsk({op: "get", mid: w2.mid}); if(gg.status !== "ok") gg = await mediaAsk({op: "get", mid: w2.mid}); if(gg.status !== "ok"){ mMsg(tx("mGetFail", {n: 1})); return; }
+        if(s2.status !== "sent"){ mMsg(tx("tg_" + s2.status) || tx("tg_err")); return {ok: false, dry: s2.status === "dry", why: tx("tg_" + s2.status)}; }
+        const w2 = await botWatch({goal: "get part " + (n + 1) + " of " + groups.length + " of the film music (" + fmt(len) + ", an audio message from the bot)", kind: "audio", cmd: "/song", sent: pr, before: s2.before || 0, maxMin: 12, maxSends: 3, models: MODELS, send: (t, model) => mediaAsk({text: t.slice(0, 4000), model}), pr: true});
+        if(!w2.mid){ mMsg(tx("mMusicFail") + (w2.why ? ": " + w2.why : "")); aimSay("⚠ " + tx("mMusicFail"), w2.why || ""); return {ok: false, dry: w2.dry, why: w2.why}; }
+        let gg = await mediaAsk({op: "get", mid: w2.mid}); if(gg.status !== "ok") gg = await mediaAsk({op: "get", mid: w2.mid}); if(gg.status !== "ok"){ mMsg(tx("mGetFail", {n: 1})); return {ok: false, why: tx("mGetFail", {n: 1})}; }
         blobs.push({blob: await dataToBlob(gg.data), at: G.from});
       }
       const blob = await joinAudio(blobs, acc), mid = "mix" + Date.now();
       M.music = {mid, blob, url: URL.createObjectURL(blob)};
       if(curBookId) try{ await dbDo("readwrite", st2 => st2.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
-      mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return;
+      mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return {ok: true};
     }
-    mMsg(tx("mMusicFail") + (w.why ? ": " + w.why : "")); aimSay("⚠ " + tx("mMusicFail"), w.why || "");
+    mMsg(tx("mMusicFail") + (w.why ? ": " + w.why : "")); return {ok: false, dry: w.dry, why: w.why || tx("mMusicFail")};
   }finally{ b.classList.remove("busy"); b.disabled = false; }
 }
 $("#mMusic").onclick = mMusic;
 
 // Export: play the cut in real time into a canvas and record it with the sound
-async function mExport(only, btn){
+async function mExport(only, btn, opt){
+  opt = opt || {};
   const one = typeof only === "number";
   const list = one ? mPicked(true).filter(x => x.i === only) : mPicked(); if(!list.length) return toast(tx("mNothing"));
   mStop();
@@ -2145,7 +2454,9 @@ async function mExport(only, btn){
     const total = list.reduce((s, x) => s + x.b - x.a, 0);
     const vids = [document.createElement("video"), document.createElement("video")];
     vids.forEach(v => { v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; });
-    const load = (v, x) => new Promise(ok => { v.onloadeddata = null; v.src = x.url; v.onloadedmetadata = () => { v.currentTime = x.a; }; v.onseeked = () => { v.onseeked = null; ok(); }; });
+    // every wait has a limit: a file that does not load or seek does not hang the export
+    const load = (v, x) => new Promise(ok => { let fin = false; const done = () => { if(fin) return; fin = true; v.onseeked = null; ok(); }; v.onloadeddata = null; v.src = x.url; v.onloadedmetadata = () => { v.currentTime = x.a; }; v.onseeked = done; setTimeout(done, 8000); });
+    const fit = M.music && !one ? await mFitMusic() : null;
     await load(vids[0], list[0]);
     const W = vids[0].videoWidth || 720, H = vids[0].videoHeight || 1280;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
@@ -2155,13 +2466,14 @@ async function mExport(only, btn){
     const vaLoad = vo => new Promise(ok => { va.oncanplaythrough = () => { va.oncanplaythrough = null; ok(); }; va.src = vo.url; va.load(); setTimeout(ok, 3000); });
     let au = null;
     let mgn = null;
-    if(M.music && !one){ au = new Audio(M.music.url); const s = ac.createMediaElementSource(au); mgn = ac.createGain(); mgn.gain.value = M.vol; s.connect(mgn).connect(dest); }
+    // the music is already fitted to the film: same length, its level and the fade are inside the file
+    if(fit){ au = new Audio(fit.url); const s = ac.createMediaElementSource(au); mgn = ac.createGain(); mgn.gain.value = 1; s.connect(mgn).connect(dest); await new Promise(ok => { au.oncanplaythrough = ok; au.load(); setTimeout(ok, 4000); }); }
     const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
     const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
     const rec = new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]), {mimeType: mime, videoBitsPerSecond: 10e6});
     const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
     const done = new Promise(ok => rec.onstop = ok);
-    await ac.resume(); rec.start(500); if(au){ au.currentTime = 0; au.play(); const t1 = ac.currentTime + Math.max(0, total - 2); mgn.gain.setValueAtTime(M.vol, t1); mgn.gain.linearRampToValueAtTime(0, t1 + 2); }
+    await ac.resume(); rec.start(500); if(au){ au.currentTime = 0; au.play().catch(() => {}); }
     const t0 = performance.now();
     let cur = 0, k = 0; let raf;
     const draw = () => { const v = vids[cur]; if(v.readyState >= 2) g.drawImage(v, 0, 0, W, H); mMsg(tx("mRec", {s: Math.max(0, Math.round(total - (performance.now() - t0) / 1000))})); raf = requestAnimationFrame(draw); };
@@ -2171,17 +2483,20 @@ async function mExport(only, btn){
       const pre = nx ? load(other, nx) : null;
       const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
       if(vo && x.first){ await vaLoad(vo); va.dataset.url = vo.url; voPlace(va, vo, x, x.a, true); } else if(!vo){ clearTimeout(va._t); va.pause(); }
-      await v.play();
-      await new Promise(ok => { const chk = (n, meta) => { const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(endNear(t, x.b) || v.ended){ v.pause(); ok(); } else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); else requestAnimationFrame(chk); }; chk(); });
+      try{ await v.play(); }catch(err){}
+      // a piece ends at its end time, when the file ends, or after its length plus 3 s at the latest
+      const lim = performance.now() + ((x.b - x.a) + 3) * 1000;
+      await new Promise(ok => { const chk = (n, meta) => { const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(endNear(t, x.b) || v.ended || performance.now() > lim){ v.pause(); ok(); } else if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); else requestAnimationFrame(chk); }; chk(); });
       if(pre){ await pre; cur = 1 - cur; }
     }
     cancelAnimationFrame(raf); clearTimeout(va._t); va.pause(); rec.stop(); if(au) au.pause(); await done; ac.close();
     const ext = /mp4/.test(mime) ? "mp4" : "webm";
     const blob = new Blob(chunks, {type: mime || "video/webm"});
     const nm = ((curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook") + (one ? " " + sceneName(only).replace(/[^\p{L}\p{N} _-]/gu, "").trim() : "");
+    if(opt.noDownload){ mMsg(""); return {blob, mime, total, music: fit ? fit.dur : 0}; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nm + "." + ext; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 2000);
     mMsg(tx("mRecDone")); toast(tx("mRecDone"));
-  }catch(e){ mMsg(tx("tg_err")); }
+  }catch(e){ const t = tx("mExpFail", {t: (e && e.message) || e}); mMsg(t); toast(t); if(opt.noDownload) return {err: String((e && e.message) || e)}; }
   finally{ b.classList.remove("busy"); b.disabled = false; }
 }
 $("#mExport").onclick = () => mExport();
@@ -2237,11 +2552,12 @@ async function listBooks(){
   $("#bookList").innerHTML = "";
   for(const b of books){
     const el = document.createElement("div"); el.className = "bk"; el.setAttribute("role", "button"); el.tabIndex = 0;
-    el.innerHTML = `${b.thumb ? `<img alt="" src="${b.thumb}">` : `<img alt="">`}<div class="bt"></div><div class="bd"></div><button class="bx" aria-label="✕">✕</button>`;
+    el.innerHTML = `${b.thumb ? `<img alt="" src="${b.thumb}">` : `<img alt="">`}<div class="bt"></div><div class="bd"></div><button class="bx" aria-label="✕">✕</button><button class="bx bc" aria-label="⧉">⧉</button>`;
     el.querySelector(".bt").textContent = b.title;
     el.querySelector(".bd").textContent = new Date(b.date).toLocaleDateString(L, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
     el.onclick = ev => { if(ev.target.closest(".bx")) return; openSaved(b.id); };
-    el.querySelector(".bx").onclick = async () => { if(!confirm(tx("bookDel"))) return; await dbDo("readwrite", st => st.delete(b.id)); listBooks(); };
+    el.querySelector(".bc").title = tx("bookCopy"); el.querySelector(".bc").onclick = async ev => { ev.stopPropagation(); try{ await copyBook(b.id); toast("✓ " + tx("bookCopy")); }catch(err){ toast(String(err && err.message || err)); } };
+    el.querySelector(".bx:not(.bc)").onclick = async () => { if(!confirm(tx("bookDel"))) return; await dbDo("readwrite", st => st.delete(b.id)); listBooks(); };
     $("#bookList").appendChild(el);
   }
 }

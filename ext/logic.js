@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "9.4";
+SB.ver = "9.5";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -181,11 +181,13 @@ async function tgOpen(chat){
 async function tgFeed(n){
   // the latest messages are at the bottom: get there first (an earlier scan may have left the chat scrolled up)
   const list = document.querySelector(".MessageList");
-  for(let k = 0; k < 30 && list; k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5) break; }
+  // already at the bottom: no sleeping at all (a background tab's timers can be slowed to once a minute)
+  const atEnd = () => !list || list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+  for(let k = 0; k < 30 && list && !atEnd(); k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5) break; }
   return {status: "ok", items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
     const dur = m.querySelector(".message-media-duration");
     return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
-      dur: dur ? dur.innerText.trim() : "", quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
+      dur: dur ? dur.innerText.trim() : "", time: ((m.querySelector(".message-time") || {}).innerText || "").trim().slice(0, 5), quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
       text: ((m.querySelector(".text-content") || {}).innerText || "").replace(/\s*\d\d:\d\d\s*$/, "").slice(0, 700).replace(/\n/g, " "),
       buttons: [...m.querySelectorAll(".InlineButtons button, .inline-button, .Button.bot-button")].map(b => b.innerText.trim()).filter(Boolean).slice(0, 12)};
   })};
