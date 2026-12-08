@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=8.8"></script>
+<script src="ext/logic.js?v=8.9"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -728,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "8.8", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "8.9", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
@@ -2097,7 +2097,7 @@ async function mMusic(){
     mMsg(tx("mMusicSent"));
     const MODELS = "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)";
     const w = await botWatch({goal: "get the instrumental music track for the film (" + fmt(acc) + " long, an audio message from the bot)", kind: "audio", cmd: "/song", sent: prompt, before: st.before || 0, maxMin: 15, maxSends: 3,
-      canSplit: acc > 50 ? "the bot keeps failing on one long track: make the music from several short tracks (about 30-45 s each, one per group of scenes, same theme), which the site joins smoothly into one" : "", models: "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)", send: (t, model) => mediaAsk({text: t.slice(0, 4000), model})});
+      canSplit: acc > 50 ? "the bot keeps failing on one long track: make the music from several short tracks (up to about 30 s each, one per group of scenes, same theme; short enough for Lyria 3 Clip too), which the site joins smoothly into one" : "", models: "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)", send: (t, model) => mediaAsk({text: t.slice(0, 4000), model})});
     if(w.mid){
       const it = {id: w.mid};
       {
@@ -2110,11 +2110,11 @@ async function mMusic(){
     if(w.split || (acc > 50 && !w.mid)){
       // the bot cannot make one long track: short tracks per group of scenes, joined here with soft crossfades
       const groups = []; let g0 = null;
-      plan.forEach((p, k) => { if(!g0 || p.to - g0.from > 45){ g0 = {from: p.from, to: p.to, ks: [k]}; groups.push(g0); } else { g0.to = p.to; g0.ks.push(k); } });
+      plan.forEach((p, k) => { if(!g0 || p.to - g0.from > 30){ g0 = {from: p.from, to: p.to, ks: [k]}; groups.push(g0); } else { g0.to = p.to; g0.ks.push(k); } });
       aimSay("✂ " + tx("mMusicSplit", {n: groups.length}), w.why || "");
       const blobs = [];
       for(let n = 0; n < groups.length; n++){
-        const G = groups[n], len = G.to - G.from + (n < groups.length - 1 ? 2 : 0);
+        const G = groups[n], len = Math.min(30, G.to - G.from + (n < groups.length - 1 ? 2 : 0));
         mMsg(tx("mMusicPart", {i: n + 1, n: groups.length}));
         const pr = "/song Instrumental film score for an animated children's story, part " + (n + 1) + " of " + groups.length + ", no vocals, no singing. Length exactly " + fmt(len) + ". The same warm main theme as the other parts" + (n ? ", starting softly as a continuation" : "") + (n < groups.length - 1 ? ", ending open, without a final chord" : ", ending with a clear gentle final chord") + ". Timeline:\n" +
           G.ks.map(k => fmt(plan[k].from - G.from) + "-" + fmt(plan[k].to - G.from) + ": " + (lines ? lines[k] : plan[k].text.slice(0, 120))).join("\n");
