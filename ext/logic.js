@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "9.6";
+SB.ver = "9.7";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -192,7 +192,7 @@ async function tgFeed(n){
       buttons: [...m.querySelectorAll(".InlineButtons button, .inline-button, .Button.bot-button")].map(b => b.innerText.trim()).filter(Boolean).slice(0, 12)};
   })};
 }
-async function tgMedia(op, after, id){
+async function tgMedia(op, after, id, skip){
   const sleep2 = ms => new Promise(r => setTimeout(r, ms));
   const hashOf = im => { try{ const c = document.createElement("canvas"); c.width = 9; c.height = 8; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 9, 8);
     const d = x.getImageData(0, 0, 9, 8).data; let h = ""; for(let y = 0; y < 8; y++) for(let k = 0; k < 8; k++){ const i = (y * 9 + k) * 4, j = i + 4; h += (d[i] + d[i+1] + d[i+2]) > (d[j] + d[j+1] + d[j+2]) ? "1" : "0"; } return h; }catch(e){ return ""; } };
@@ -221,7 +221,9 @@ async function tgMedia(op, after, id){
       let v = ids(); if(v.length && Math.max(...v) < id) await toBottom();
       for(let k = 0; k < 20 && list && !(m = q()); k++){ v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(700); }
       return q(); };
-    for(const it of out.filter(x => x.kind === "video").slice(-16).reverse()){
+    // videos already known to the site are skipped; the others (up to 40) are all resolved
+    const known = new Set(skip || []);
+    for(const it of out.filter(x => x.kind === "video" && !known.has(x.id)).slice(skip ? -40 : -16).reverse()){
       if(it.kind !== "video") continue;
       try{
         const m = await find(it.id), e = m && m.querySelector(".EmbeddedMessage"); if(!e) continue;
@@ -488,7 +490,7 @@ async function media(msg){
   if(!op.ok) return {status: bad(op) || (op.err === "notab" ? "login" : "err")};
   if(!op.result || op.result.status !== "ok") return {status: (op.result && op.result.status) || "nochat"};
   // Chrome slows the timers of a tab in the background to once a minute: the scan and the download run with Telegram on screen, then the book comes back
-  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0], {find: tgFind(), show: true, settle: 300});
+  const r = msg.op === "feed" ? await run(tgFeed, [msg.n || 25], tgTab) : await run(tgMedia, [msg.op, msg.after || 0, msg.id || 0, msg.skip || null], {find: tgFind(), show: true, settle: 300});
   if(msg.op !== "feed") await back();
   if(!r.ok) return {status: bad(r) || "err"};
   return r.result || {status: "err"};
@@ -543,7 +545,7 @@ if(!inFrame){
     p.catch(() => ({status: "gem_err"})).then(r => reply("sbGemStatus", q.id, r || {status: "gem_err"}));
   });
   on("sbMedia", q => {
-    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n});
+    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n, skip: q.skip});
     p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
   });
 }
