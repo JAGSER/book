@@ -406,7 +406,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=10.3"></script>
+<script src="ext/logic.js?v=10.4"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -737,7 +737,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "10.3", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "10.4", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); }, get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
@@ -2491,7 +2491,9 @@ async function mExport(only, btn, opt){
   try{
     const total = list.reduce((s, x) => s + x.b - x.a, 0);
     const vids = [document.createElement("video"), document.createElement("video")];
-    vids.forEach(v => { v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; });
+    // the players sit on the page (tiny, invisible): Chrome slows down video that is not on the page, and the recording would run long
+    const box = document.createElement("div"); box.style.cssText = "position:fixed;left:0;top:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1";
+    vids.forEach(v => { v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; v.style.cssText = "width:4px;height:4px"; box.appendChild(v); }); document.body.appendChild(box);
     // every wait has a limit: a file that does not load or seek does not hang the export
     // a piece that starts at 0 of a fresh file needs no seek (and Chrome sends no "seeked" for it): it is ready when its first frame is
     const load = (v, x) => new Promise(ok => { let fin = false; const done = () => { if(fin) return; fin = true; v.onseeked = null; v.onloadeddata = null; ok(); };
@@ -2528,6 +2530,10 @@ async function mExport(only, btn, opt){
       const x = list[k], v = vids[cur], nx = list[k + 1], other = vids[1 - cur];
       const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
       if(vo && va.dataset.url !== vo.url){ await vaLoad(vo); va.dataset.url = vo.url; }
+      // the video waits for data: the recording, the music and the voice wait with it, then go on from the same place
+      let stalled = false;
+      v.onwaiting = () => { if(stalled || v.ended) return; stalled = true; rec.pause(); if(au) au.pause(); clearTimeout(va._t); va.pause(); };
+      v.onplaying = () => { if(!stalled) return; stalled = false; const ft = acc + Math.max(0, v.currentTime - x.a); if(au){ try{ au.currentTime = ft; }catch(err){} au.play().catch(() => {}); } if(vo) voPlace(va, vo, x, v.currentTime, true); rec.resume(); };
       try{ await v.play(); }catch(err){}
       g.drawImage(v, 0, 0, W, H);
       if(rec.state === "paused") rec.resume();
@@ -2535,15 +2541,16 @@ async function mExport(only, btn, opt){
       if(vo) voPlace(va, vo, x, x.a, true); else { clearTimeout(va._t); va.pause(); }
       const pre = nx ? load(other, nx) : null;
       // a piece ends at its end time, when the file ends, or after its length plus 3 s at the latest
-      const lim = performance.now() + ((x.b - x.a) + 3) * 1000, w0 = performance.now();
+      const lim = performance.now() + ((x.b - x.a) + 8) * 1000, w0 = performance.now();
       // frame callbacks may never come for a video that is not on the page: a 30 ms check and the end of the file stop it too
       await new Promise(ok => { let fin = false; const end = () => { if(fin) return; fin = true; clearInterval(iv); v.onended = null; v.pause(); ok(); };
         const chk = (n, meta) => { if(fin) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime; if(endNear(t, x.b) || v.ended || performance.now() > lim) end(); else if(meta && v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); };
         const iv = setInterval(() => chk(), 30); v.onended = end; if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(chk); chk(); });
+      v.onwaiting = v.onplaying = null; if(stalled){ stalled = false; rec.resume(); }
       acc += x.b - x.a; diag.push({k, len: +(x.b - x.a).toFixed(2), wall: +((performance.now() - w0) / 1000).toFixed(2), vt: +(v.currentTime - x.a).toFixed(2), ended: v.ended});
       if(pre){ rec.pause(); if(au) au.pause(); clearTimeout(va._t); va.pause(); await pre; cur = 1 - cur; }
     }
-    cancelAnimationFrame(raf); clearTimeout(va._t); va.pause(); rec.stop(); if(au) au.pause(); await Promise.race([done, new Promise(r => setTimeout(r, 5000))]); ac.close();
+    cancelAnimationFrame(raf); clearTimeout(va._t); va.pause(); box.remove(); rec.stop(); if(au) au.pause(); await Promise.race([done, new Promise(r => setTimeout(r, 5000))]); ac.close();
     const ext = /mp4/.test(mime) ? "mp4" : "webm";
     const blob = new Blob(chunks, {type: mime || "video/webm"});
     const nm = ((curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook") + (one ? " " + sceneName(only).replace(/[^\p{L}\p{N} _-]/gu, "").trim() : "");
