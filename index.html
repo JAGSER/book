@@ -399,7 +399,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=8.1"></script>
+<script src="ext/logic.js?v=8.2"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -728,7 +728,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "8.1", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "8.2", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimPlan: x => aimPlan(x), aimMissing: () => aimMissing(), aimRun: () => aimRun(), aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b)};
 function showVer(){
   const ev = document.documentElement.dataset.sbExt, sh = document.documentElement.dataset.sbShell;
@@ -1799,10 +1799,10 @@ ${said() ? "THE PERSON SAID (follow it):\n" + said() + "\n" : ""}
 Decide:
 - "take": the finished result of the goal is there (give its msg id; it must be a ${o.kind} message from the BOT after our latest request)
 - "wait": the bot is still working (progress, queue position, "generating") or has not answered yet
-- "resend": the bot reported an error that a new try can fix (overload, timeout, "try again"); you may change the command to avoid the error the bot named (shorter, simpler, without the part it rejected); the command must start with ${o.cmd}
+- "resend": the bot reported an error that a new try can fix (overload, timeout, "try again"); you may change the command to avoid the error the bot named (shorter, simpler, without the part it rejected); the command must start with ${o.cmd}${o.models ? "\n  You may also switch the model for the new try (field \"model\"): " + o.models : ""}
 - "give_up": an error a new try will not fix (limit reached, no subscription, forbidden content that cannot be avoided), or ${o.maxSends || 3} tries already failed
 Never resend while the bot is still working on our request.
-Reply with JSON only: {"do":"take|wait|resend|give_up","msg":0,"command":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
+Reply with JSON only: {"do":"take|wait|resend|give_up","msg":0,"command":"","model":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
       const m = ans.match(/\{[\s\S]*\}/); d = m ? JSON.parse(m[0]) : {};
     }catch(e){ continue; }
     if(d.thought) aimSay("💭 " + d.thought, "");
@@ -1811,7 +1811,7 @@ Reply with JSON only: {"do":"take|wait|resend|give_up","msg":0,"command":"","tho
     if(d.do === "resend"){
       if(sends >= (o.maxSends || 3)) return {why: d.thought || "too many tries"};
       const cmd = (d.command && d.command.trim().startsWith(o.cmd)) ? d.command.trim() : o.sent;
-      const st = await o.send(cmd); sends++; lastSig = ""; 
+      const st = await o.send(cmd, d.model || ""); sends++; lastSig = ""; if(d.model) aimSay("🔁 " + d.model, ""); 
       if(st.status !== "sent") return {why: tx("tg_" + st.status) || tx("tg_err")};
       o.sent = cmd;
     }
@@ -2051,7 +2051,7 @@ async function mMusic(){
     const st = await mediaAsk({text: prompt.slice(0, 4000)});
     if(st.status !== "sent"){ mMsg(tx("tg_" + st.status) || tx("tg_err")); return; }
     mMsg(tx("mMusicSent"));
-    const w = await botWatch({goal: "get the instrumental music track for the film (an audio message from the bot)", kind: "audio", cmd: "/song", sent: prompt, before: st.before || 0, maxMin: 15, maxSends: 3, send: t => mediaAsk({text: t.slice(0, 4000)})});
+    const w = await botWatch({goal: "get the instrumental music track for the film (an audio message from the bot)", kind: "audio", cmd: "/song", sent: prompt, before: st.before || 0, maxMin: 15, maxSends: 3, models: "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)", send: (t, model) => mediaAsk({text: t.slice(0, 4000), model})});
     if(w.mid){
       const it = {id: w.mid};
       {

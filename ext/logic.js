@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "8.1";
+SB.ver = "8.2";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -442,10 +442,11 @@ async function send(msg){
   return {status: bad(r) || "err"};
 }
 // music always on Lyria 3.5 (the full model, not Lyria 3 Clip): chosen in the bot's /settings before every /song
-async function musicModel(){
+async function musicModel(model){
   const st = await send({force: true, img: "", text: "/settings"});
   if(st.status !== "sent") return st;
-  const r = await run(tgPick, [st.before || 0, ["^.{0,3}Музыка:", "^Lyria 3\\.5"]], Object.assign({show: true}, tgTab));
+  const want = /clip/i.test(model || "") ? "^Lyria 3 Clip" : "^Lyria 3\\.5";
+  const r = await run(tgPick, [st.before || 0, ["^.{0,3}Музыка:", want]], Object.assign({show: true}, tgTab));
   return (r.ok && r.result) || {status: "err"};
 }
 async function poll(msg){
@@ -523,7 +524,7 @@ if(!inFrame){
     p.catch(() => ({status: "gem_err"})).then(r => reply("sbGemStatus", q.id, r || {status: "gem_err"}));
   });
   on("sbMedia", q => {
-    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel().then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n});
+    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n});
     p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
   });
 }
