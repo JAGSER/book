@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=13.0"></script>
+<script src="ext/logic.js?v=13.1"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -738,7 +738,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "13.0", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "13.1", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), demux: (blob, mid) => demuxTake({mid: mid || ("x" + Math.random()), blob}).then(d => ({codec: d.codec, w: d.w, h: d.h, frames: d.samples.length, fps: +d.fps.toFixed(3), keys: d.samples.filter(x => x.key).length})), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedRelayout: async () => { if(!M.narr) return "no narr"; const nb = M.narr.blob; return await seedApply("voice", nb, "re-laid from the stored track"); }, seedAnalyzeNarr: async () => { const src = M.narr || (M.seedVoice && M.seedVoice.src); const it = M.narr ? M.narr : await dbDo("readonly", st => st.get(curBookId + "|" + src), "media"); const b = await decodeAny(it.blob); const an = seedAnalyze(b); return {dur: b.duration, music: an.music, digFrac: an.digFrac, pauses: an.pauses.length, start: an.start, end: an.end, thr: an.thr, ref: an.ref}; }, seedCheck: (m, b, n) => seedCheck(m, b, n ? (() => { const p = filmPlan(); const ps = p.pages.slice(0, n); return {pages: ps, film: ps[ps.length - 1].to}; })() : undefined), seedConform: () => seedConform(), seedApplyBlob: (m, b, how) => seedApply(m, b, how || "test"), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
@@ -1000,7 +1000,7 @@ async function botImage(img, text, label, noRetry){
     const st = await gridAsk({img, text});
     if(st.status === "stopped") break;
     if(st.status !== "sent") throw new Error(tx("tg_" + st.status) || tx("tg_err"));
-    const t0 = Date.now(); let busy = null, noView = 0;
+    const t0 = Date.now(); let busy = null, noView = 0, noTg = 0;
     while(!impAbort && Date.now() - t0 < 20 * 60000){
       setProg(.5, label + " · " + tx("gridWait", {m: Math.floor((Date.now() - t0) / 60000)}) + (tries > 1 ? " · " + tx("gridTry", {n: tries}) : ""));
       await sleepA(15000); if(impAbort) break;
@@ -1010,6 +1010,8 @@ async function botImage(img, text, label, noRetry){
       // the answer is in the chat but cannot be opened: asking again would only click the file again, so the wait ends here
       if(p.status === "noview" || p.status === "nofile"){ if(++noView >= 2) throw new Error(tx("gridNoView")); continue; }
       if(p.status === "dead" || /^us_/.test(p.status)) throw new Error(tx("tg_" + p.status));
+      // Telegram cannot be opened (signed out, no tab): three checks in a row and the wait ends with the reason
+      if(p.status === "login" || p.status === "nochat"){ if(++noTg >= 3) throw new Error(tx("tg_" + p.status) !== "tg_" + p.status ? tx("tg_" + p.status) : tx("tg_err")); continue; } else noTg = 0;
       if(p.status === "busy"){ busy = lastBusy = (p.text || "").replace(/\s*\d\d:\d\d\s*$/, "").trim(); break; }
     }
     if(impAbort) break;

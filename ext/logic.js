@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "13.0";
+SB.ver = "13.1";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -541,8 +541,14 @@ async function musicModel(model){
 }
 async function poll(msg){
   // Telegram draws new messages only while its tab is on screen: keep it in front for the whole wait
-  await tgAccLoad();
-  const pk = await run(gridPeek, [msg.after || 0], Object.assign({show: true, settle: 1500}, tgTab));
+  const acc = await tgAccLoad();
+  let pk = await run(gridPeek, [msg.after || 0], Object.assign({show: true, settle: 1500}, tgTab));
+  if(!pk.ok && pk.err === "notab"){
+    // the Telegram tab was closed while the bot was drawing: open the bot chat again and look once more, the wait must not go blind
+    const o2 = await runTg(tgOpen, [BOT], {find: tgFind(), open: TG + (acc !== "1" ? "?account=" + acc : ""), show: true});
+    if(!o2.ok || !o2.result || o2.result.status !== "ok") return {status: (!o2.ok && bad(o2)) || "login"};
+    pk = await run(gridPeek, [msg.after || 0], Object.assign({show: true, settle: 2500}, tgTab));
+  }
   if(!pk.ok) return {status: bad(pk) || (pk.err === "notab" ? "login" : "wait")};
   const peek = pk.result;
   if(!peek || peek.status === "wait") return {status: "wait"};
