@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=13.3"></script>
+<script src="ext/logic.js?v=13.4"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -740,7 +740,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "13.3", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "13.4", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   // a storyboard already in the bot chat (the first picture of the bot after message "after") cut into this book's pages; nothing is sent to the bot
@@ -1934,7 +1934,10 @@ function seedSplit(an, plan){
     if(k === pages.length - 1){ parts.push({i: pages[k].i, s: from, e: an.end}); break; }
     cum += pages[k].text.length; const exp = an.start + span * cum / tot;
     const pick = list => list.filter(q => q.s > from + .5).sort((x, y) => Math.abs((x.s + x.e) / 2 - exp) - Math.abs((y.s + y.e) / 2 - exp))[0];
-    const q = pick(big) || pick(any);
+    // near the expected place the longest pause wins (a narrator rests longer between pages than between phrases); each second away costs 0.35 s of pause
+    const win = Math.max(3, span / pages.length * .3), dist = q => Math.abs((q.s + q.e) / 2 - exp);
+    const best = big.filter(q => q.s > from + .5 && dist(q) <= win).sort((x, y) => ((y.e - y.s) - .35 * dist(y)) - ((x.e - x.s) - .35 * dist(x)))[0];
+    const q = best || pick(big) || pick(any);
     const near = Math.max(2.5, span / pages.length * .2);
     if(q){ parts.push({i: pages[k].i, s: from, e: q.s, exp, found: q.e - q.s >= .4 && Math.abs((q.s + q.e) / 2 - exp) <= near}); from = q.e; } else { parts.push({i: pages[k].i, s: from, e: exp, exp, found: false}); from = exp; }
   }
@@ -2015,7 +2018,7 @@ async function seedCheck(mode, blob, plan0){
     if(ok < parts.length) throw new Error(tx("seedNoSpeech", {n: r.pagesWithSpeech}));
     if(borders.length && found < Math.ceil(borders.length * .8)) throw new Error(tx("seedRhythm", {n: r.borders}));
     if(cps < 8 || cps > 26) throw new Error(tx("seedPace", {c: r.cps}));
-    if(segs.length >= 20 && segMed < .3) throw new Error(tx("seedChop", {s: r.segMed.toFixed(2)}));
+    if(segs.length >= 20 && segMed < .3) throw new Error(tx("seedChop", {s: UI === "ru" ? r.segMed.toFixed(2).replace(".", ",") : r.segMed.toFixed(2)}));
   }
   return {r, b, an};
 }
