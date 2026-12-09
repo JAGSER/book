@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "12.7";
+SB.ver = "12.8";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -123,11 +123,37 @@ async function gridPoll(after, last){
   // a picture sent as a file (--nocompress) gets its thumbnail only once the message is on screen; a click on the thumbnail opens the viewer
   mm.scrollIntoView({block: "center"});
   // for a file the viewer opens from the eye icon on its thumbnail; a photo opens from the photo itself
-  const pick = () => mm.querySelector(".File .icon-eye, .File .action-icon") || mm.querySelector(".File") ? mm.querySelector(".File .icon-eye, .File .action-icon") : mm.querySelector(".media-inner, img.full-media");
+  const fileEl = mm.querySelector(".File");
+  const pick = () => fileEl ? mm.querySelector(".File .icon-eye, .File .action-icon") : mm.querySelector(".media-inner, img.full-media");
   for(let t = 0; t < 4000 && !pick(); t += 250) await sleep2(250);
   await sleep2(400);
-  for(let k = 0; k < 3 && !viewer(); k++){
-    const target = pick() || mm.querySelector(".File");
+  if(fileEl && !pick()){
+    // a big picture sent as a file has no preview: a click on it saves the file to the computer, again with every click.
+    // Telegram hands the finished file to the browser through a link: the file is taken from that link here, once, and nothing lands in Downloads
+    const href = await new Promise(ok => {
+      const P = HTMLAnchorElement.prototype, hadC = Object.prototype.hasOwnProperty.call(P, "click"), hadD = Object.prototype.hasOwnProperty.call(P, "dispatchEvent");
+      const oc = P.click, od = P.dispatchEvent; let done = false;
+      const fin = v => { if(done) return; done = true; if(hadC) P.click = oc; else delete P.click; if(hadD) P.dispatchEvent = od; else delete P.dispatchEvent; ok(v); };
+      const take = a => { if(a && a.hasAttribute && a.hasAttribute("download") && /^blob:/.test(a.href || "")){ fin(a.href); return true; } return false; };
+      P.click = function(){ if(take(this)) return; return oc.apply(this, arguments); };
+      P.dispatchEvent = function(e){ if(e && e.type === "click" && take(this)) return true; return od.apply(this, arguments); };
+      fileEl.scrollIntoView({block: "center"});
+      const t = fileEl.querySelector(".file-icon-container, .file-icon, .file-preview") || fileEl;
+      t.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); t.click();
+      setTimeout(() => fin(""), 120000);
+    });
+    if(!href) return {status: "nofile"};
+    try{
+      const b = await (await fetch(href)).blob();
+      const im = await createImageBitmap(b);
+      const img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+      return {status: "done", img, w: im.width, h: im.height, id: +mm.dataset.messageId, file: true};
+    }catch(e){ return {status: "nofile"}; }
+  }
+  // one click at most on a file: a second one would only save it to the computer again
+  for(let k = 0; k < (fileEl ? 1 : 3) && !viewer(); k++){
+    const target = pick();
+    if(!target) break;
     target.scrollIntoView({block: "center"});
     target.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); target.click();
     for(let t = 0; t < 3000 && !viewer(); t += 250) await sleep2(250);
