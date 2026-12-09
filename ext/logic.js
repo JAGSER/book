@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "13.1";
+SB.ver = "13.2";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -108,7 +108,7 @@ async function tgSend(img, text, autoSend, chat){
   }
   return {status: autoSend ? "sent" : "inserted", title: title(), before};
 }
-async function gridPoll(after, last){
+async function gridPoll(after, last, again){
   const sleep2 = ms => new Promise(r => setTimeout(r, ms));
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
   const media = ms.filter(m => m.querySelector(".File, .media-inner, img.full-media"));
@@ -128,14 +128,22 @@ async function gridPoll(after, last){
   const pick = () => fileEl ? mm.querySelector(".File .icon-eye") : mm.querySelector(".media-inner, img.full-media");
   for(let t = 0; t < 4000 && !pick(); t += 250) await sleep2(250);
   await sleep2(400);
+  // a file of this message was already tried once: never clicked again
+  const tried = (() => { try{ return JSON.parse(sessionStorage.sbFileTried || "[]"); }catch(e){ return []; } })();
+  if(fileEl && !pick() && !again && tried.includes(+mm.dataset.messageId)) return {status: "nofile", again: true};
   if(fileEl && !pick()){
+    try{ sessionStorage.sbFileTried = JSON.stringify(tried.concat(+mm.dataset.messageId).slice(-50)); }catch(e){}
+    const fname = ((fileEl.querySelector(".file-title") || {}).textContent || "").trim();
     // a big picture sent as a file has no preview: a click on it saves the file to the computer, again with every click.
     // Telegram hands the finished file to the browser through a link: the file is taken from that link here, once, and nothing lands in Downloads
     const href = await new Promise(ok => {
       const P = HTMLAnchorElement.prototype, hadC = Object.prototype.hasOwnProperty.call(P, "click"), hadD = Object.prototype.hasOwnProperty.call(P, "dispatchEvent");
-      const oc = P.click, od = P.dispatchEvent; let done = false;
-      const fin = v => { if(done) return; done = true; if(hadC) P.click = oc; else delete P.click; if(hadD) P.dispatchEvent = od; else delete P.dispatchEvent; ok(v); };
-      const take = a => { if(a && a.hasAttribute && a.hasAttribute("download") && /^blob:/.test(a.href || "")){ fin(a.href); return true; } return false; };
+      const oc = P.click, od = P.dispatchEvent; let done = false, late = false;
+      const restore = () => { if(hadC) P.click = oc; else delete P.click; if(hadD) P.dispatchEvent = od; else delete P.dispatchEvent; };
+      // after the wait the catch stays on for 10 more minutes for this file's own save link only: a late download is swallowed, not saved
+      const fin = v => { if(done) return; done = true; if(v){ restore(); } else { late = true; setTimeout(restore, 600000); } ok(v); };
+      // any save link (a blob or Telegram's own address) is caught: the click never reaches the browser's download
+      const take = a => { if(!(a && a.hasAttribute && a.hasAttribute("download"))) return false; if(late){ if(!fname || a.getAttribute("download") === fname){ return true; } return false; } fin(a.href || ""); return true; };
       P.click = function(){ if(take(this)) return; return oc.apply(this, arguments); };
       P.dispatchEvent = function(e){ if(e && e.type === "click" && take(this)) return true; return od.apply(this, arguments); };
       fileEl.scrollIntoView({block: "center"});
@@ -146,6 +154,7 @@ async function gridPoll(after, last){
     if(!href) return {status: "nofile"};
     try{
       const b = await (await fetch(href)).blob();
+      if(!/^image\//.test(b.type) && !/\.(png|jpe?g|webp)$/i.test(fname)) return {status: "nofile"};
       const im = await createImageBitmap(b);
       const img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
       return {status: "done", img, w: im.width, h: im.height, id: +mm.dataset.messageId, file: true};
@@ -173,7 +182,8 @@ async function gridPoll(after, last){
     img = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
   // close only the viewer: Escape with no viewer open would close the chat itself
   if(viewer()) document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
-  return img ? {status: "done", img, w: best.naturalWidth, h: best.naturalHeight, id: +mm.dataset.messageId} : {status: "wait"};
+  // the viewer opened but showed no picture: said once, not clicked again every 15 s
+  return img ? {status: "done", img, w: best.naturalWidth, h: best.naturalHeight, id: +mm.dataset.messageId} : {status: "noview"};
 }
 function gridPeek(after){
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
@@ -219,8 +229,12 @@ async function tgFeed(n, shown){
   for(let k = 0; k < 30 && list && !atEnd() && !later; k++){ const h = list.scrollTop; list.scrollTop = list.scrollHeight; if(atEnd() && !down()) break; await new Promise(r => setTimeout(r, 400)); if(Math.abs(list.scrollTop - h) < 5 && !down()) break; }
   return {status: "ok", notLatest: later || !!down(), items: [...document.querySelectorAll(".Message[data-message-id]")].slice(-(n || 25)).map(m => {
     const dur = m.querySelector(".message-media-duration");
-    return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
-      dur: dur ? dur.innerText.trim() : "", time: ((m.querySelector(".message-time") || {}).innerText || "").trim().slice(0, 5), quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
+    // a document (a picture, video or sound sent as a file): its name and size, e.g. imagen.png, 13.4 MB
+    const f = [...m.querySelectorAll(".File")].find(x => !x.closest(".EmbeddedMessage"));
+    const ft = s2 => ((f && f.querySelector(s2)) || {}).textContent || "";
+    const fname = f ? ft(".file-title").trim() : "", fsize = f ? (ft(".file-subtitle").match(/[\d.,]+\s*[KMG]?B|[\d.,]+\s*[КМГ]?Б/i) || [ft(".file-subtitle").trim()])[0] : "";
+    return {id: +m.dataset.messageId, me: m.classList.contains("own"), kind: f ? "file" : dur ? "video" : m.querySelector(".Audio, audio") ? "audio" : [...m.querySelectorAll("img.full-media, .media-inner img")].some(im => !im.closest(".EmbeddedMessage")) ? "photo" : "text",
+      name: fname.slice(0, 120), size: fsize.slice(0, 20), dur: dur ? dur.innerText.trim() : "", time: ((m.querySelector(".message-time") || {}).innerText || "").trim().slice(0, 5), quote: ((m.querySelector(".EmbeddedMessage") || {}).innerText || "").slice(0, 80).replace(/\n/g, " "),
       text: ((m.querySelector(".text-content") || {}).innerText || "").replace(/\s*\d\d:\d\d\s*$/, "").slice(0, 700).replace(/\n/g, " "),
       buttons: [...m.querySelectorAll(".InlineButtons button, .inline-button, .Button.bot-button")].map(b => b.innerText.trim()).filter(Boolean).slice(0, 12)};
   })};
@@ -279,6 +293,9 @@ async function tgMedia(op, after, id, skip){
     for(let k = 0; k < 30 && list; k++){ m = document.querySelector('.Message[data-message-id="' + id + '"]'); if(m) break; const v = ids(); if(!v.length || Math.min(...v) < id) break; list.scrollTop = 0; await sleep2(900); }
     m = document.querySelector('.Message[data-message-id="' + id + '"]'); }
   if(!m) return {status: "gone"};
+  // a document (sent as a file): its only button saves it to the computer, so it is not pressed here
+  const fl = [...m.querySelectorAll(".File")].find(x => !x.closest(".EmbeddedMessage"));
+  if(fl && !m.querySelector(".message-media-duration, .Audio")) return {status: "file", name: ((fl.querySelector(".file-title") || {}).textContent || "").trim(), size: ((fl.querySelector(".file-subtitle") || {}).textContent || "").trim()};
   m.scrollIntoView({block: "center"}); await sleep2(500);
   let src = "";
   if(m.querySelector(".message-media-duration")){
@@ -288,10 +305,11 @@ async function tgMedia(op, after, id, skip){
     for(let t = 0; t < 15000 && !src; t += 250){ const mm = cur(); if(t % 3000 === 0 && t) mm.scrollIntoView({block: "center"}); const v = mm.querySelector("video.full-media, video"); if(v && v.src && /progressive|blob:/.test(v.src)) src = v.src; else await sleep2(250); }
     m = cur();
     if(!src){
-      const mi = m.querySelector(".media-inner"); mi.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); mi.click();
+      const mi = m.querySelector(".media-inner"); if(!mi) return {status: "nofile"};
+      mi.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); mi.click();
       // the viewer keeps an empty video next to the real one: take the one that has a file
       for(let t = 0; t < 10000 && !src; t += 250){ const v = [...document.querySelectorAll("#MediaViewer video, .MediaViewer video")].find(v => v.src); if(v) src = v.src; else await sleep2(250); }
-      document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
+      if(document.querySelector("#MediaViewer, .MediaViewer")) document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", code: "Escape", keyCode: 27, bubbles: true}));
     }
   }else{
     // Telegram plays audio through an element that is not in the page: catch it when it starts playing
@@ -555,7 +573,7 @@ async function poll(msg){
   if(peek.status === "busy") return peek;
   const op = await runTg(tgOpen, [BOT], tgTab);
   if(!op.ok || !op.result || op.result.status !== "ok") return {status: (!op.ok && bad(op)) || "wait"};
-  const r = await run(gridPoll, [msg.after || 0, !!msg.last], tgTab);
+  const r = await run(gridPoll, [msg.after || 0, !!msg.last, !!msg.again], tgTab);
   if(!r.ok) return {status: bad(r) || "wait"};
   return r.result || {status: "wait"};
 }
@@ -584,9 +602,12 @@ if(!inFrame){
     fn(e.data[key]);
   });
   const reply = (key, id, v) => window.postMessage({[key]: v, id}, location.origin);
+  // the site's Stop: a request that is still being worked on here (settings, then the song) sends nothing after it
+  addEventListener("message", e => { if(e.source === window && e.data && e.data.sbStop) SB.stopAt = Date.now(); });
+  const late = t0 => (SB.stopAt || 0) >= t0;
   on("sbTg", q => send({img: q.img, text: q.text}).then(r => reply("sbTgStatus", q.id, (r && r.status) || "err"), () => reply("sbTgStatus", q.id, "err")));
   on("sbGrid", q => {
-    const p = q.back ? back() : q.poll ? poll({after: q.after, last: q.last}).catch(() => ({status: "wait"})) : send({img: q.img, text: q.text, force: true}).catch(() => ({status: "err"}));
+    const p = q.back ? back() : q.poll ? poll({after: q.after, last: q.last, again: q.again}).catch(() => ({status: "wait"})) : send({img: q.img, text: q.text, force: true}).catch(() => ({status: "err"}));
     p.then(r => reply("sbGridStatus", q.id, r || {status: "err"}));
   });
   // Runway: start a picture from the storyboard, then ask how it is going
@@ -630,7 +651,8 @@ if(!inFrame){
     p.catch(() => ({status: "gem_err"})).then(r => reply("sbGemStatus", q.id, r || {status: "gem_err"}));
   });
   on("sbMedia", q => {
-    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n, skip: q.skip, show: q.show});
+    const t0 = Date.now();
+    const p = q.text ? (/^\/(song|lyria)\b/.test(q.text) ? musicModel(q.model).then(() => late(t0) ? {status: "stopped"} : send({force: true, img: "", text: q.text})) : send({force: true, img: "", text: q.text})) : media({op: q.op, after: q.after, id: q.mid, n: q.n, skip: q.skip, show: q.show});
     p.catch(() => ({status: "err"})).then(r => reply("sbMediaStatus", q.id, r || {status: "err"}));
   });
 }

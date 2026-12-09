@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=13.1"></script>
+<script src="ext/logic.js?v=13.2"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -484,8 +484,8 @@ const LANGS = [["English","Английский"],["Russian","Русский"],[
 let UI = "en";
 try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCase().startsWith("ru") ? "ru" : "en"); }catch(e){}
 if(!T[UI]) UI = "en";
-Object.assign(T.en, {gridNoView:"The bot sent the picture as a file that cannot be opened here. Nothing is asked again",aimHave:"this video is already in the book",tg_toolong:"The text is longer than Telegram allows under a picture (1024)",gbTitle:"📖 New book",gbPh:"What the book is about: the heroes, the story, the age of the children",gbPics:"📎 Pictures",gbGo:"✨ Make the book in Gemini",gbNeed:"Write what the book is about",gbOpening:"Opening Gemini and starting the book…",gbWait:"Gemini is drawing the book ({m} min)…",gbTaking:"The book is ready, taking it with the pictures…",gbDone:"The book is here",gbFail:"Gemini did not make the book. Try again",gbGone:"The Gemini tab was closed",gem_login:"Sign in to Gemini in this Chrome and press again",gem_upload:"Gemini did not take the pictures. Try fewer or smaller pictures",gem_err:"Gemini did not accept the request. Try again",gem_busy:"Gemini is busy with another book in that tab",apScan:"Looking for videos already made in the bot chat",apScanWhy:"so nothing is asked twice",apPending:"Already sent to the bot and still being made: {n}",apAlready:"already sent to the bot recently, waiting for it instead of sending again",apPicsHave:"Pictures are already improved, skipping",apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimNoNew:"no new videos matched the pages",apPar:"in parallel, the rest goes on",apCutAgain:"new material came in",apCutNow:"with what is there; {n} pages are still coming",bwNotFile:"msg {m} is not a file, the AI looks again",mMusicSplit:"One long track does not work in the bot: making the music from {n} short parts",mMusicPart:"Music part {i} of {n}: the AI reads the bot's answers…",aimBotSaid:"The bot wrote something, reading it",aimCutNo:"undone: it would cut the narration",mGetFail:"could not download: {n}",aimStuck:"Could not finish pages {p}",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
-Object.assign(T.ru, {gridNoView:"Бот прислал картинку файлом, который здесь не открывается. Повторно ничего не запрашиваю",aimHave:"это видео уже в книге",tg_toolong:"Текст длиннее, чем Telegram разрешает под картинкой (1024)",gbTitle:"📖 Новая книга",gbPh:"О чём книга: герои, сюжет, возраст детей",gbPics:"📎 Картинки",gbGo:"✨ Сделать книгу в Gemini",gbNeed:"Напишите, о чём книга",gbOpening:"Открываю Gemini и запускаю книгу…",gbWait:"Gemini рисует книгу ({m} мин)…",gbTaking:"Книга готова, забираю её с картинками…",gbDone:"Книга здесь",gbFail:"Gemini не сделал книгу. Попробуйте ещё раз",gbGone:"Вкладку Gemini закрыли",gem_login:"Войдите в Gemini в этом Chrome и нажмите ещё раз",gem_upload:"Gemini не принял картинки. Попробуйте меньше картинок",gem_err:"Gemini не принял запрос. Попробуйте ещё раз",gem_busy:"В той вкладке Gemini занят другой книгой",apScan:"Ищу уже готовые видео в чате бота",apScanWhy:"чтобы ничего не заказывать второй раз",apPending:"Уже отправлены боту и ещё делаются: {n}",apAlready:"уже отправлено боту недавно, жду его, а не шлю заново",apPicsHave:"Картинки уже улучшены, пропускаю",apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimNoNew:"новых подходящих видео не нашлось",apPar:"параллельно, остальное не ждёт",apCutAgain:"пришло новое, доделываю",apCutNow:"из того, что есть; ещё {n} страниц в пути",bwNotFile:"сообщение {m} не файл, ИИ смотрит дальше",mMusicSplit:"Один длинный трек у бота не выходит: делаю музыку из {n} коротких частей",mMusicPart:"Музыка, часть {i} из {n}: ИИ читает ответы бота…",aimBotSaid:"Бот что-то написал, читаю и решаю",aimCutNo:"отменил: это обрезало бы озвучку",mGetFail:"не скачалось: {n}",aimStuck:"Не смог доделать страницы {p}",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
+Object.assign(T.en, {seedChop:"The track does not sound like speech: its sounds break into pieces of {s} s (words run about 0.4 s). Probably a jumble of syllables, not the text",stopHint:"Stopped. The comment is kept; press a start button to go on",gridNoView:"The bot sent the picture as a file that cannot be opened here. Nothing is asked again",aimHave:"this video is already in the book",tg_toolong:"The text is longer than Telegram allows under a picture (1024)",gbTitle:"📖 New book",gbPh:"What the book is about: the heroes, the story, the age of the children",gbPics:"📎 Pictures",gbGo:"✨ Make the book in Gemini",gbNeed:"Write what the book is about",gbOpening:"Opening Gemini and starting the book…",gbWait:"Gemini is drawing the book ({m} min)…",gbTaking:"The book is ready, taking it with the pictures…",gbDone:"The book is here",gbFail:"Gemini did not make the book. Try again",gbGone:"The Gemini tab was closed",gem_login:"Sign in to Gemini in this Chrome and press again",gem_upload:"Gemini did not take the pictures. Try fewer or smaller pictures",gem_err:"Gemini did not accept the request. Try again",gem_busy:"Gemini is busy with another book in that tab",apScan:"Looking for videos already made in the bot chat",apScanWhy:"so nothing is asked twice",apPending:"Already sent to the bot and still being made: {n}",apAlready:"already sent to the bot recently, waiting for it instead of sending again",apPicsHave:"Pictures are already improved, skipping",apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimNoNew:"no new videos matched the pages",apPar:"in parallel, the rest goes on",apCutAgain:"new material came in",apCutNow:"with what is there; {n} pages are still coming",bwNotFile:"msg {m} is not a file, the AI looks again",mMusicSplit:"One long track does not work in the bot: making the music from {n} short parts",mMusicPart:"Music part {i} of {n}: the AI reads the bot's answers…",aimBotSaid:"The bot wrote something, reading it",aimCutNo:"undone: it would cut the narration",mGetFail:"could not download: {n}",aimStuck:"Could not finish pages {p}",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
+Object.assign(T.ru, {seedChop:"Трек не похож на речь: звук рвётся на кусочки по {s} с (слова звучат около 0,4 с). Похоже на набор слогов, а не на текст",stopHint:"Остановлено. Комментарий записан; чтобы продолжить, нажмите кнопку запуска",gridNoView:"Бот прислал картинку файлом, который здесь не открывается. Повторно ничего не запрашиваю",aimHave:"это видео уже в книге",tg_toolong:"Текст длиннее, чем Telegram разрешает под картинкой (1024)",gbTitle:"📖 Новая книга",gbPh:"О чём книга: герои, сюжет, возраст детей",gbPics:"📎 Картинки",gbGo:"✨ Сделать книгу в Gemini",gbNeed:"Напишите, о чём книга",gbOpening:"Открываю Gemini и запускаю книгу…",gbWait:"Gemini рисует книгу ({m} мин)…",gbTaking:"Книга готова, забираю её с картинками…",gbDone:"Книга здесь",gbFail:"Gemini не сделал книгу. Попробуйте ещё раз",gbGone:"Вкладку Gemini закрыли",gem_login:"Войдите в Gemini в этом Chrome и нажмите ещё раз",gem_upload:"Gemini не принял картинки. Попробуйте меньше картинок",gem_err:"Gemini не принял запрос. Попробуйте ещё раз",gem_busy:"В той вкладке Gemini занят другой книгой",apScan:"Ищу уже готовые видео в чате бота",apScanWhy:"чтобы ничего не заказывать второй раз",apPending:"Уже отправлены боту и ещё делаются: {n}",apAlready:"уже отправлено боту недавно, жду его, а не шлю заново",apPicsHave:"Картинки уже улучшены, пропускаю",apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimNoNew:"новых подходящих видео не нашлось",apPar:"параллельно, остальное не ждёт",apCutAgain:"пришло новое, доделываю",apCutNow:"из того, что есть; ещё {n} страниц в пути",bwNotFile:"сообщение {m} не файл, ИИ смотрит дальше",mMusicSplit:"Один длинный трек у бота не выходит: делаю музыку из {n} коротких частей",mMusicPart:"Музыка, часть {i} из {n}: ИИ читает ответы бота…",aimBotSaid:"Бот что-то написал, читаю и решаю",aimCutNo:"отменил: это обрезало бы озвучку",mGetFail:"не скачалось: {n}",aimStuck:"Не смог доделать страницы {p}",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
 Object.assign(T.en, {prCheckNarr:"Narrator track {m} = film {f}",seedVoiceOnly:"The Runway track has only the narrator: his speech is laid out on the pages, the film music stays under him",seedVoiceInfo:"The narrator comes from a Runway track, laid out on the pages; the film music plays under him",seedPlaced:"Narrator placed on the pages: {n} of {m} in time",seedSpeechPages:"speech on {n} pages",seedMostlySilent:"The track is mostly silent ({p}% with sound): not used",seedLooksSpeech:"The track falls into silence again and again ({p}% of it, {n} pauses): it looks like speech, not music, not used",seedMusicB:"🎵 Music from Runway",seedVoiceB:"🎙 Narrator with music from Runway",seedBackB:"↺ Previous sound",seedAsk:"Runway Seed Audio: about {n} Runway credits (15 a minute). Make the track?",seedCost:"About {n} Runway credits (15 a minute), requests: {p}",seedRhythm:"The speech does not follow the text: pauses at the page borders found {n} (the speech may be broken). Not used",seedPace:"The speech pace does not fit the text ({c} characters a second). Not used",seedSynced:"Pictures fitted to the narrator: {n} of {m} pages in time",seedByHand:"pressed by the person",seedJobM:"Runway: music for the whole film",seedJobV:"Runway: narrator with music",seedOnM:"The Runway music is in the film",seedOnV:"The Runway narrator track is in the film: page voices and the separate music are set aside",seedChk:"{d}, level {db} dB",seedBackDone:"The previous sound is back",seedNarrInfo:"Narrator and music come from one Runway track; the page voices and the separate music are set aside",seedNarrOn:"The narrator track from Runway is on: return the previous sound first",seedBusy:"Runway is already making a track",seedNoSetup:"Seed Audio is not set up on the site yet",seedLong:"The script is {n} characters, Seed Audio takes up to {m}",seedBad:"The answer is not a sound file",seedSilent:"The track is empty or silent ({d} s, {db} dB)",seedNoSpeech:"No speech on most pages ({n})",seedTimeout:"Runway did not finish in 15 min",seedStuck:"Runway shows no change for 6 min ({s})",seedFakeNote:"test file in place of the Runway answer",mFitNarr:"Narrator track {m} (from a {r} track): its own balance of voice and music",mMixing:"Mixing the sound of the film…",mBuild:"Building the video: {p}%. Keep this tab open",mExpFallback:"The fast way did not work ({t}), recording in real time",mExpSound:"the browser holds the sound back: click anywhere on the page and press again",mExpFail:"Could not record the video: {t}",tg_dry:"Not sent: test mode",prDryB:"TEST MODE: nothing is sent to the bot. Click to turn off",prDryL:"test mode (nothing is sent to the bot)",prDryOff:"Test mode is off",prDryOn:"test mode: nothing goes to the bot",mVoiceH:"🎙 Narration",mMoreH:"More",mVol:"Music under the voice",mFitInfo:"Music {m} (fitted to the film from a {r} track), {d} dB under the narration",mFitFail:"Could not fit the music: {t}",prNoReason:"skipped: no concrete reason",prKeepText:"a page with text stays in the film",prSt_running:"working",prSt_sent:"sent, the bot is working",prSt_done:"done",prSt_failed:"failed",prSt_dry:"not sent (test)",tg_limit:"Order limit used up: not sent",prSt_lost:"no answer",prSt_stopped:"stopped",prGotVid:"the video is in the book",prNoVid25:"no video in 25 min",prNoSign:"no sign in the chat that the bot is making it",prWaitCap:"at most {t}",prBackIn:"{p} is back in the film",prPickLane:"{p}: the longest good take is active",prVoiceP:"voice: {p}",prStill:"{p}: the page picture for {s} s under the narration",prStillWhy:"fallback: there is no other video for it",prStillJ:"picture under the narration: {p}",prLevel:"Music {d} dB under the voice",prSent:"sent, the AI reads the bot's answers",prStartM:"Montage with what is in the book (the bot is not used)",prCapAll:"Stopped by the time limit of the run",prReading:"Reading the bot chat…",prNewVid:"new videos in the chat: {n}",prAiErr:"The AI did not answer, trying again",prTgDown:"Telegram does not answer",prSilent:"the bot said nothing about our request for {m} min",prNoPic:"the page has no picture",prCheckPages:"Pages with text: {n}, problems: {b}",prCheckMusic:"Music {m} = film {f}, {d} dB under the narration",copyOf:"copy",bookCopy:"Copy",aimStart:"🤖 Montage only",mMusic:"🎵 Order music"});
 Object.assign(T.ru, {prCheckNarr:"Дорожка диктора {m} = фильм {f}",seedVoiceOnly:"В треке Runway только диктор, музыка фильма оставлена под ним: речь разложена по страницам",seedVoiceInfo:"Диктор из трека Runway разложен по страницам, под ним музыка фильма",seedPlaced:"Диктор расставлен по страницам: вовремя {n} из {m}",seedSpeechPages:"речь на {n} страниц",seedMostlySilent:"Трек почти весь тихий (звук только {p}%): не ставлю",seedLooksSpeech:"Трек то и дело падает в тишину ({p}% времени, {n} пауз): это похоже на речь, а не на музыку, не ставлю",seedMusicB:"🎵 Музыка из Runway",seedVoiceB:"🎙 Диктор с музыкой из Runway",seedBackB:"↺ Вернуть прежний звук",seedAsk:"Runway Seed Audio: около {n} кредитов Runway (15 за минуту). Сделать трек?",seedCost:"Около {n} кредитов Runway (15 за минуту), запросов: {p}",seedRhythm:"Речь не идёт по тексту: паузы на границах страниц найдены {n} (речь может быть испорчена). Не ставлю",seedPace:"Темп речи не сходится с текстом ({c} знаков в секунду). Не ставлю",seedSynced:"Картинки подогнаны под диктора: вовремя {n} из {m} страниц",seedByHand:"нажато вручную",seedJobM:"Runway: музыка на весь фильм",seedJobV:"Runway: диктор с музыкой",seedOnM:"Музыка из Runway в фильме",seedOnV:"Дорожка диктора из Runway в фильме: озвучка страниц и отдельная музыка отложены",seedChk:"{d}, уровень {db} дБ",seedBackDone:"Прежний звук вернулся",seedNarrInfo:"Диктор и музыка идут одной дорожкой из Runway, озвучка страниц и отдельная музыка отложены",seedNarrOn:"Включена дорожка диктора из Runway: сначала верните прежний звук",seedBusy:"Runway уже делает трек",seedNoSetup:"Seed Audio на сайте ещё не настроен",seedLong:"Сценарий {n} знаков, Seed Audio берёт до {m}",seedBad:"Пришёл не звуковой файл",seedSilent:"Трек пустой или тихий ({d} с, {db} дБ)",seedNoSpeech:"На большинстве страниц нет речи ({n})",seedTimeout:"Runway не закончил за 15 мин",seedStuck:"В Runway 6 мин ничего не меняется ({s})",seedFakeNote:"тестовый файл вместо ответа Runway",mFitNarr:"Дорожка диктора {m} (из трека {r}): свой баланс голоса и музыки",mMixing:"Свожу звук фильма…",mBuild:"Собираю видео: {p}%. Не закрывайте вкладку",mExpFallback:"Быстрый способ не сработал ({t}), записываю в реальном времени",mExpSound:"браузер не даёт включить звук: щёлкните по странице и нажмите ещё раз",mExpFail:"Не получилось записать видео: {t}",tg_dry:"Не отправлено: тестовый режим",prDryB:"ТЕСТ: в бот ничего не уходит. Нажми, чтобы выключить",prDryL:"тестовый режим (в бот ничего не уходит)",prDryOff:"Тестовый режим выключен",prDryOn:"тестовый режим: в бот ничего не отправляется",mVoiceH:"🎙 Озвучка",mMoreH:"Ещё",mVol:"Музыка тише голоса",mFitInfo:"Музыка {m} (подогнана к фильму из трека {r}), на {d} дБ тише голоса",mFitFail:"Не получилось подогнать музыку: {t}",prNoReason:"пропущено: нет конкретной причины",prKeepText:"страница с текстом остаётся в фильме",prSt_running:"идёт",prSt_sent:"отправлено, бот делает",prSt_done:"готово",prSt_failed:"ошибка",prSt_dry:"не отправлено (тест)",tg_limit:"Лимит заказов исчерпан: не отправлено",prSt_lost:"нет ответа",prSt_stopped:"остановлено",prGotVid:"видео уже в книге",prNoVid25:"за 25 мин видео не пришло",prNoSign:"в чате нет признаков, что бот это делает",prWaitCap:"не дольше {t}",prBackIn:"{p} снова в фильме",prPickLane:"{p}: включён самый длинный годный дубль",prVoiceP:"озвучка: {p}",prStill:"{p}: картинка страницы на {s} с под озвучкой",prStillWhy:"запасной вариант: другого видео для неё нет",prStillJ:"картинка под озвучкой: {p}",prLevel:"Музыка на {d} дБ тише голоса",prSent:"отправлено, ИИ читает ответы бота",prStartM:"Монтаж из того, что уже есть в книге (бот не используется)",prCapAll:"Остановлено по лимиту времени",prReading:"Читаю чат бота…",prNewVid:"новые видео в чате: {n}",prAiErr:"ИИ не ответил, пробую ещё раз",prTgDown:"Telegram не отвечает",prSilent:"бот {m} мин ничего не ответил на наш запрос",prNoPic:"у страницы нет картинки",prCheckPages:"Страниц с текстом: {n}, проблем: {b}",prCheckMusic:"Музыка {m} = фильм {f}, на {d} дБ тише голоса",copyOf:"копия",bookCopy:"Копия",aimStart:"🤖 Только монтаж",mMusic:"🎵 Заказать музыку"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
@@ -526,6 +526,7 @@ async function saveImage(blob, name){
 
 /* ---------- Claude Haiku ---------- */
 function errText(e){
+  if(e === "stop") return tx("aimStopped");
   const c = e && e.code;
   return T.en["e_"+c] ? tx("e_"+c) : tx("e_other");
 }
@@ -538,6 +539,7 @@ function slot(){ return new Promise(r => { if(running<3){running++; r();} else w
 function release(){ const n = waiting.shift(); if(n) n(); else running--; }
 const blobToB64 = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(b); });
 async function callApi(prompt, images, model){
+  if(STOP.halt) throw "stop";
   const content = [];
   for(const im of [].concat(images||[])) content.push({type:"image", source:{type:"base64", media_type: im.type || "image/jpeg", data: await blobToB64(im)}});
   content.push({type:"text", text:prompt});
@@ -738,9 +740,17 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "13.1", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "13.2", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
+  // a storyboard already in the bot chat (the first picture of the bot after message "after") cut into this book's pages; nothing is sent to the bot
+  gridFromChat: async (after, again) => { const p = await gridAsk({poll: true, after, again: !!again}); try{ await gridAsk({back: true}); }catch(e){}
+    if(p.status !== "done") return {status: p.status};
+    const list = cards.filter(c => c.blob).slice(0, GRID.cols * GRID.rows - 1); list.forEach(c => { if(!c.origBlob) c.origBlob = c.blob; });
+    window.__sbGridImg = p.img; const parts = await cutGrid(p.img, list.length);
+    list.forEach((c, i) => setCardImg(c, parts[i])); $("#origImgs").hidden = false; await saveImproved(list, parts);
+    return {status: "done", id: p.id, w: p.w, h: p.h, file: !!p.file, n: parts.length}; },
+  cutGrid: (img, n) => cutGrid(img, n), get STOP(){ return {ep: STOP.ep, halt: STOP.halt, at: STOP.at, muted: (STOP.muted || []).length}; }, stopAll: () => stopAll(), stopGo: () => stopGo(),
   get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), demux: (blob, mid) => demuxTake({mid: mid || ("x" + Math.random()), blob}).then(d => ({codec: d.codec, w: d.w, h: d.h, frames: d.samples.length, fps: +d.fps.toFixed(3), keys: d.samples.filter(x => x.key).length})), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedRelayout: async () => { if(!M.narr) return "no narr"; const nb = M.narr.blob; return await seedApply("voice", nb, "re-laid from the stored track"); }, seedAnalyzeNarr: async () => { const src = M.narr || (M.seedVoice && M.seedVoice.src); const it = M.narr ? M.narr : await dbDo("readonly", st => st.get(curBookId + "|" + src), "media"); const b = await decodeAny(it.blob); const an = seedAnalyze(b); return {dur: b.duration, music: an.music, digFrac: an.digFrac, pauses: an.pauses.length, start: an.start, end: an.end, thr: an.thr, ref: an.ref}; }, seedCheck: (m, b, n) => seedCheck(m, b, n ? (() => { const p = filmPlan(); const ps = p.pages.slice(0, n); return {pages: ps, film: ps[ps.length - 1].to}; })() : undefined), seedConform: () => seedConform(), seedApplyBlob: (m, b, how) => seedApply(m, b, how || "test"), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
   fit: () => mFitMusic(), exportTest: o => mExport(undefined, undefined, Object.assign({noDownload: true}, o || {})), exportOne: (i, o) => mExport(i, undefined, Object.assign({noDownload: true}, o || {})), get wcStat(){ return window.__wcStat; }, get wcErr(){ return window.__wcErr; }, exportOpt: o => mExport(undefined, undefined, o), decodeTest: async k => { const x = mPicked()[k], t = takeOf(x.mid), seen = []; const r = await decodePiece(t, x.a, x.b, async (fr, ts) => { seen.push(+ts.toFixed(3)); }); const d = await demuxTake(t); return {a: x.a, b: x.b, r, first: seen.slice(0, 6), last: seen.slice(-3), n: seen.length, s0: d.samples.slice(0, 6).map(y => +y.ts.toFixed(3) + (y.key ? "K" : ""))}; }, makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
@@ -970,9 +980,27 @@ async function cutGrid(dataUrl, n){
   return out;
 }
 function setCardImg(c, blob){ c.blob = blob; const im = c.el.querySelector(".pic img"); if(im) im.src = URL.createObjectURL(blob); }
+// One stop mark for the whole site. Stop raises it (halt) and counts up ep; every request gate (extension, AI, voice, Runway queue)
+// refuses while it is raised, and every loop or job remembers the ep it started under and ends as soon as it changes,
+// so a job left from before the Stop never sends again, even after the person starts something new.
+// Only the person lowers it: a real click on a button (not Stop, Pause or the comment line) or a book sent from the extension.
+const STOP = {ep: 0, halt: false, at: 0, said: 0};
+const stopped = ep => STOP.halt || (ep !== undefined && ep !== STOP.ep);
+function stopAll(){
+  STOP.ep++; STOP.at = Date.now(); impAbort = true; tgStopAt = Date.now();
+  const first = !STOP.halt; STOP.halt = true;
+  PR.on = false; AIM.on = false; PR.paused = false;
+  [...askWait].forEach(a => a()); prPoke("stop");
+  try{ window.postMessage({sbStop: 1}, location.origin); }catch(e){}
+  mMsg(""); prJobsRender();
+  if(first){ STOP.said = Date.now(); AIM.log.push({what: "⏹ " + tx("aimStopped"), why: "", t: Date.now()}); aimRender(); }
+}
+const stopGo = () => { STOP.halt = false; };
+document.addEventListener("click", e => { if(!e.isTrusted || !STOP.halt) return; const b = e.target && e.target.closest && e.target.closest("button"); if(b && !b.closest("#aimStop,#impStop,#aimSend,#aimPause,#prDry")) stopGo(); }, true);
+document.addEventListener("keydown", e => { if(!e.isTrusted || !STOP.halt || e.key !== "Enter") return; const t = e.target; if(t && t.matches && t.matches("input,textarea") && t.id !== "aimMsg") stopGo(); }, true);
 // request to the extension: answer, or "dead" if it does not answer in time (extension reloaded, page needs F5), or "stopped" on Stop
 const askWait = new Set();
-const extAsk = (key, ans, q, ms) => new Promise(ok => { const id = Math.random().toString(36).slice(2);
+const extAsk = (key, ans, q, ms) => STOP.halt ? Promise.resolve({status: "stopped"}) : new Promise(ok => { const id = Math.random().toString(36).slice(2);
   let done = false; const fin = v => { if(done) return; done = true; askWait.delete(stop); removeEventListener("message", f); clearTimeout(tm); ok(v); };
   const stop = () => fin({status: "stopped"}); askWait.add(stop);
   const f = e => { if(e.source === window && e.data && e.data[ans] && e.data.id === id) fin(e.data[ans]); };
@@ -1000,7 +1028,7 @@ async function botImage(img, text, label, noRetry){
     const st = await gridAsk({img, text});
     if(st.status === "stopped") break;
     if(st.status !== "sent") throw new Error(tx("tg_" + st.status) || tx("tg_err"));
-    const t0 = Date.now(); let busy = null, noView = 0, noTg = 0;
+    const t0 = Date.now(); let busy = null, noView = 0, noTg = 0, odd = 0;
     while(!impAbort && Date.now() - t0 < 20 * 60000){
       setProg(.5, label + " · " + tx("gridWait", {m: Math.floor((Date.now() - t0) / 60000)}) + (tries > 1 ? " · " + tx("gridTry", {n: tries}) : ""));
       await sleepA(15000); if(impAbort) break;
@@ -1013,6 +1041,8 @@ async function botImage(img, text, label, noRetry){
       // Telegram cannot be opened (signed out, no tab): three checks in a row and the wait ends with the reason
       if(p.status === "login" || p.status === "nochat"){ if(++noTg >= 3) throw new Error(tx("tg_" + p.status) !== "tg_" + p.status ? tx("tg_" + p.status) : tx("tg_err")); continue; } else noTg = 0;
       if(p.status === "busy"){ busy = lastBusy = (p.text || "").replace(/\s*\d\d:\d\d\s*$/, "").trim(); break; }
+      // any other answer than "still waiting" three times in a row ends the wait with its name
+      if(p.status !== "wait"){ if(++odd >= 3) throw new Error((tx("tg_" + p.status) !== "tg_" + p.status ? tx("tg_" + p.status) : tx("tg_err")) + " (" + p.status + ")"); } else odd = 0;
     }
     if(impAbort) break;
     if(busy && !noRetry && /перегружен|overload|попробуйте позже|try again later/i.test(busy) && Date.now() - T0 < 4 * 60000){
@@ -1027,7 +1057,7 @@ async function botImage(img, text, label, noRetry){
 let impErr = "";
 async function improvePictures(opt){
   opt = opt && opt.noRetry !== undefined ? opt : {}; impErr = "";
-  if(gridBusy) return false;
+  if(gridBusy || STOP.halt) return false;
   if(!document.documentElement.dataset.sbExt){ toast(tx("tgNoExt")); return false; }
   const mode = $("#impMode").value;
   // older extensions could type the model command into Telegram search instead of the message field
@@ -1070,11 +1100,12 @@ async function improvePictures(opt){
       if(budNo("pics", "Runway storyboard")) throw new Error(tx("tg_limit"));
       const prompt = GRID_PROMPT.replace("{n}", list.length).replace(/^\/imagen\s*/, "").replace(/\s*--.*$/, "");
       let job;
+      if(STOP.halt) throw new Error(tx("impStopped"));
       try{ job = await (await fetch(Q + "job", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({img: grid, prompt, who: (curTitle || "").slice(0, 60)})})).json(); }catch(e){}
       if(!job || !job.id) throw new Error(tx("rwQueueErr"));
       const t0 = Date.now(); let res = null;
       while(!impAbort && Date.now() - t0 < 60 * 60000){
-        await sleepA(8000); if(impAbort) break;
+        await sleepA(8000); if(impAbort || STOP.halt) break;
         let j = null; try{ j = await (await fetch(Q + "job/" + job.id)).json(); }catch(e){}
         if(!j) continue;
         const m = Math.floor((Date.now() - t0) / 60000);
@@ -1115,11 +1146,11 @@ async function improvePictures(opt){
   }catch(e){ const m = (e && e.message) || tx("tg_err"); impErr = m; toast(m); setProg(1, m); return false; }
   finally{
     // Telegram stayed in front while the bot was drawing: come back to the book page
-    try{ await gridAsk({back: true}); }catch(e){}
+    if(!STOP.halt) try{ await gridAsk({back: true}); }catch(e){}
     gridBusy = false; b.classList.remove("busy"); b.disabled = false; $("#impStop").hidden = true;
   }
 }
-$("#impStop").addEventListener("click", () => { impAbort = true; tgStopAt = Date.now(); $("#impStop").hidden = true; toast(tx("impStopping")); [...askWait].forEach(a => a()); });
+$("#impStop").addEventListener("click", () => { $("#impStop").hidden = true; toast(tx("impStopping")); stopAll(); });
 async function saveImproved(list, parts){
   try{
     if(!curBookId) return;
@@ -1143,7 +1174,7 @@ let tgChain = Promise.resolve();
 let tgBusyN = 0;
 // Stop drops every Telegram request that was still waiting in the line: after Stop nothing new starts in the bot chat
 let tgStopAt = 0;
-const tgSerial = f => { tgBusyN++; const q = Date.now(), run = () => tgStopAt > q ? {status: "stopped"} : f(); const p = tgChain.then(run, run).finally(() => { tgBusyN--; }); tgChain = p.catch(() => {}); return p; };
+const tgSerial = f => { tgBusyN++; const q = Date.now(), run = () => tgStopAt > q || STOP.halt ? {status: "stopped"} : f(); const p = tgChain.then(run, run).finally(() => { tgBusyN--; }); tgChain = p.catch(() => {}); return p; };
 // test mode: every send to the bot (takes, music, pictures, settings) becomes a logged no-op; reading the chat still works
 const DRY = {get on(){ if(window.__sbDry != null) return !!window.__sbDry; try{ return sessionStorage.sbDry === "1"; }catch(e){ return false; } }, log: []};
 DRY.set = v => { window.__sbDry = !!v; try{ if(v) sessionStorage.sbDry = "1"; else sessionStorage.removeItem("sbDry"); }catch(e){} const b = document.getElementById("prDry"); if(b) b.hidden = !v; const c = document.getElementById("prDryChk"); if(c) c.checked = !!v; };
@@ -1528,6 +1559,7 @@ const vCur = () => lsGet("sbVoice", "Algieba");
 function vLabel(v){ const g = V.gem.find(x => x[0] === v); if(g) return g[0]; const f = V.fish.find(x => x[0] === v); return (f && f[2]) || V.names[v] || (String(v).startsWith("fish:") ? "Fish " + v.slice(5, 11) : v); }
 const vDesc = v => { const g = V.gem.find(x => x[0] === v); return g ? g[1] : V.fish.some(x => x[0] === v) || String(v).startsWith("fish:") ? "Fish Audio" : ""; };
 async function pom(path, body, raw){
+  if(STOP.halt && path === "/tts") throw new Error(tx("aimStopped"));
   let r; try{ r = await fetch(POM + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); }catch(e){ throw new Error(tx("vNet")); }
   if(!r.ok){ let m = "HTTP " + r.status; try{ const d = await r.json(); m = d.error || d.message || m; }catch(e){} if(r.status === 403) m = tx("vFavOnly"); throw new Error(m); }
   return raw ? r : r.json();
@@ -1589,10 +1621,10 @@ $("#vAddGo").onclick = async () => {
 // re-voice: the scene text is read by the chosen voice and replaces the clip's own sound
 const VO_BUSY = new Set();
 async function vScenes(list, btn){
-  const voice = vCur(); let ok = 0;
+  const voice = vCur(), ep = STOP.ep; let ok = 0;
   if(btn){ btn.classList.add("busy"); btn.disabled = true; }
   try{
-    for(let n = 0; n < list.length; n++){
+    for(let n = 0; n < list.length && !stopped(ep); n++){
       const i = list[n], text = (cards[i].text || "").trim();
       if(!text){ if(list.length === 1) toast(tx("vNoText")); continue; }
       if(VO_BUSY.has(i)) continue; VO_BUSY.add(i);
@@ -1966,10 +1998,15 @@ async function seedCheck(mode, blob, plan0){
     const borders = parts.slice(0, -1), found = borders.filter(p => p.found).length;
     let speech = 0; for(let f = Math.round(an.start / .02); f < Math.round(an.end / .02) && f < an.db.length; f++) if(an.db[f] > an.thr) speech++;
     const chars = plan.pages.reduce((a, p) => a + p.text.length, 0), cps = chars / Math.max(1, speech * .02);
-    Object.assign(r, {pagesWithSpeech: ok + "/" + parts.length, borders: found + "/" + borders.length, cps: +cps.toFixed(1)});
+    // the length of the sounding pieces between short gaps: real words run on for about 0.4 s, babble breaks into pieces of about 0.2 s
+    const segs = []; let q0 = -1; const F0 = Math.round(an.start / .02), F1 = Math.min(an.db.length, Math.round(an.end / .02));
+    for(let f = F0; f <= F1; f++){ const on = f < F1 && an.db[f] >= an.thr; if(on && q0 < 0) q0 = f; if(!on && q0 >= 0){ if((f - q0) * .02 >= .12) segs.push((f - q0) * .02); q0 = -1; } }
+    segs.sort((x, y) => x - y); const segMed = segs.length ? segs[Math.floor(segs.length / 2)] : 0;
+    Object.assign(r, {pagesWithSpeech: ok + "/" + parts.length, borders: found + "/" + borders.length, cps: +cps.toFixed(1), segMed: +segMed.toFixed(2), segN: segs.length});
     if(ok < parts.length) throw new Error(tx("seedNoSpeech", {n: r.pagesWithSpeech}));
     if(borders.length && found < Math.ceil(borders.length * .8)) throw new Error(tx("seedRhythm", {n: r.borders}));
     if(cps < 8 || cps > 26) throw new Error(tx("seedPace", {c: r.cps}));
+    if(segs.length >= 20 && segMed < .3) throw new Error(tx("seedChop", {s: r.segMed.toFixed(2)}));
   }
   return {r, b, an};
 }
@@ -2007,7 +2044,9 @@ function seedUndo(){
 // one order to Runway, in parts when the script is long: each part goes out on its own (test mode and the order limit close every part),
 // the AI reads the task state of each, and the parts are joined end to end into one track
 async function seedRun(mode, j){
+  const ep = STOP.ep;
   const s = await seedScript(mode);
+  if(stopped(ep)) return {status: "stopped", script: s};
   if(j) j.script = s.prompt;
   aimSay("💰 " + tx("seedCost", {n: s.credits, p: s.parts.length}), "");
   if(DRY.on){ for(const p of s.parts) dryNo("Seed Audio (" + mode + "): " + p.prompt); return {status: "dry", script: s}; }
@@ -2016,17 +2055,22 @@ async function seedRun(mode, j){
   const bufs = [];
   for(let n = 0; n < s.parts.length; n++){
     const part = s.parts[n];
+    if(stopped(ep)) return {status: "stopped", script: s};
     if(budNo("audio", "Seed Audio")) return {status: "limit", script: s};
     const st = await rwAudioAsk({spec: {taskType: SEED.taskType, options: SEED.build({prompt: part.prompt})}, open: SEED.open || undefined});
     if(st.status !== "sent") return {status: "failed", note: "Runway: " + (st.text || (T.en["rw_" + st.status] ? tx("rw_" + st.status) : st.status)), script: s};
     budUse("audio");
-    const t0 = Date.now(); let last = "", lastChange = Date.now(), got = null;
+    const t0 = Date.now(); let last = "", lastChange = Date.now(), got = null, odd = 0;
     while(!got && Date.now() - t0 < 15 * 60000){
       await new Promise(r => setTimeout(r, 12000));
+      if(stopped(ep)) return {status: "stopped", note: tx("aimStopped"), script: s};
       const p = await rwAudioAsk({poll: st.id, open: SEED.open || undefined});
+      if(stopped(ep)) return {status: "stopped", note: tx("aimStopped"), script: s};
       if(p.status === "done"){ got = seedPick(mode, p.files); break; }
       if(p.status === "busy") return {status: "failed", note: "Runway: " + (p.text || "error"), script: s};
       if(p.status === "rw_login" || p.status === "dead") return {status: "failed", note: tx("rw_login"), script: s};
+      // an answer that is not a task state (an error of the page script) five times in a row: the wait ends with it
+      if(p.status !== "wait"){ if(++odd >= 5) return {status: "failed", note: "Runway: " + p.status + (p.msg ? " " + p.msg : ""), script: s}; continue; } else odd = 0;
       const now = "Runway" + (s.parts.length > 1 ? " " + (n + 1) + "/" + s.parts.length : "") + ": " + (p.st || "?") + (p.progress ? " " + Math.round(p.progress * 100) + "%" : "") + (p.text ? ", " + p.text : "");
       if(now !== last){ last = now; lastChange = Date.now(); if(j){ j.note = now; prJobsRender(); } aimSay("🎚 " + now, ""); }
       // the task shows no change at all for 6 minutes: it is not counted as working any more
@@ -2058,6 +2102,7 @@ function seedStart(mode, why, fake){
     if(r.status === "dry" && fake){ const chk = await seedApply(mode, await seedFake(mode), tx("seedFakeNote")); return {status: "dry", note: tx("tg_dry") + " · " + tx("seedChk", {d: fmt(chk.dur), db: chk.db})}; }
     if(r.status === "dry") return {status: "dry", note: tx("tg_dry")};
     if(r.status === "limit") return {status: "failed", note: tx("tg_limit")};
+    if(r.status === "stopped") return {status: "stopped"};
     return {status: r.status === "lost" ? "lost" : "failed", note: r.note || ""};
   });
 }
@@ -2132,12 +2177,12 @@ function aimRender(){
   $("#prDry").hidden = !DRY.on; $("#prDryChk").checked = DRY.on;
   prJobsRender();
 }
-const aimSay = (what, why) => { AIM.log.push({what, why, t: Date.now()}); aimRender(); };
+const aimSay = (what, why) => { if(STOP.halt){ (STOP.muted = STOP.muted || []).push({what, why, t: Date.now()}); return; } AIM.log.push({what, why, t: Date.now()}); aimRender(); };
 const aimSleep = async ms => { const t0 = Date.now(); while(Date.now() - t0 < ms || PR.paused){ if(!PR.on) throw "stop"; await new Promise(r => setTimeout(r, 100)); } };
 function aimFlash(sel){ const el = document.querySelector(sel); if(!el) return; el.scrollIntoView({block: "nearest", behavior: "smooth"}); el.classList.add("aihl"); setTimeout(() => el.classList.remove("aihl"), 1600); }
 const pieceSel = (p, l, k) => `.mrow[data-i="${p}"] .lane[data-l="${l}"] .seg[data-k="${k}"]`;
 const laneSel = (p, l) => `.mrow[data-i="${p}"] .lane[data-l="${l}"]`;
-const feedLine = m => `msg ${m.id} ${m.me ? "WE" : "BOT"}${m.time ? " " + m.time : ""}: ${m.kind !== "text" ? "[" + m.kind + (m.dur ? " " + m.dur : "") + "] " : ""}${m.quote ? "(reply to: " + m.quote + ") " : ""}${(m.text || "").replace(/https?:\/\/\S+/g, "<link>")}${m.buttons && m.buttons.length ? " {buttons: " + m.buttons.join(" | ") + "}" : ""}`;
+const feedLine = m => `msg ${m.id} ${m.me ? "WE" : "BOT"}${m.time ? " " + m.time : ""}: ${m.kind !== "text" ? "[" + m.kind + (m.name ? " " + m.name : "") + (m.size ? ", " + m.size : "") + (m.dur ? " " + m.dur : "") + "] " : ""}${m.quote ? "(reply to: " + m.quote + ") " : ""}${(m.text || "").replace(/https?:\/\/\S+/g, "<link>")}${m.buttons && m.buttons.length ? " {buttons: " + m.buttons.join(" | ") + "}" : ""}`;
 async function botFeed(){
   if(!document.documentElement.dataset.sbExt) return "";
   try{ const r = await mediaAsk({op: "feed", n: 25}); if(r.status !== "ok") return ""; return r.items.map(feedLine).join("\n"); }catch(e){ return ""; }
@@ -2337,12 +2382,14 @@ function prJobsRender(){
 }
 setInterval(() => { if(PR.on) prJobsRender(); }, 1000);
 function prJob(kind, page, label, fn){
-  const j = {id: ++PR.seq, kind, page, label, since: Date.now(), status: "running", note: ""};
+  const j = {id: ++PR.seq, kind, page, label, since: Date.now(), status: "running", note: "", ep: STOP.ep};
   PR.jobs.push(j); PR.tl.push({t: Date.now(), id: j.id, kind, page, ev: "start"}); prJobsRender();
   (async () => {
-    try{ const r = await fn(j); if(j.status === "running"){ j.status = (r && r.status) || (r === false ? "failed" : "done"); if(r && r.note) j.note = r.note; } }
+    try{ if(stopped(j.ep)) throw "stop"; const r = await fn(j); if(j.status === "running"){ j.status = (r && r.status) || (r === false ? "failed" : "done"); if(r && r.note) j.note = r.note; } }
     catch(e){ j.status = e === "stop" ? "stopped" : "failed"; if(e !== "stop") j.note = String((e && e.message) || (e && e.code) || e).slice(0, 200); }
-    j.end = Date.now(); PR.tl.push({t: j.end, id: j.id, kind, page, ev: "end", status: j.status});
+    j.end = Date.now();
+    if(stopped(j.ep)){ if(j.status !== "done") j.status = "stopped"; PR.tl.push({t: j.end, id: j.id, kind, page, ev: "end", status: j.status, afterStop: true}); prJobsRender(); return; }
+    PR.tl.push({t: j.end, id: j.id, kind, page, ev: "end", status: j.status});
     if(j.status === "failed") aimSay("⚠ " + j.label, j.note);
     else if(j.status === "dry") aimSay("🧪 " + j.label, tx("tg_dry"));
     else if(j.status === "done") aimSay("✓ " + j.label, j.note || "");
@@ -2519,7 +2566,7 @@ async function prDo(a){
 }
 async function prRun(opt){
   opt = opt || {};
-  if(PR.on || !cards.length) return;
+  if(PR.on || !cards.length || STOP.halt) return;
   PR.on = true; AIM.on = true; PR.paused = false; PR.noBot = !!opt.noBot || !document.documentElement.dataset.sbExt; PR.t0 = Date.now(); PR.rounds = 0; PR.musicTried = !!M.music; PR.feedSig = ""; PR.voiceTried = new Set(); PR.failed = false; PR.collected = false; PR.chatVids = null;
   AIM.fails = []; AIM.note = false;
   $("#montage").hidden = false; $("#montage").open = true;
@@ -2569,7 +2616,7 @@ async function prRun(opt){
       await prWait(cap, reason);
     }
     if(PR.on){ await prReport(); aimSay(PR.failed ? "⚠ " + tx("prAiErr") : "✅ " + tx("apDone"), ""); }
-  }catch(e){ if(e !== "stop") aimSay("⚠ " + ((e && e.message) || errText(e)), ""); else aimSay(tx("aimStopped"), ""); }
+  }catch(e){ if(e !== "stop" && !STOP.halt) aimSay("⚠ " + ((e && e.message) || errText(e)), ""); }
   finally{ PR.on = false; AIM.on = false; PR.paused = false; PR.poke = null; mMsg(""); aimRender(); }
 }
 // what the film looks like now, measured: pages, lengths, music length and level
@@ -2589,16 +2636,19 @@ async function prReport(){
 function aimSend(){
   const inp = $("#aimMsg"), t = inp.value.trim(); if(!t) return; inp.value = "";
   AIM.log.push({who: "me", what: "🗨 " + t, why: "", t: Date.now()}); AIM.note = true; aimRender();
+  // after Stop a comment is only written down: the work starts again only from a start button
+  if(STOP.halt){ AIM.note = false; toast(tx("stopHint")); return; }
   if(!PR.on) prRun({}); else prPoke("person");
 }
 $("#aimSend").onclick = aimSend;
 $("#aimMsg").onkeydown = e => { if(e.key === "Enter") aimSend(); };
 $("#aimStart").onclick = () => prRun({noBot: true});
 $("#aimPause").onclick = () => { PR.paused = !PR.paused; aimRender(); };
-$("#aimStop").onclick = () => { PR.on = false; AIM.on = false; PR.paused = false; impAbort = true; tgStopAt = Date.now(); [...askWait].forEach(a => a()); prPoke("stop"); };
+$("#aimStop").onclick = () => stopAll();
 const AP = PR;
 // at a fork that is not part of the main loop (pictures failed) the AI decides and says why
 async function apThink(situation, options){
+  if(STOP.halt) return "skip";
   const said = AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
   try{
     const r = await callApi(`You run the automatic production of a short children's storybook film. Decide the next step like a sensible producer: do not wait for nothing, do not spam the bot when it is overloaded or its queue is full, use the fallbacks, keep the film moving.
@@ -2613,17 +2663,19 @@ Reply with JSON only: {"choice":"<option id>","thought":"one or two short senten
     const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
     const ok = options.find(x => x[0] === o.choice);
     if(o.thought) aimSay("💭 " + o.thought, "");
+    if(STOP.halt) return "skip";
     return ok ? ok[0] : options[0][0];
-  }catch(e){ return options[0][0]; }
+  }catch(e){ return STOP.halt ? "skip" : options[0][0]; }
 }
 // The bot is watched by the AI, not by a script: every new message in its chat is read and the AI decides what it means and what to do
 async function botWatch(o){
-  o.wasOn = PR.on; const t0 = Date.now(); let sends = 1, lastSig = "", lastAsk = 0, firstBefore = o.before || 0, lastBefore = firstBefore, lastSend = Date.now(), feedFails = 0; const notes = [];
+  o.wasOn = PR.on; const ep = STOP.ep, t0 = Date.now(); let sends = 1, lastSig = "", lastAsk = 0, firstBefore = o.before || 0, lastBefore = firstBefore, lastSend = Date.now(), feedFails = 0; const notes = [];
   const said = () => AIM.log.filter(e => e.who === "me").slice(-5).map(e => e.what.replace(/^🗨\s*/, "")).join("\n");
   while(Date.now() - t0 < (o.maxMin || 15) * 60000){
     await new Promise(r => setTimeout(r, lastAsk ? 10000 : 6000));
-    if(o.pr && o.wasOn && !PR.on) return {why: tx("aimStopped")};
+    if(stopped(ep) || (o.pr && o.wasOn && !PR.on)) return {why: tx("aimStopped"), stopped: true};
     const r = await mediaAsk({op: "feed", n: 40});
+    if(stopped(ep)) return {why: tx("aimStopped"), stopped: true};
     if(r.status !== "ok"){ if(++feedFails >= 5) return {why: tx("prTgDown") + " (" + r.status + ")"}; continue; }
     feedFails = 0;
     const items = r.items.filter(m => m.id > firstBefore);
@@ -2641,7 +2693,7 @@ WE SENT (${sends} time(s), the last one ${Math.round((Date.now() - lastSend) / 6
 BOT CHAT SINCE OUR FIRST REQUEST (oldest first):
 ${items.map(feedLine).join("\n") || "(nothing yet)"}
 ${said() ? "THE PERSON SAID (follow it):\n" + said() + "\n" : ""}${notes.length ? "CHECKED BY THE SITE:\n" + notes.join("\n") + "\n" : ""}
-A real file shows as [${o.kind}] in the list; a text like \"[assistant sent an audio file]\" is only text (the bot's fallback model failed), not a file.
+A real file shows as [${o.kind}] in the list; [file name, size] is a document (sent as a file), which the site cannot take as ${o.kind}; a text like \"[assistant sent an audio file]\" is only text (the bot's fallback model failed), not a file.
 Decide:
 - "take": the finished result of the goal is there (give its msg id; it must be a ${o.kind} message from the BOT after our latest request)
 - "wait": the chat shows the bot is still working on our request (progress, queue position, "generating"), or our request is only a few minutes old
@@ -2650,7 +2702,8 @@ ${o.canSplit ? "- \"split\": " + o.canSplit + "\n" : ""}- "give_up": an error a 
 Never resend while the bot is still working on our request.
 Reply with JSON only: {"do":"take|wait|resend|split|give_up","msg":0,"command":"","model":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
       const m = ans.match(/\{[\s\S]*\}/); d = m ? JSON.parse(m[0]) : {};
-    }catch(e){ continue; }
+    }catch(e){ if(stopped(ep)) return {why: tx("aimStopped"), stopped: true}; continue; }
+    if(stopped(ep)) return {why: tx("aimStopped"), stopped: true};
     if(d.thought){ aimSay("💭 🎵 " + d.thought, ""); }
     if(d.do === "take" && d.msg){
       const it = items.find(m => m.id === +d.msg);
@@ -2694,13 +2747,13 @@ function prPictures(mode){
   if(improved){ aimSay("✓ " + tx("apPicsHave"), ""); return false; }
   if(!cards.some(c => c.blob) || prBusy("pictures")) return false;
   aimSay("✨ " + tx("apPics"), tx("apPicsWhy"));
-  prJob("pictures", null, tx("apPics"), async () => {
+  prJob("pictures", null, tx("apPics"), async j => {
     $("#impMode").value = mode === "runway" ? "runway" : "gpt"; let ok = await improvePictures({noRetry: true});
     // after Stop (either button) nothing is sent again
-    for(let k = 0; !ok && k < 2 && PR.on && !DRY.on && !impAbort; k++){
+    for(let k = 0; !ok && k < 2 && PR.on && !DRY.on && !impAbort && !stopped(j.ep); k++){
       const c = await apThink(`Improving the book pictures (one storyboard of ${cards.filter(c => c.blob).length} pages) failed in ${$("#impMode").value === "gpt" ? "the Telegram bot" : "Runway"}: "${impErr}".`,
         [["runway", "make the storyboard in Runway now (one picture, 7 credits, through Yuri's laptop queue)"], ["bot", "send it to the Telegram bot again"], ["skip", "keep the original pictures and go on with the film"]]);
-      if(c === "skip") break;
+      if(c === "skip" || stopped(j.ep)) break;
       $("#impMode").value = c === "runway" ? "runway" : "gpt"; ok = await improvePictures({noRetry: true});
     }
     return ok ? {status: "done"} : {status: DRY.on ? "dry" : "failed", note: impErr || tx("apPicsFail")};
@@ -2776,11 +2829,11 @@ function pageByText(t){
 }
 async function mCollect(){
   if(!document.documentElement.dataset.sbExt) return toast(tx("tgNoExt"));
-  const b = $("#mCollect"); b.classList.add("busy"); b.disabled = true;
+  const b = $("#mCollect"), ep = STOP.ep; b.classList.add("busy"); b.disabled = true;
   try{
     mMsg(tx("mScanning"));
     const r = await mediaAsk({op: "list", skip: [...new Set(Object.values(M.takes).flat().map(t => +t.mid).filter(n => n > 0).concat(Object.keys(M.rc).map(Number)))], after: Math.min(M.after || 0, Math.max(0, Math.min(...Object.values(M.takes).flat().map(t => +t.mid).filter(n => n > 0), 1e9) - 80))});
-    if(r.status !== "ok"){ mMsg(tx("tg_" + r.status) || tx("tg_err")); return; }
+    if(r.status !== "ok"){ if(!stopped(ep)) mMsg(tx("tg_" + r.status) || tx("tg_err")); return; }
     const hs = [];
     for(let i = 0; i < cards.length; i++){ const c = cards[i]; hs.push([c.blob ? await dHash(c.blob) : "", c.origBlob ? await dHash(c.origBlob) : ""]); }
     const have = new Set(Object.values(M.takes).flat().map(t => +t.mid));
@@ -2801,8 +2854,10 @@ async function mCollect(){
     if(!total){ mMsg(tx("mNoVid")); return; }
     let got = 0, failed = 0;
     for(let n = 0; n < todo.length; n++){
+      if(stopped(ep)) return;
       const {it, i} = todo[n]; mMsg(tx("mGetting", {i: n + 1, n: todo.length}));
       let g = await mediaAsk({op: "get", mid: it.id});
+      if(stopped(ep)) return;
       if(g.status !== "ok") g = await mediaAsk({op: "get", mid: it.id});
       if(g.status !== "ok"){ failed++; continue; }
       const blob = await dataToBlob(g.data), url = URL.createObjectURL(blob), dur = await vidDur(url);
@@ -2838,7 +2893,7 @@ async function mMusic(){
   if(M.narr){ toast(tx("seedNarrOn")); return {ok: false, why: tx("seedNarrOn")}; }
   if(!document.documentElement.dataset.sbExt){ toast(tx("tgNoExt")); return {ok: false, why: tx("tgNoExt")}; }
   const list = mPicked(); if(!list.length){ toast(tx("mNothing")); return {ok: false, why: tx("mNothing")}; }
-  const b = $("#mMusic"); b.classList.add("busy"); b.disabled = true;
+  const b = $("#mMusic"), ep = STOP.ep; b.classList.add("busy"); b.disabled = true;
   try{
     mMsg(tx("mMusicAsk"));
     // one entry per included page: its cut, or 15 s for a page whose video is still on its way
@@ -2858,6 +2913,7 @@ async function mMusic(){
     const MODELS = "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)";
     const w = await botWatch({goal: "get the instrumental music track for the film (" + fmt(acc) + " long, an audio message from the bot)", kind: "audio", cmd: "/song", sent: prompt, before: st.before || 0, maxMin: 15, maxSends: 3,
       canSplit: acc > 50 ? "the bot keeps failing on one long track: make the music from several short tracks (up to about 30 s each, one per group of scenes, same theme; short enough for Lyria 3 Clip too), which the site joins smoothly into one" : "", models: "\"Lyria 3.5\" (the full model, long tracks, the default) or \"Lyria 3 Clip\" (another model, short clips of about 30 s only; if the film is longer, the clip will not cover it)", send: (t, model) => mediaAsk({text: t.slice(0, 4000), model}), pr: true});
+    if(w.stopped || stopped(ep)) return {ok: false, why: tx("aimStopped"), stopped: true};
     if(w.mid){
       const it = {id: w.mid};
       {
@@ -2867,13 +2923,14 @@ async function mMusic(){
         mSave(); mRender(); mMsg(tx("mMusicDone")); toast(tx("mMusicDone")); return {ok: true};
       }
     }
-    if(w.split || (acc > 50 && !w.mid && !w.dry && w.why !== tx("aimStopped"))){
+    if(w.split || (acc > 50 && !w.mid && !w.dry)){
       // the bot cannot make one long track: short tracks per group of scenes, joined here with soft crossfades
       const groups = []; let g0 = null;
       plan.forEach((p, k) => { if(!g0 || p.to - g0.from > 30){ g0 = {from: p.from, to: p.to, ks: [k]}; groups.push(g0); } else { g0.to = p.to; g0.ks.push(k); } });
       aimSay("✂ " + tx("mMusicSplit", {n: groups.length}), w.why || "");
       const blobs = [];
       for(let n = 0; n < groups.length; n++){
+        if(stopped(ep)) return {ok: false, why: tx("aimStopped"), stopped: true};
         const G = groups[n], len = Math.min(30, G.to - G.from + (n < groups.length - 1 ? 2 : 0));
         mMsg(tx("mMusicPart", {i: n + 1, n: groups.length}));
         const pr = "/song Instrumental background score under a narrator's voice for an animated children's story, soft and gentle, quiet even dynamics, no drums or sudden loud hits, part " + (n + 1) + " of " + groups.length + ", no vocals, no singing. Length exactly " + fmt(len) + ". The same warm main theme as the other parts" + (n ? ", starting softly as a continuation" : "") + (n < groups.length - 1 ? ", ending open, without a final chord" : ", ending with a clear gentle final chord") + ". Timeline:\n" +
@@ -2881,6 +2938,7 @@ async function mMusic(){
         const s2 = await mediaAsk({text: pr.slice(0, 4000)});
         if(s2.status !== "sent"){ mMsg(tx("tg_" + s2.status) || tx("tg_err")); return {ok: false, dry: s2.status === "dry", why: tx("tg_" + s2.status)}; }
         const w2 = await botWatch({goal: "get part " + (n + 1) + " of " + groups.length + " of the film music (" + fmt(len) + ", an audio message from the bot)", kind: "audio", cmd: "/song", sent: pr, before: s2.before || 0, maxMin: 12, maxSends: 3, models: MODELS, send: (t, model) => mediaAsk({text: t.slice(0, 4000), model}), pr: true});
+        if(w2.stopped || stopped(ep)) return {ok: false, why: tx("aimStopped"), stopped: true};
         if(!w2.mid){ mMsg(tx("mMusicFail") + (w2.why ? ": " + w2.why : "")); aimSay("⚠ " + tx("mMusicFail"), w2.why || ""); return {ok: false, dry: w2.dry, why: w2.why}; }
         let gg = await mediaAsk({op: "get", mid: w2.mid}); if(gg.status !== "ok") gg = await mediaAsk({op: "get", mid: w2.mid}); if(gg.status !== "ok"){ mMsg(tx("mGetFail", {n: 1})); return {ok: false, why: tx("mGetFail", {n: 1})}; }
         blobs.push({blob: await dataToBlob(gg.data), at: G.from});
@@ -3248,6 +3306,8 @@ async function makeVoice(idea){
 }
 async function autoBook(d){
   if(extBusy) return; extBusy = true;
+  // a book sent from the extension is the person's own new start; a Stop while it is prepared cancels the automatic run
+  stopGo(); const ep = STOP.ep;
   const s = Object.assign({short:true, veo:true, voice:true, voiceIdea:"adult male off-screen narrator voice", noNarrator:false, noMusic:true, manyScenes:true, tr:false, lang:""}, d.settings||{});
   try{
     G.veo = !!s.veo; G.p.noNarrator = !!s.noNarrator; G.p.noMusic = !!s.noMusic; G.p.manyScenes = !!s.manyScenes; G.voice = false;
@@ -3267,7 +3327,7 @@ async function autoBook(d){
     }
     refreshAll(); setProg(1, tx("autoDone")); toast(tx("autoDone"));
     await saveBook(d, s);
-    if(lsGet("sbAuto", true)) setTimeout(() => apRun(), 800);
+    if(lsGet("sbAuto", true)) setTimeout(() => { if(!stopped(ep)) apRun(); }, 800);
   }catch(e){ refreshAll(); setProg(1, errText(e)); toast(errText(e)); if(cards.length) await saveBook(d, s); }
   finally{ extBusy = false; }
 }
