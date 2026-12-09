@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=12.4"></script>
+<script src="ext/logic.js?v=12.5"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -738,7 +738,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "12.4", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "12.5", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), demux: (blob, mid) => demuxTake({mid: mid || ("x" + Math.random()), blob}).then(d => ({codec: d.codec, w: d.w, h: d.h, frames: d.samples.length, fps: +d.fps.toFixed(3), keys: d.samples.filter(x => x.key).length})), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedRelayout: async () => { if(!M.narr) return "no narr"; const nb = M.narr.blob; return await seedApply("voice", nb, "re-laid from the stored track"); }, seedAnalyzeNarr: async () => { const src = M.narr || (M.seedVoice && M.seedVoice.src); const it = M.narr ? M.narr : await dbDo("readonly", st => st.get(curBookId + "|" + src), "media"); const b = await decodeAny(it.blob); const an = seedAnalyze(b); return {dur: b.duration, music: an.music, digFrac: an.digFrac, pauses: an.pauses.length, start: an.start, end: an.end, thr: an.thr, ref: an.ref}; }, seedCheck: (m, b) => seedCheck(m, b), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
@@ -1898,6 +1898,15 @@ function seedPiece(b, an, part, room){
   const ab = new AudioBuffer({numberOfChannels: 2, length: Math.max(1, N), sampleRate: sr}); ab.copyToChannel(out, 0); ab.copyToChannel(out, 1);
   return {buf: ab, dur: N / sr, squeezed: +squeezed.toFixed(2), lead: +(part.s - a).toFixed(3)};
 }
+// where the narrator's speech of each page is in the film now (the cut may have changed since it was laid out)
+function seedStatus(){
+  if(!M.seedVoice) return null;
+  const plan = filmPlan();
+  return M.seedVoice.pages.map(x => { const p = plan.pages.find(q => q.i === x.i), l = (M.lanes[x.i] || [])[M.act[x.i]], v = M.vo[x.i];
+    if(!p || !l || !v) return Object.assign({}, x, {ok: false, why: "page not in the film"});
+    const speech = +(p.from + (l.vo || 0) + .05).toFixed(2), page = +p.from.toFixed(2), room = +(p.to - p.from).toFixed(2), fits = (l.vo || 0) + v.dur <= room + .01;
+    return {i: x.i, speech, page, delta: +(speech - page).toFixed(2), len: +v.dur.toFixed(2), room, squeezed: x.squeezed, ok: speech >= page && speech - page <= 1 && fits}; });
+}
 // the voice of the Runway track goes onto the pages; the film's own music stays under it (the track has no music)
 async function seedLayout(b, an, how){
   const plan = filmPlan(), parts = seedSplit(an, plan), vo = {}, rep = [], ts = Date.now(), LEAD = .1;
@@ -2106,7 +2115,7 @@ async function aimState(feed){
   }
   const age = t => ((Date.now() - t) / 60000).toFixed(1);
   if(M.narr) lines.push("\nSOUND: one Runway narrator track with music under it (made for a " + M.narr.film.toFixed(1) + " s cut); page voices and separate music are set aside and can come back with \"soundback\".");
-  else if(M.seedVoice) lines.push("\nSOUND: the narrator of a Runway track (it had no music) is laid out on the pages as their voices, the film music stays under him. Pages: " + M.seedVoice.pages.map(x => "page " + x.i + " speech at " + x.speech + " s (page starts " + x.page + " s), " + x.len + " s of speech for a " + x.room + " s page" + (x.ok ? "" : " PROBLEM: does not fit, the page needs more video (another take of the same page), never cut the speech")).join("; ") + ". \"soundback\" returns the previous sound.");
+  else if(M.seedVoice) lines.push("\nSOUND: the narrator of a Runway track (it had no music) is laid out on the pages as their voices, the film music stays under him. Pages: " + seedStatus().map(x => "page " + x.i + " speech at " + x.speech + " s (page starts " + x.page + " s), " + x.len + " s of speech for a " + x.room + " s page" + (x.ok ? "" : " PROBLEM: does not fit, the page needs more video (another take of the same page), never cut the speech")).join("; ") + ". \"soundback\" returns the previous sound.");
   else if(M.saved) lines.push("\nSOUND: the music is a Runway track; the previous one can come back with \"soundback\".");
   lines.push(`\nFILM: ${film.toFixed(1)} s. MUSIC: ${M.music ? "track ready" + (M.fit ? ", fitted to " + M.fit.dur.toFixed(1) + " s (film " + M.fit.film.toFixed(1) + " s), music " + (M.fit.voiceDb - M.fit.underDb).toFixed(1) + " dB under the narration (setting " + M.mdb + " dB)" : ", not fitted yet") : "none"}.`);
   lines.push("\nJOBS (newest last):\n" + (PR.jobs.slice(-25).map(j => `job ${j.id} ${j.kind}${j.page != null ? " page " + j.page : ""}: ${j.status}, started ${age(j.since)} min ago${j.before ? ", bot messages after msg " + j.before + " answer it" : ""}${j.note ? " - " + j.note : ""}${j.verdict ? " (your last reading: " + j.verdict + ")" : ""}`).join("\n") || "none"));
@@ -2487,7 +2496,7 @@ async function prRun(opt){
 function prChecks(){
   const pages = cards.map((c, i) => { const ch = pageCheck(i); return {i, text: !!pageText(i), inFilm: !M.off[i] && ch.video > 0, offBy: M.offBy[i] || "", video: +ch.video.toFixed(2), narration: +ch.voice.toFixed(2), ok: !pageText(i) || (!M.off[i] && ch.video > 0 && ch.video + .05 >= ch.voice)}; });
   const film = +mPicked().reduce((a, x) => a + x.b - x.a, 0).toFixed(2);
-  const seed = M.seedVoice ? M.seedVoice.pages.map(x => ({i: x.i, speech: x.speech, page: x.page, delta: x.delta, len: x.len, room: x.room, squeezed: x.squeezed, ok: x.ok})) : null;
+  const seed = seedStatus();
   return {pages, film, seed, music: M.fit ? {dur: +M.fit.dur.toFixed(2), diff: +(M.fit.dur - film).toFixed(2), voiceDb: +M.fit.voiceDb.toFixed(1), musicUnderDb: +M.fit.underDb.toFixed(1), musicGapDb: +M.fit.gapDb.toFixed(1), below: +(M.fit.voiceDb - M.fit.underDb).toFixed(1)} : null};
 }
 async function prReport(){
