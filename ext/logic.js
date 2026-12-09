@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "12.8";
+SB.ver = "12.9";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -124,10 +124,12 @@ async function gridPoll(after, last){
   mm.scrollIntoView({block: "center"});
   // for a file the viewer opens from the eye icon on its thumbnail; a photo opens from the photo itself
   const fileEl = mm.querySelector(".File");
-  const pick = () => fileEl ? mm.querySelector(".File .icon-eye, .File .action-icon") : mm.querySelector(".media-inner, img.full-media");
+  // only the eye icon opens the viewer; the arrow icon on a file without a preview saves it to the computer, so it is never clicked
+  const pick = () => fileEl ? mm.querySelector(".File .icon-eye") : mm.querySelector(".media-inner, img.full-media");
   for(let t = 0; t < 4000 && !pick(); t += 250) await sleep2(250);
   await sleep2(400);
-  if(fileEl && !pick()){
+  if(fileEl && !pick()) return {status: "nofile"};
+  if(false){
     // a big picture sent as a file has no preview: a click on it saves the file to the computer, again with every click.
     // Telegram hands the finished file to the browser through a link: the file is taken from that link here, once, and nothing lands in Downloads
     const href = await new Promise(ok => {
