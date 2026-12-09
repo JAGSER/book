@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "12.9";
+SB.ver = "13.0";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -128,8 +128,7 @@ async function gridPoll(after, last){
   const pick = () => fileEl ? mm.querySelector(".File .icon-eye") : mm.querySelector(".media-inner, img.full-media");
   for(let t = 0; t < 4000 && !pick(); t += 250) await sleep2(250);
   await sleep2(400);
-  if(fileEl && !pick()) return {status: "nofile"};
-  if(false){
+  if(fileEl && !pick()){
     // a big picture sent as a file has no preview: a click on it saves the file to the computer, again with every click.
     // Telegram hands the finished file to the browser through a link: the file is taken from that link here, once, and nothing lands in Downloads
     const href = await new Promise(ok => {
@@ -140,7 +139,7 @@ async function gridPoll(after, last){
       P.click = function(){ if(take(this)) return; return oc.apply(this, arguments); };
       P.dispatchEvent = function(e){ if(e && e.type === "click" && take(this)) return true; return od.apply(this, arguments); };
       fileEl.scrollIntoView({block: "center"});
-      const t = fileEl.querySelector(".file-icon-container, .file-icon, .file-preview") || fileEl;
+      const t = fileEl.querySelector(".action-icon") || fileEl.querySelector(".file-icon-container") || fileEl;
       t.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})); t.click();
       setTimeout(() => fin(""), 120000);
     });
