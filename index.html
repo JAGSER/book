@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=13.4"></script>
+<script src="ext/logic.js?v=13.5"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -740,7 +740,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "13.4", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "13.5", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   // a storyboard already in the bot chat (the first picture of the bot after message "after") cut into this book's pages; nothing is sent to the bot
@@ -1218,7 +1218,7 @@ let mSaveT = null;
 function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
   rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => t.still ? {mid: t.mid, dur: t.dur, still: true} : {mid: t.mid, dur: t.dur})])), lanes: M.lanes, act: M.act, sent: M.sent, shots: M.shots, shotsVer: 3, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, mdb: M.mdb, after: M.after, off: M.off, offBy: M.offBy, rc: M.rc, seedLines: M.seedLines || null,
   narr: M.narr ? {mid: M.narr.mid, film: M.narr.film, spans: M.narr.spans} : null, seedVoice: M.seedVoice || null,
-  saved: M.saved ? {music: M.saved.music ? M.saved.music.mid : 0, mdb: M.saved.mdb, lvo: M.saved.lvo || null, vo: Object.fromEntries(Object.entries(M.saved.vo || {}).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))} : null, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
+  saved: M.saved ? {music: M.saved.music ? M.saved.music.mid : 0, mdb: M.saved.mdb, lvo: M.saved.lvo || null, cut: M.saved.cut || null, vo: Object.fromEntries(Object.entries(M.saved.vo || {}).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))} : null, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
   await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
 async function mLoad(rec){
   M.takes = {}; M.sent = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.offBy = {}; M.rc = {}; M.narr = null; M.saved = null; M.seedLines = null; M.seedVoice = null; M.music = null; M.fit = null; M.mdb = -18; M.vol = 1; M.after = 0;
@@ -1235,7 +1235,7 @@ async function mLoad(rec){
     M.seedLines = m.seedLines || null;
     if(m.narr){ const it = await med(m.narr.mid); if(it) M.narr = Object.assign({}, m.narr, {blob: it.blob, url: URL.createObjectURL(it.blob)}); }
     M.seedVoice = m.seedVoice || null;
-    if(m.saved){ const sv = {mdb: m.saved.mdb, music: null, vo: {}, lvo: m.saved.lvo || null}; const mu = await med(m.saved.music); if(mu) sv.music = {mid: m.saved.music, blob: mu.blob, url: URL.createObjectURL(mu.blob)};
+    if(m.saved){ const sv = {mdb: m.saved.mdb, music: null, vo: {}, lvo: m.saved.lvo || null, cut: m.saved.cut || null}; const mu = await med(m.saved.music); if(mu) sv.music = {mid: m.saved.music, blob: mu.blob, url: URL.createObjectURL(mu.blob)};
       for(const [k, v] of Object.entries(m.saved.vo || {})){ const it = await med(v.mid); if(it) sv.vo[k] = Object.assign({}, v, {blob: it.blob, url: URL.createObjectURL(it.blob)}); }
       M.saved = sv; }
   }
@@ -2025,7 +2025,8 @@ async function seedCheck(mode, blob, plan0){
 // the sound before Runway is kept once (with the voice places on the lanes) and comes back with one button
 function seedKeep(){
   const lvo = () => Object.fromEntries(Object.entries(M.lanes).map(([i, ls]) => [i, ls.map(l => l.vo || 0)]));
-  if(!M.saved) M.saved = {music: M.music, vo: M.vo, mdb: M.mdb, lvo: lvo()};
+  // the cut itself is kept too: fitting the pictures to a narrator track changes the page lengths, and "back" must undo that as well
+  if(!M.saved) M.saved = {music: M.music, vo: M.vo, mdb: M.mdb, lvo: lvo(), cut: snap()};
   else if(!M.saved.lvo && !M.seedVoice) M.saved.lvo = lvo();   // kept by an older version without the voice places: the lanes are still as they were
 }
 async function seedApply(mode, blob, how){
@@ -2049,6 +2050,7 @@ async function seedApply(mode, blob, how){
 function seedUndo(){
   if(!M.saved) return false;
   M.music = M.saved.music; M.vo = M.saved.vo || {}; M.mdb = M.saved.mdb ?? M.mdb; M.narr = null; M.seedVoice = null;
+  if(M.saved.cut){ try{ const o = JSON.parse(M.saved.cut); M.lanes = o.lanes; M.act = o.act; M.off = o.off; }catch(e){} }
   for(const [i, vs] of Object.entries(M.saved.lvo || {})) (M.lanes[i] || []).forEach((l, k) => { if(vs[k] != null) l.vo = vs[k]; });
   M.saved = null; M.fit = null;
   mStop(); mSave(); mRender(); if(M.music) mFitSoon(); aimSay("↺ " + tx("seedBackDone"), ""); return true;
