@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "11.5";
+SB.ver = "11.6";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -393,6 +393,37 @@ async function rwPoll(id){
   if(task.status === "FAILED" || task.status === "CANCELLED") return {status: "busy", text: (task.error && (task.error.message || task.error.reason)) || task.progressText || task.status};
   return {status: "wait", progress: task.progressRatio || 0, st: task.status};
 }
+/* ---------- Runway Seed Audio: one sound track for the whole film (credits) ---------- */
+// spec comes from the site: {taskType, options}; the task is made the same way the Runway tool page makes it
+async function rwAudioStart(spec){
+  const T = 57787605, tok = localStorage.RW_USER_TOKEN;
+  if(!tok) return {status: "rw_login"};
+  const H = {Authorization: "Bearer " + tok, "X-Runway-Workspace": String(T), "Content-Type": "application/json"};
+  const sid = new URLSearchParams(location.search).get("sessionId");
+  const body = {taskType: spec.taskType, options: Object.assign({exploreMode: false, creationSource: "tool-mode"}, spec.options || {}), asTeamId: T};
+  if(sid) body.sessionId = sid;
+  const r = await fetch("https://api.runwayml.com/v1/tasks", {method: "POST", headers: H, body: JSON.stringify(body)});
+  const t = await r.text(); let j = null; try{ j = JSON.parse(t); }catch(e){}
+  if(r.status !== 200 || !j || !j.task) return {status: "busy", text: ((j && (j.error || j.message)) || t || "").toString().slice(0, 300)};
+  return {status: "sent", id: j.task.id};
+}
+// the state of the task as Runway shows it; when it is done every file of it (the track and, if any, its separate parts) comes back
+async function rwAudioPoll(id){
+  const T = 57787605, tok = localStorage.RW_USER_TOKEN;
+  if(!tok) return {status: "rw_login"};
+  const r = await fetch("https://api.runwayml.com/v1/tasks/" + id + "?asTeamId=" + T, {headers: {Authorization: "Bearer " + tok, "X-Runway-Workspace": String(T)}});
+  const j = await r.json().catch(() => null); const task = j && j.task;
+  if(!task) return {status: "wait", st: "unknown"};
+  if(task.status === "SUCCEEDED"){
+    const files = [];
+    for(const a of (task.artifacts || [])){ if(!a || !a.url) continue;
+      const b = await (await fetch(a.url)).blob();
+      files.push({name: a.name || a.filename || "", type: b.type, size: b.size, data: await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); })}); }
+    return files.length ? {status: "done", files} : {status: "busy", text: "no file"};
+  }
+  if(task.status === "FAILED" || task.status === "CANCELLED") return {status: "busy", text: (task.error && (task.error.message || task.error.reason)) || task.progressText || task.status};
+  return {status: "wait", st: task.status, progress: task.progressRatio || 0, text: task.progressText || ""};
+}
 /* ---------- talking to the shell ---------- */
 const inFrame = window.parent !== window;
 let shellVer = document.documentElement.dataset.sbShell || "";
@@ -531,6 +562,13 @@ if(!inFrame){
     const p = q.poll ? run(rwPoll, [q.poll], RW) : run(rwStart, [q.img, q.prompt], RW);
     p.then(r => r.ok ? (r.result || {status: "err"}) : {status: bad(r) || (r.err === "notab" ? "rw_login" : "err"), msg: r.msg || ""}, () => ({status: "err"}))
      .then(r => reply("sbRwStatus", q.id, r));
+  });
+  // Runway Seed Audio: start a track, then ask how the task is going (the Runway tab is opened in Tool mode if there is none)
+  on("sbRwAudio", q => {
+    const W = {find: "https://app.runwayml.com/*", open: q.open || RW.open};
+    const p = q.poll ? run(rwAudioPoll, [q.poll], W) : run(rwAudioStart, [q.spec || {}], W);
+    p.then(r => r.ok ? (r.result || {status: "err"}) : {status: bad(r) || (r.err === "notab" ? "rw_login" : "err"), msg: r.msg || ""}, () => ({status: "err"}))
+     .then(r => reply("sbRwAudioStatus", q.id, r));
   });
   // a new book in Gemini from the site: make, ask how it goes, take it back with its pictures
   const GEM_NEW = "https://gemini.google.com/gem/storybook";

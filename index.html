@@ -295,7 +295,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
         <ul class="vlist" id="vList"></ul>
       </div></div>
     <audio id="mVoice" hidden></audio>
-    <div class="mblock"><b data-i18n="mMusicLbl">Music</b><div class="mmusic" id="mMusicRow"><audio id="mAudio" controls hidden></audio><label id="mVolL" hidden><span data-i18n="mVol">Under the voice</span> <input type="range" id="mVol" min="-30" max="-8" step="1" value="-18"> <b id="mVolV"></b></label><button id="mMusic" data-i18n="mMusic">🎵 Music</button></div><div class="mnow" style="text-align:left" id="mFitInfo"></div></div>
+    <div class="mblock"><b data-i18n="mMusicLbl">Music</b><div class="mmusic" id="mMusicRow"><audio id="mAudio" controls hidden></audio><label id="mVolL" hidden><span data-i18n="mVol">Under the voice</span> <input type="range" id="mVol" min="-30" max="-8" step="1" value="-18"> <b id="mVolV"></b></label><button id="mMusic" data-i18n="mMusic">🎵 Music</button></div><div class="row" style="margin-top:6px"><button id="seedMusic" data-i18n="seedMusicB">🎵 Music from Runway</button><button id="seedVoice" data-i18n="seedVoiceB">🎙 Narrator with music from Runway</button><button id="seedBack" hidden data-i18n="seedBackB">↺ Previous sound</button></div><div class="mnow" style="text-align:left" id="seedInfo"></div><div class="mnow" style="text-align:left" id="mFitInfo"></div></div>
     <div class="row" style="margin-top:12px"><button class="primary" id="mExport" data-i18n="mExport">💾 Download video</button></div>
     <details class="mmore"><summary data-i18n="mMoreH">More</summary>
       <div class="row" style="margin-top:8px"><button id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button><button id="aimStart" data-i18n="aimStart">🤖 AI montage</button><button id="foldPages2"></button>
@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=11.5"></script>
+<script src="ext/logic.js?v=11.6"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -486,8 +486,8 @@ try{ UI = localStorage.getItem("uiLang") || ((navigator.language||"").toLowerCas
 if(!T[UI]) UI = "en";
 Object.assign(T.en, {aimHave:"this video is already in the book",tg_toolong:"The text is longer than Telegram allows under a picture (1024)",gbTitle:"📖 New book",gbPh:"What the book is about: the heroes, the story, the age of the children",gbPics:"📎 Pictures",gbGo:"✨ Make the book in Gemini",gbNeed:"Write what the book is about",gbOpening:"Opening Gemini and starting the book…",gbWait:"Gemini is drawing the book ({m} min)…",gbTaking:"The book is ready, taking it with the pictures…",gbDone:"The book is here",gbFail:"Gemini did not make the book. Try again",gbGone:"The Gemini tab was closed",gem_login:"Sign in to Gemini in this Chrome and press again",gem_upload:"Gemini did not take the pictures. Try fewer or smaller pictures",gem_err:"Gemini did not accept the request. Try again",gem_busy:"Gemini is busy with another book in that tab",apScan:"Looking for videos already made in the bot chat",apScanWhy:"so nothing is asked twice",apPending:"Already sent to the bot and still being made: {n}",apAlready:"already sent to the bot recently, waiting for it instead of sending again",apPicsHave:"Pictures are already improved, skipping",apStartB:"🚀 Do everything",apAutoL:"by itself after a new book",apStart:"Doing the whole film: pictures, videos, montage, voice, music",apPics:"Improving the pictures in the bot",apPicsWhy:"one storyboard for all pages, so the characters match",apPicsRw:"The bot could not, doing it in Runway",apPicsFail:"Pictures stay as they were",apTake:"Asking the bot for a video: {p}",apWaitVid:"Waiting for the videos from the bot: {n} (up to 25 min)",apCut:"Montage",apVoicePick:"Voice: {v}",apVoice:"Voicing {n} pages with {v}",apMusic:"Music for the final cut",apDone:"All done",aimMsgPh:"Comment or question to the AI",aimSend:"Send",aimNoTakes:"skipped: the bot is not taking new jobs now",aimBotNo:"The bot refused, no more takes this time",aimStart:"🤖 AI montage",aimTitle:"🤖 AI montage",aimStopB:"■ Stop",aimClose:"Hide",aimPause:"⏸ Pause",aimGo:"▶ Continue",aimUndo:"↶ Undo",aimRedo:"↷ Return",aimThink:"Looking at the takes and planning…",aimDone:"Done: the montage is finished",aimNoNew:"no new videos matched the pages",apPar:"in parallel, the rest goes on",apCutAgain:"new material came in",apCutNow:"with what is there; {n} pages are still coming",bwNotFile:"msg {m} is not a file, the AI looks again",mMusicSplit:"One long track does not work in the bot: making the music from {n} short parts",mMusicPart:"Music part {i} of {n}: the AI reads the bot's answers…",aimBotSaid:"The bot wrote something, reading it",aimCutNo:"undone: it would cut the narration",mGetFail:"could not download: {n}",aimStuck:"Could not finish pages {p}",aimSkip:"skipped, this does not fit any more",aimWaitTakes:"Waiting for the new takes from the bot (up to 15 min), then I go on",aimStopped:"Stopped",mDropHere:"＋ Drop a piece here",pagesHide:"▴ Fold the pages",pagesShow:"▾ Show the pages",mTrim:"Drag to trim the start or the end",mVoMove:"Drag to move the voice along the lane",mLaneReset:"Restore the take as it came",mCut:"✂ Cut here",mCutNo:"Play the piece and pause where to cut",mCutDone:"Cut in two",mCutting:"Cutting takes into shots…",mLane:"Lane {n}",mLaneT:"Make this lane active: only it plays and goes into the film",mSegDel:"Remove this piece",mLaneDel:"Delete this lane",mLaneDelQ:"Delete this lane?",mLaneAdd:"＋ New lane",mLaneAddT:"An empty lane: drag pieces here",mDl:"⬇ Download",mDlOne:"⬇ Download",mIn:"✓ in the film",mOut:"not in the film",mInT:"Include this scene in the film",mDel:"Delete this take",mDelQ:"Delete this take?",mLen:"Film: {t}",vAll:"🎙 Re-voice all scenes",vPick:"🎙 Voice: {v} ▾",vLoginT:"Sign in with your Помощник AI name and password",vUserPh:"name",vPassPh:"password",vIn:"Sign in",vAddPh:"Fish Audio voice link",vAddGo:"＋ Add to favorites",vFav:"⭐ Favorites",vFish:"Fish Audio voices",vGem:"Gemini voices",vLoading:"Loading voices…",vBadLink:"This is not a Fish Audio voice link",vNeedLogin:"Sign in to Помощник AI above first",vBadPass:"Wrong name or password",vFavOnly:"Only Yuri can change the favorites",vAdded:"Added to favorites",vRemoved:"Removed from favorites",vChosen:"Voice: {v}",vBtn:"🎙 Voice",vOff:"✕ voice",vOffT:"Return the video's own sound",vMaking:"Voicing scene {i} of {n}…",vDone:"Scenes voiced: {n}",vFail:"Couldn't voice it: {t}",vNoText:"This scene has no text",vLong:"The voice is {s} s longer than the clip, it is sped up",vNet:"No connection to Помощник AI"});
 Object.assign(T.ru, {aimHave:"это видео уже в книге",tg_toolong:"Текст длиннее, чем Telegram разрешает под картинкой (1024)",gbTitle:"📖 Новая книга",gbPh:"О чём книга: герои, сюжет, возраст детей",gbPics:"📎 Картинки",gbGo:"✨ Сделать книгу в Gemini",gbNeed:"Напишите, о чём книга",gbOpening:"Открываю Gemini и запускаю книгу…",gbWait:"Gemini рисует книгу ({m} мин)…",gbTaking:"Книга готова, забираю её с картинками…",gbDone:"Книга здесь",gbFail:"Gemini не сделал книгу. Попробуйте ещё раз",gbGone:"Вкладку Gemini закрыли",gem_login:"Войдите в Gemini в этом Chrome и нажмите ещё раз",gem_upload:"Gemini не принял картинки. Попробуйте меньше картинок",gem_err:"Gemini не принял запрос. Попробуйте ещё раз",gem_busy:"В той вкладке Gemini занят другой книгой",apScan:"Ищу уже готовые видео в чате бота",apScanWhy:"чтобы ничего не заказывать второй раз",apPending:"Уже отправлены боту и ещё делаются: {n}",apAlready:"уже отправлено боту недавно, жду его, а не шлю заново",apPicsHave:"Картинки уже улучшены, пропускаю",apStartB:"🚀 Сделать всё",apAutoL:"само после новой книги",apStart:"Делаю весь ролик: картинки, видео, монтаж, голос, музыка",apPics:"Улучшаю картинки в боте",apPicsWhy:"одна раскадровка на все страницы, чтобы герои совпадали",apPicsRw:"Бот не смог, делаю через Runway",apPicsFail:"Картинки остаются прежними",apTake:"Прошу у бота видео: {p}",apWaitVid:"Жду видео от бота: {n} (до 25 минут)",apCut:"Монтаж",apVoicePick:"Голос: {v}",apVoice:"Озвучиваю страниц: {n}, голос {v}",apMusic:"Музыка под готовый монтаж",apDone:"Всё готово",aimMsgPh:"Комментарий или вопрос ИИ",aimSend:"Отправить",aimNoTakes:"пропущено: бот сейчас не берёт новые задания",aimBotNo:"Бот отказал, новые дубли больше не прошу",aimStart:"🤖 ИИ-монтаж",aimTitle:"🤖 ИИ-монтаж",aimStopB:"■ Стоп",aimClose:"Скрыть",aimPause:"⏸ Пауза",aimGo:"▶ Продолжить",aimUndo:"↶ Отменить",aimRedo:"↷ Вернуть",aimThink:"Смотрю дубли и планирую монтаж…",aimDone:"Готово: монтаж закончен",aimNoNew:"новых подходящих видео не нашлось",apPar:"параллельно, остальное не ждёт",apCutAgain:"пришло новое, доделываю",apCutNow:"из того, что есть; ещё {n} страниц в пути",bwNotFile:"сообщение {m} не файл, ИИ смотрит дальше",mMusicSplit:"Один длинный трек у бота не выходит: делаю музыку из {n} коротких частей",mMusicPart:"Музыка, часть {i} из {n}: ИИ читает ответы бота…",aimBotSaid:"Бот что-то написал, читаю и решаю",aimCutNo:"отменил: это обрезало бы озвучку",mGetFail:"не скачалось: {n}",aimStuck:"Не смог доделать страницы {p}",aimSkip:"пропущено, это уже не подходит",aimWaitTakes:"Жду новые дубли от бота (до 15 минут), потом продолжу",aimStopped:"Остановлено",mDropHere:"＋ Перетащите сюда кусок",pagesHide:"▴ Свернуть страницы",pagesShow:"▾ Показать страницы",mTrim:"Потяните, чтобы обрезать начало или конец",mVoMove:"Потяните, чтобы сдвинуть озвучку по ленте",mLaneReset:"Вернуть дубль как был",mCut:"✂ Разрезать здесь",mCutNo:"Включите кусок и поставьте паузу там, где резать",mCutDone:"Разрезано на две части",mCutting:"Нарезаю дубли на сцены…",mLane:"Лента {n}",mLaneT:"Сделать ленту активной: играет и идёт в ролик только она",mSegDel:"Убрать этот кусок",mLaneDel:"Удалить эту ленту",mLaneDelQ:"Удалить эту ленту?",mLaneAdd:"＋ Новая лента",mLaneAddT:"Пустая лента: перетащите сюда куски",mDl:"⬇ Скачать",mDlOne:"⬇ Скачать",mIn:"✓ в ролике",mOut:"не в ролике",mInT:"Включить сцену в ролик",mDel:"Удалить этот дубль",mDelQ:"Удалить этот дубль?",mLen:"Ролик: {t}",vAll:"🎙 Переозвучить все сцены",vPick:"🎙 Голос: {v} ▾",vLoginT:"Войдите под именем и паролем из Помощника AI",vUserPh:"имя",vPassPh:"пароль",vIn:"Войти",vAddPh:"Ссылка на голос Fish Audio",vAddGo:"＋ В избранное",vFav:"⭐ Избранное",vFish:"Голоса Fish Audio",vGem:"Голоса Gemini",vLoading:"Загружаю голоса…",vBadLink:"Это не ссылка на голос Fish Audio",vNeedLogin:"Сначала войдите в Помощник AI (поля выше)",vBadPass:"Неверное имя или пароль",vFavOnly:"Избранное меняет только Юрий",vAdded:"Добавлено в избранное",vRemoved:"Убрано из избранного",vChosen:"Голос: {v}",vBtn:"🎙 Голос",vOff:"✕ голос",vOffT:"Вернуть звук самого видео",vMaking:"Озвучиваю сцену {i} из {n}…",vDone:"Озвучено сцен: {n}",vFail:"Не получилось озвучить: {t}",vNoText:"У этой сцены нет текста",vLong:"Голос длиннее видео на {s} с, он ускорен",vNet:"Нет связи с Помощником AI"});
-Object.assign(T.en, {mMixing:"Mixing the sound of the film…",mBuild:"Building the video: {p}%. Keep this tab open",mExpFallback:"The fast way did not work ({t}), recording in real time",mExpSound:"the browser holds the sound back: click anywhere on the page and press again",mExpFail:"Could not record the video: {t}",tg_dry:"Not sent: test mode",prDryB:"TEST MODE: nothing is sent to the bot. Click to turn off",prDryL:"test mode (nothing is sent to the bot)",prDryOff:"Test mode is off",prDryOn:"test mode: nothing goes to the bot",mVoiceH:"🎙 Narration",mMoreH:"More",mVol:"Music under the voice",mFitInfo:"Music {m} (fitted to the film from a {r} track), {d} dB under the narration",mFitFail:"Could not fit the music: {t}",prNoReason:"skipped: no concrete reason",prKeepText:"a page with text stays in the film",prSt_running:"working",prSt_sent:"sent, the bot is working",prSt_done:"done",prSt_failed:"failed",prSt_dry:"not sent (test)",tg_limit:"Order limit used up: not sent",prSt_lost:"no answer",prSt_stopped:"stopped",prGotVid:"the video is in the book",prNoVid25:"no video in 25 min",prNoSign:"no sign in the chat that the bot is making it",prWaitCap:"at most {t}",prBackIn:"{p} is back in the film",prPickLane:"{p}: the longest good take is active",prVoiceP:"voice: {p}",prStill:"{p}: the page picture for {s} s under the narration",prStillWhy:"fallback: there is no other video for it",prStillJ:"picture under the narration: {p}",prLevel:"Music {d} dB under the voice",prSent:"sent, the AI reads the bot's answers",prStartM:"Montage with what is in the book (the bot is not used)",prCapAll:"Stopped by the time limit of the run",prReading:"Reading the bot chat…",prNewVid:"new videos in the chat: {n}",prAiErr:"The AI did not answer, trying again",prTgDown:"Telegram does not answer",prSilent:"the bot said nothing about our request for {m} min",prNoPic:"the page has no picture",prCheckPages:"Pages with text: {n}, problems: {b}",prCheckMusic:"Music {m} = film {f}, {d} dB under the narration",copyOf:"copy",bookCopy:"Copy",aimStart:"🤖 Montage only",mMusic:"🎵 Order music"});
-Object.assign(T.ru, {mMixing:"Свожу звук фильма…",mBuild:"Собираю видео: {p}%. Не закрывайте вкладку",mExpFallback:"Быстрый способ не сработал ({t}), записываю в реальном времени",mExpSound:"браузер не даёт включить звук: щёлкните по странице и нажмите ещё раз",mExpFail:"Не получилось записать видео: {t}",tg_dry:"Не отправлено: тестовый режим",prDryB:"ТЕСТ: в бот ничего не уходит. Нажми, чтобы выключить",prDryL:"тестовый режим (в бот ничего не уходит)",prDryOff:"Тестовый режим выключен",prDryOn:"тестовый режим: в бот ничего не отправляется",mVoiceH:"🎙 Озвучка",mMoreH:"Ещё",mVol:"Музыка тише голоса",mFitInfo:"Музыка {m} (подогнана к фильму из трека {r}), на {d} дБ тише голоса",mFitFail:"Не получилось подогнать музыку: {t}",prNoReason:"пропущено: нет конкретной причины",prKeepText:"страница с текстом остаётся в фильме",prSt_running:"идёт",prSt_sent:"отправлено, бот делает",prSt_done:"готово",prSt_failed:"ошибка",prSt_dry:"не отправлено (тест)",tg_limit:"Лимит заказов исчерпан: не отправлено",prSt_lost:"нет ответа",prSt_stopped:"остановлено",prGotVid:"видео уже в книге",prNoVid25:"за 25 мин видео не пришло",prNoSign:"в чате нет признаков, что бот это делает",prWaitCap:"не дольше {t}",prBackIn:"{p} снова в фильме",prPickLane:"{p}: включён самый длинный годный дубль",prVoiceP:"озвучка: {p}",prStill:"{p}: картинка страницы на {s} с под озвучкой",prStillWhy:"запасной вариант: другого видео для неё нет",prStillJ:"картинка под озвучкой: {p}",prLevel:"Музыка на {d} дБ тише голоса",prSent:"отправлено, ИИ читает ответы бота",prStartM:"Монтаж из того, что уже есть в книге (бот не используется)",prCapAll:"Остановлено по лимиту времени",prReading:"Читаю чат бота…",prNewVid:"новые видео в чате: {n}",prAiErr:"ИИ не ответил, пробую ещё раз",prTgDown:"Telegram не отвечает",prSilent:"бот {m} мин ничего не ответил на наш запрос",prNoPic:"у страницы нет картинки",prCheckPages:"Страниц с текстом: {n}, проблем: {b}",prCheckMusic:"Музыка {m} = фильм {f}, на {d} дБ тише голоса",copyOf:"копия",bookCopy:"Копия",aimStart:"🤖 Только монтаж",mMusic:"🎵 Заказать музыку"});
+Object.assign(T.en, {prCheckNarr:"Narrator track {m} = film {f}",seedMusicB:"🎵 Music from Runway",seedVoiceB:"🎙 Narrator with music from Runway",seedBackB:"↺ Previous sound",seedAsk:"Runway Seed Audio spends credits. Make the track?",seedByHand:"pressed by the person",seedJobM:"Runway: music for the whole film",seedJobV:"Runway: narrator with music",seedOnM:"The Runway music is in the film",seedOnV:"The Runway narrator track is in the film: page voices and the separate music are set aside",seedChk:"{d}, level {db} dB",seedBackDone:"The previous sound is back",seedNarrInfo:"Narrator and music come from one Runway track; the page voices and the separate music are set aside",seedNarrOn:"The narrator track from Runway is on: return the previous sound first",seedBusy:"Runway is already making a track",seedNoSetup:"Seed Audio is not set up on the site yet",seedLong:"The script is {n} characters, Seed Audio takes up to {m}",seedBad:"The answer is not a sound file",seedSilent:"The track is empty or silent ({d} s, {db} dB)",seedNoSpeech:"No speech on most pages ({n})",seedTimeout:"Runway did not finish in 15 min",seedStuck:"Runway shows no change for 6 min ({s})",seedFakeNote:"test file in place of the Runway answer",mFitNarr:"Narrator track {m} (from a {r} track): its own balance of voice and music",mMixing:"Mixing the sound of the film…",mBuild:"Building the video: {p}%. Keep this tab open",mExpFallback:"The fast way did not work ({t}), recording in real time",mExpSound:"the browser holds the sound back: click anywhere on the page and press again",mExpFail:"Could not record the video: {t}",tg_dry:"Not sent: test mode",prDryB:"TEST MODE: nothing is sent to the bot. Click to turn off",prDryL:"test mode (nothing is sent to the bot)",prDryOff:"Test mode is off",prDryOn:"test mode: nothing goes to the bot",mVoiceH:"🎙 Narration",mMoreH:"More",mVol:"Music under the voice",mFitInfo:"Music {m} (fitted to the film from a {r} track), {d} dB under the narration",mFitFail:"Could not fit the music: {t}",prNoReason:"skipped: no concrete reason",prKeepText:"a page with text stays in the film",prSt_running:"working",prSt_sent:"sent, the bot is working",prSt_done:"done",prSt_failed:"failed",prSt_dry:"not sent (test)",tg_limit:"Order limit used up: not sent",prSt_lost:"no answer",prSt_stopped:"stopped",prGotVid:"the video is in the book",prNoVid25:"no video in 25 min",prNoSign:"no sign in the chat that the bot is making it",prWaitCap:"at most {t}",prBackIn:"{p} is back in the film",prPickLane:"{p}: the longest good take is active",prVoiceP:"voice: {p}",prStill:"{p}: the page picture for {s} s under the narration",prStillWhy:"fallback: there is no other video for it",prStillJ:"picture under the narration: {p}",prLevel:"Music {d} dB under the voice",prSent:"sent, the AI reads the bot's answers",prStartM:"Montage with what is in the book (the bot is not used)",prCapAll:"Stopped by the time limit of the run",prReading:"Reading the bot chat…",prNewVid:"new videos in the chat: {n}",prAiErr:"The AI did not answer, trying again",prTgDown:"Telegram does not answer",prSilent:"the bot said nothing about our request for {m} min",prNoPic:"the page has no picture",prCheckPages:"Pages with text: {n}, problems: {b}",prCheckMusic:"Music {m} = film {f}, {d} dB under the narration",copyOf:"copy",bookCopy:"Copy",aimStart:"🤖 Montage only",mMusic:"🎵 Order music"});
+Object.assign(T.ru, {prCheckNarr:"Дорожка диктора {m} = фильм {f}",seedMusicB:"🎵 Музыка из Runway",seedVoiceB:"🎙 Диктор с музыкой из Runway",seedBackB:"↺ Вернуть прежний звук",seedAsk:"Runway Seed Audio тратит кредиты. Сделать трек?",seedByHand:"нажато вручную",seedJobM:"Runway: музыка на весь фильм",seedJobV:"Runway: диктор с музыкой",seedOnM:"Музыка из Runway в фильме",seedOnV:"Дорожка диктора из Runway в фильме: озвучка страниц и отдельная музыка отложены",seedChk:"{d}, уровень {db} дБ",seedBackDone:"Прежний звук вернулся",seedNarrInfo:"Диктор и музыка идут одной дорожкой из Runway, озвучка страниц и отдельная музыка отложены",seedNarrOn:"Включена дорожка диктора из Runway: сначала верните прежний звук",seedBusy:"Runway уже делает трек",seedNoSetup:"Seed Audio на сайте ещё не настроен",seedLong:"Сценарий {n} знаков, Seed Audio берёт до {m}",seedBad:"Пришёл не звуковой файл",seedSilent:"Трек пустой или тихий ({d} с, {db} дБ)",seedNoSpeech:"На большинстве страниц нет речи ({n})",seedTimeout:"Runway не закончил за 15 мин",seedStuck:"В Runway 6 мин ничего не меняется ({s})",seedFakeNote:"тестовый файл вместо ответа Runway",mFitNarr:"Дорожка диктора {m} (из трека {r}): свой баланс голоса и музыки",mMixing:"Свожу звук фильма…",mBuild:"Собираю видео: {p}%. Не закрывайте вкладку",mExpFallback:"Быстрый способ не сработал ({t}), записываю в реальном времени",mExpSound:"браузер не даёт включить звук: щёлкните по странице и нажмите ещё раз",mExpFail:"Не получилось записать видео: {t}",tg_dry:"Не отправлено: тестовый режим",prDryB:"ТЕСТ: в бот ничего не уходит. Нажми, чтобы выключить",prDryL:"тестовый режим (в бот ничего не уходит)",prDryOff:"Тестовый режим выключен",prDryOn:"тестовый режим: в бот ничего не отправляется",mVoiceH:"🎙 Озвучка",mMoreH:"Ещё",mVol:"Музыка тише голоса",mFitInfo:"Музыка {m} (подогнана к фильму из трека {r}), на {d} дБ тише голоса",mFitFail:"Не получилось подогнать музыку: {t}",prNoReason:"пропущено: нет конкретной причины",prKeepText:"страница с текстом остаётся в фильме",prSt_running:"идёт",prSt_sent:"отправлено, бот делает",prSt_done:"готово",prSt_failed:"ошибка",prSt_dry:"не отправлено (тест)",tg_limit:"Лимит заказов исчерпан: не отправлено",prSt_lost:"нет ответа",prSt_stopped:"остановлено",prGotVid:"видео уже в книге",prNoVid25:"за 25 мин видео не пришло",prNoSign:"в чате нет признаков, что бот это делает",prWaitCap:"не дольше {t}",prBackIn:"{p} снова в фильме",prPickLane:"{p}: включён самый длинный годный дубль",prVoiceP:"озвучка: {p}",prStill:"{p}: картинка страницы на {s} с под озвучкой",prStillWhy:"запасной вариант: другого видео для неё нет",prStillJ:"картинка под озвучкой: {p}",prLevel:"Музыка на {d} дБ тише голоса",prSent:"отправлено, ИИ читает ответы бота",prStartM:"Монтаж из того, что уже есть в книге (бот не используется)",prCapAll:"Остановлено по лимиту времени",prReading:"Читаю чат бота…",prNewVid:"новые видео в чате: {n}",prAiErr:"ИИ не ответил, пробую ещё раз",prTgDown:"Telegram не отвечает",prSilent:"бот {m} мин ничего не ответил на наш запрос",prNoPic:"у страницы нет картинки",prCheckPages:"Страниц с текстом: {n}, проблем: {b}",prCheckMusic:"Музыка {m} = фильм {f}, на {d} дБ тише голоса",copyOf:"копия",bookCopy:"Копия",aimStart:"🤖 Только монтаж",mMusic:"🎵 Заказать музыку"});
 function tx(k, v){ let s = (T[UI][k] ?? T.en[k] ?? k); if(v) for(const x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
 function applyLang(root){
   (root||document).querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n, {n: el.dataset.n}); });
@@ -738,10 +738,10 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "11.5", SHELL_VER = "4.4", EXT_VER = "3.0";
+const SITE_VER = "11.6", SHELL_VER = "4.4", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
-  get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
+  get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedCheck: (m, b) => seedCheck(m, b), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
   fit: () => mFitMusic(), exportTest: o => mExport(undefined, undefined, Object.assign({noDownload: true}, o || {})), exportOne: (i, o) => mExport(i, undefined, Object.assign({noDownload: true}, o || {})), get wcStat(){ return window.__wcStat; }, makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
 function showVer(){
@@ -1169,10 +1169,12 @@ const vidDur = url => new Promise(ok => { const v = document.createElement("vide
 function sceneName(i){ const h = cards[i] && cards[i].el.querySelector(".pagehead h3"); return (h && h.textContent) || tx("mScene", {n: i}); }
 let mSaveT = null;
 function mSave(){ clearTimeout(mSaveT); mSaveT = setTimeout(async () => { try{ if(!curBookId) return; const rec = await dbDo("readonly", st => st.get(curBookId)); if(!rec) return;
-  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => t.still ? {mid: t.mid, dur: t.dur, still: true} : {mid: t.mid, dur: t.dur})])), lanes: M.lanes, act: M.act, sent: M.sent, shots: M.shots, shotsVer: 3, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, mdb: M.mdb, after: M.after, off: M.off, offBy: M.offBy, rc: M.rc, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
+  rec.mont = {takes: Object.fromEntries(Object.entries(M.takes).map(([k, v]) => [k, v.map(t => t.still ? {mid: t.mid, dur: t.dur, still: true} : {mid: t.mid, dur: t.dur})])), lanes: M.lanes, act: M.act, sent: M.sent, shots: M.shots, shotsVer: 3, hide: M.hide, music: M.music ? M.music.mid : 0, vol: M.vol, mdb: M.mdb, after: M.after, off: M.off, offBy: M.offBy, rc: M.rc, seedLines: M.seedLines || null,
+  narr: M.narr ? {mid: M.narr.mid, film: M.narr.film, spans: M.narr.spans} : null,
+  saved: M.saved ? {music: M.saved.music ? M.saved.music.mid : 0, mdb: M.saved.mdb, vo: Object.fromEntries(Object.entries(M.saved.vo || {}).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))} : null, vo: Object.fromEntries(Object.entries(M.vo).map(([k, v]) => [k, {mid: v.mid, voice: v.voice, dur: v.dur}]))};
   await dbDo("readwrite", st => st.put(rec)); }catch(e){} }, 400); }
 async function mLoad(rec){
-  M.takes = {}; M.sent = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.offBy = {}; M.rc = {}; M.music = null; M.fit = null; M.mdb = -18; M.vol = 1; M.after = 0;
+  M.takes = {}; M.sent = {}; M.lanes = {}; M.act = {}; M.shots = {}; M.hide = {}; M.vo = {}; M.off = {}; M.offBy = {}; M.rc = {}; M.narr = null; M.saved = null; M.seedLines = null; M.music = null; M.fit = null; M.mdb = -18; M.vol = 1; M.after = 0;
   const m = rec && rec.mont;
   if(m){
     M.lanes = m.lanes || {}; M.act = m.act || {}; M.sent = m.sent || {}; M.shots = (m.shotsVer || 1) >= 3 ? (m.shots || {}) : {}; M.hide = m.hide || {}; M.off = m.off || {}; M.offBy = m.offBy || {}; M.rc = m.rc || {}; M.mdb = m.mdb ?? -18; M.after = m.after || 0;
@@ -1182,6 +1184,12 @@ async function mLoad(rec){
     }
     for(const [k, v] of Object.entries(m.vo || {})){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + v.mid), "media"); if(it) M.vo[k] = {...v, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
     if(m.music){ const it = await dbDo("readonly", st => st.get(curBookId + "|" + m.music), "media"); if(it) M.music = {mid: m.music, blob: it.blob, url: URL.createObjectURL(it.blob)}; }
+    const med = async mid => mid ? await dbDo("readonly", st => st.get(curBookId + "|" + mid), "media") : null;
+    M.seedLines = m.seedLines || null;
+    if(m.narr){ const it = await med(m.narr.mid); if(it) M.narr = Object.assign({}, m.narr, {blob: it.blob, url: URL.createObjectURL(it.blob)}); }
+    if(m.saved){ const sv = {mdb: m.saved.mdb, music: null, vo: {}}; const mu = await med(m.saved.music); if(mu) sv.music = {mid: m.saved.music, blob: mu.blob, url: URL.createObjectURL(mu.blob)};
+      for(const [k, v] of Object.entries(m.saved.vo || {})){ const it = await med(v.mid); if(it) sv.vo[k] = Object.assign({}, v, {blob: it.blob, url: URL.createObjectURL(it.blob)}); }
+      M.saved = sv; }
   }
   mRender();
 }
@@ -1415,11 +1423,11 @@ function mRender(){
     L.appendChild(row);
   });
   const tot = mPicked().reduce((a, x) => a + (x.b - x.a), 0); $("#mLen").textContent = tot ? tx("mLen", {t: fmt(tot)}) : "";
-  $("#mAudio").hidden = $("#mVolL").hidden = !M.music;
-  const mu = M.fit ? M.fit.url : M.music ? M.music.url : ""; if(mu && $("#mAudio").src !== mu && !M.playing) $("#mAudio").src = mu;
+  $("#mAudio").hidden = !(M.music || M.narr); $("#mVolL").hidden = !M.music || !!M.narr; seedButtons();
+  const mu = M.fit ? M.fit.url : M.music ? M.music.url : M.narr ? M.narr.url : ""; if(mu && $("#mAudio").src !== mu && !M.playing) $("#mAudio").src = mu;
   if(!M.music) $("#mFitInfo").textContent = "";
   $("#mVol").value = M.mdb; mLvlLabel();
-  if(M.music && !M.dragging) mFitSoon();
+  if((M.music || M.narr) && !M.dragging) mFitSoon();
 }
 // both players go through a gain: the clip's own sound is cut while a new voice plays (the hidden one is always silent)
 let mAC = null; const mGs = new Map();
@@ -1472,8 +1480,8 @@ async function mPlayList(list, withMusic){
       if(k === 0 || !pre){ await mPrep(v, x); }
       else{ await pre; if(!alive()) return; mSwap(); v = $("#mPlayer"); }
     }
-    mGain(vo ? 0 : 1);
-    M.cur = {x, acc, vo, music: withMusic && !!M.music};
+    mGain(vo || M.narr ? 0 : 1);
+    M.cur = {x, acc, vo, music: withMusic && !!(M.music || M.narr)};
     // the music keeps its place in the film: after a short wait between pieces it is put back where the film is
     if(M.cur.music && !joined && Math.abs(au.currentTime - acc) > .15) try{ au.currentTime = acc; }catch(e){}
     if(!joined) v.play().catch(() => {}).finally(() => { M.switching = false; });
@@ -1485,7 +1493,7 @@ async function mPlayList(list, withMusic){
     if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(watch); else setTimeout(watch, 10);
     v.onended = next;
   };
-  if(withMusic && M.music){ const v = $("#mPlayer"); if(M.fit && au.src !== M.fit.url) au.src = M.fit.url; au.volume = v.muted ? 0 : v.volume; au.currentTime = 0; au.play().catch(() => {}); }
+  if(withMusic && (M.music || M.narr)){ const v = $("#mPlayer"); if(M.fit && au.src !== M.fit.url) au.src = M.fit.url; au.volume = v.muted ? 0 : v.volume; au.currentTime = 0; au.play().catch(() => {}); }
   go();
 }
 // the player's own controls (pause, seek, download): the voice and the music follow the picture
@@ -1651,8 +1659,9 @@ function voiceSpans(){
 }
 const filmLen = () => +mPicked().reduce((a, x) => a + x.b - x.a, 0).toFixed(3);
 let fitT = null, fitRun = null; const RAW = new Map();
-function mFitSoon(){ clearTimeout(fitT); if(!M.music) return; fitT = setTimeout(() => mFitMusic().catch(e => mMsg("⚠ " + tx("mFitFail", {t: (e && e.message) || e}))), 900); }
+function mFitSoon(){ clearTimeout(fitT); if(!M.music && !M.narr) return; fitT = setTimeout(() => mFitMusic().catch(e => mMsg("⚠ " + tx("mFitFail", {t: (e && e.message) || e}))), 900); }
 async function mFitMusic(){
+  if(M.narr) return await mFitNarr();
   if(!M.music) return null;
   while(fitRun) await fitRun.catch(() => {});
   const film = filmLen(); if(film < 1) return null;
@@ -1695,6 +1704,31 @@ async function mFitMusic(){
     M.fit = {key, blob, url: URL.createObjectURL(blob), dur: N / SR, film, voiceDb: vDb, underDb, gapDb: gatedDb(out, N, SR), rawDur: raw.duration, mdb: M.mdb};
     const au = $("#mAudio"); if(!M.playing && au.src !== M.fit.url){ au.src = M.fit.url; }
     $("#mFitInfo").textContent = tx("mFitInfo", {m: fmt(M.fit.dur), r: fmt(raw.duration), d: (vDb - underDb).toFixed(0)});
+    return M.fit;
+  })();
+  try{ return await fitRun; }finally{ fitRun = null; }
+}
+// the narrator track: cut to the film with a fade or filled with silence (never repeated), brought to a speech level
+async function mFitNarr(){
+  while(fitRun) await fitRun.catch(() => {});
+  const film = filmLen(); if(film < 1) return null;
+  const key = "narr|" + M.narr.mid + "|" + film;
+  if(M.fit && M.fit.key === key) return M.fit;
+  fitRun = (async () => {
+    let raw = RAW.get(M.narr.mid); if(!raw){ raw = await decodeAny(M.narr.blob); RAW.set(M.narr.mid, raw); }
+    const N = Math.round(film * SR), src = bufChs(raw), out = [new Float32Array(N), new Float32Array(N)];
+    for(let c = 0; c < 2; c++) out[c].set(src[Math.min(c, src.length - 1)].subarray(0, Math.min(raw.length, N)));
+    const fo = raw.length > N ? Math.min(Math.round(1.5 * SR), N) : 0;
+    for(const o of out) for(let k = 0; k < fo; k++) o[N - 1 - k] *= k / fo;
+    const db = gatedDb(out, N, SR), g = 10 ** ((-16 - db) / 20);
+    let peak = 0; for(const o of out) for(let k = 0; k < N; k++){ o[k] *= g; const a = Math.abs(o[k]); if(a > peak) peak = a; }
+    if(peak > .95) for(const o of out) for(let k = 0; k < N; k++) o[k] *= .95 / peak;
+    const ab = new AudioBuffer({numberOfChannels: 2, length: N, sampleRate: SR}); ab.copyToChannel(out[0], 0); ab.copyToChannel(out[1], 1);
+    const blob = wavOf(ab), lv = gatedDb(out, N, SR);
+    if(M.fit && M.fit.url) URL.revokeObjectURL(M.fit.url);
+    M.fit = {key, blob, url: URL.createObjectURL(blob), dur: N / SR, film, voiceDb: lv, underDb: lv, gapDb: lv, rawDur: raw.duration, mdb: 0, narr: true};
+    const au = $("#mAudio"); if(!M.playing && au.src !== M.fit.url) au.src = M.fit.url;
+    $("#mFitInfo").textContent = tx("mFitNarr", {m: fmt(M.fit.dur), r: fmt(raw.duration)});
     return M.fit;
   })();
   try{ return await fitRun; }finally{ fitRun = null; }
@@ -1744,6 +1778,152 @@ async function copyBook(id, title){
   const c = structuredClone(rec); c.id = nid; c.title = title || ((rec.title || "Book") + " · " + tx("copyOf")); c.date = Date.now(); c.copyOf = id;
   await dbDo("readwrite", st => st.put(c)); await listBooks();
   return {id: nid, media: mine.length};
+}
+/* ---------- Runway Seed Audio 1.5: one sound track for the whole film, music only or narrator with music ---------- */
+// how the Runway tool makes a Seed Audio task (taken from the Runway tool page; empty = not set up, nothing is sent)
+// (Runway tool page, Audio, Seed Audio 1.5, mode Generate: no length field, the length comes from the script; WAV 44.1 kHz; up to 6 min)
+const SEED = {taskType: "seed_audio_1_5", open: "https://app.runwayml.com/video-tools/teams/Olga959595/ai-tools/generate?mode=tools&tool=audio",
+  build: s => ({mode: "generate", prompt: s.prompt, referenceAudio: [], referenceImages: [], audioConfig: {format: "wav", sampleRate: 44100, speechRate: 0, loudnessRate: 0, pitchRate: 0}, name: "Seed Audio 1.5 - " + (curTitle || "book").slice(0, 40)})};
+const rwAudioAsk = q => extAsk("sbRwAudio", "sbRwAudioStatus", q, q.poll ? 180000 : 240000);
+const SEED_MAX = 2900;   // the service takes about 3000 characters of text
+const mmss = t => { t = Math.max(0, Math.round(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+// the film as it is cut now: every included page with its place on the timeline and its narration text
+function filmPlan(){
+  const pages = []; let acc = 0;
+  cards.forEach((c, i) => { if(M.off[i]) return; const l = (M.lanes[i] || [])[M.act[i]]; if(!l) return; const len = laneLen(l); if(!len) return;
+    pages.push({i, from: acc, to: acc + len, vo: l.vo || 0, text: pageText(i)}); acc += len; });
+  return {pages, film: +acc.toFixed(3)};
+}
+// one short line of music per page, written once by the AI (Opus) and kept with the book
+async function seedLines(plan){
+  const key = plan.pages.map(p => p.i + ":" + p.text.length).join();
+  if(M.seedLines && M.seedLines.key === key) return M.seedLines.lines;
+  let lines = null;
+  try{
+    const r = await callApi("You write the music line of a sound script for a children's storybook film. For each scene below write one short line in Russian (at most 10 words): the mood of the soft background music under the narrator and what changes in it. One musical theme through the whole film. Instruments only from: piano, strings, guitar, synth pads, bells, wordless choir, soft drums, bass. Never saxophone, vibraphone, brass or trumpets. No names of films, songs or brands. Reply with exactly one line per scene, same order, no numbering.\n\n" + plan.pages.map((p, k) => (k + 1) + ". " + p.text.slice(0, 220)).join("\n"), null, OPUS);
+    const ls = r.split("\n").map(x => x.replace(/^\s*\d+[\.\)]\s*/, "").trim()).filter(Boolean);
+    if(ls.length >= plan.pages.length) lines = ls.slice(0, plan.pages.length);
+  }catch(e){}
+  M.seedLines = {key, lines}; mSave(); return lines;
+}
+// the sound script in the format the Seed Audio skill prescribes: title, length, style, voice, then timed parts with "Текст" and "Музыка"
+async function seedScript(mode){
+  const plan = filmPlan(); if(!plan.pages.length) throw new Error(tx("mNothing"));
+  const ru = /[а-яё]/i.test(plan.pages.map(p => p.text).join(" "));
+  const title = String(curTitle || (ru ? "Сказка" : "Story")).replace(/["«»]/g, "").trim();
+  const film = plan.film, lines = await seedLines(plan);
+  // music only: the service needs at least one spoken line, so a short closing phrase goes after the end of the film and is cut off with the fit
+  const total = mode === "music" ? film + 4 : film;
+  const q = t => '"' + String(t).replace(/"/g, "'").replace(/\s+/g, " ").trim() + '"';
+  const head = mode === "music"
+    ? [`Трек «${title}»`, `Хронометраж: ${mmss(total)}`, "Стиль: фоновая музыка под голос рассказчика для аудиосказки, тёплая, кинематографичная, мягкая и ровная по громкости, без резких ударов, звучит без пауз от начала до конца."]
+    : [`Аудиосказка «${title}»`, `Хронометраж: ${mmss(total)}`, "Стиль: аудиосказка, рассказчик за кадром и тихая фоновая музыка под ним, тёплое просторное звучание, музыка всегда заметно тише голоса, без резких ударов.",
+       "Голос: Рассказчик, взрослый мужчина, тёплый глубокий голос, спокойный размеренный темп, мягкая интонация сказки."];
+  const build = perPage => {
+    const parts = plan.pages.map((p, k) => {
+      const o = [`${mmss(p.from)}-${mmss(p.to)}`];
+      if(mode === "voice") o.push(`Текст: Рассказчик (спокойно, тепло${p.vo > .3 ? ", начинает с " + mmss(p.from + p.vo) : ""}): ${q(p.text)}`);
+      if(perPage) o.push("Музыка: " + (lines ? lines[k] : "тихое продолжение темы."));
+      return o.join("\n");
+    });
+    if(mode === "music") parts.push(`${mmss(film)}-${mmss(total)}\nТекст: Рассказчик (тихо): ${q(ru ? "Конец сказки. Спокойной ночи." : "The end. Good night.")}\nМузыка: тёплое затухание.`);
+    const h = perPage ? head : head.concat(["Музыка: одна тёплая тема через весь фильм, тихая под голосом, мягко меняется вместе с сюжетом, в конце тёплое затухание."]);
+    return h.join("\n") + "\n\n" + parts.join("\n\n");
+  };
+  let prompt = build(true);
+  if(prompt.length > SEED_MAX) prompt = build(false);
+  if(prompt.length > SEED_MAX) throw new Error(tx("seedLong", {n: prompt.length, m: SEED_MAX}));
+  return {mode, prompt, total: +total.toFixed(3), film, plan};
+}
+// a test file in place of the Runway answer: for "music" the book's music, for "voice" the page voices with the music under them, mixed here
+async function seedFake(mode){
+  const src = (M.saved && M.saved.music) || M.music;
+  if(mode === "music"){ if(!src) throw new Error("no music in the book"); return src.blob; }
+  const plan = filmPlan(), vo = (M.saved && M.saved.vo) || M.vo, R = 44100, oc = new OfflineAudioContext(2, Math.ceil(plan.film * R), R);
+  const put = (b, at, g) => { const s = oc.createBufferSource(), gn = oc.createGain(); gn.gain.value = g; s.buffer = b; s.connect(gn).connect(oc.destination); s.start(Math.max(0, at)); };
+  if(src){ try{ put(await decodeAny(src.blob), 0, .12); }catch(e){} }
+  for(const p of plan.pages){ const v = vo[p.i]; if(v) try{ put(await decodeAny(v.blob), p.from + p.vo, 1); }catch(e){} }
+  return wavOf(await oc.startRendering());
+}
+// the track that came back is checked before it goes into the film: a real sound file, its length, its level, speech on the pages
+async function seedCheck(mode, blob){
+  let b; try{ b = await decodeAny(blob); }catch(e){ throw new Error(tx("seedBad")); }
+  const chs = bufChs(b), db = gatedDb(chs, b.length, b.sampleRate);
+  if(!(b.duration > 3) || db < -45) throw new Error(tx("seedSilent", {d: b.duration.toFixed(1), db: db.toFixed(0)}));
+  const r = {dur: +b.duration.toFixed(2), db: +db.toFixed(1)};
+  if(mode === "voice"){
+    const plan = filmPlan(); let ok = 0;
+    for(const p of plan.pages){ const d = gatedDb(chs, b.length, b.sampleRate, p.from, Math.min(p.to, b.duration)); if(d > -38) ok++; }
+    r.pagesWithSound = ok + "/" + plan.pages.length;
+    if(ok < Math.ceil(plan.pages.length * .7)) throw new Error(tx("seedNoSpeech", {n: r.pagesWithSound}));
+  }
+  return r;
+}
+// the sound before Runway is kept once and comes back with one button
+function seedKeep(){ if(!M.saved) M.saved = {music: M.music, vo: M.vo, mdb: M.mdb}; }
+async function seedApply(mode, blob, how){
+  const chk = await seedCheck(mode, blob);
+  const plan = filmPlan(), mid = "seed" + (mode === "voice" ? "v" : "m") + Date.now(), url = URL.createObjectURL(blob);
+  if(curBookId) try{ await dbDo("readwrite", st => st.put({key: curBookId + "|" + mid, bookId: curBookId, blob}), "media"); }catch(e){}
+  seedKeep();
+  if(mode === "music"){ M.music = {mid, blob, url}; M.narr = null; M.vo = M.saved.vo; }
+  // narrator with music in one track: the page voices and the separate music step aside (kept in M.saved)
+  else{ M.narr = {mid, blob, url, film: plan.film, spans: Object.fromEntries(plan.pages.map(p => [p.i, [+p.from.toFixed(3), +p.to.toFixed(3)]]))}; M.music = null; M.vo = {}; }
+  M.fit = null; mStop(); mSave(); mRender(); await mFitMusic();
+  aimSay("✓ " + tx(mode === "voice" ? "seedOnV" : "seedOnM"), tx("seedChk", {d: fmt(chk.dur), db: chk.db}) + (chk.pagesWithSound ? ", " + chk.pagesWithSound : "") + (how ? " · " + how : ""));
+  return chk;
+}
+function seedUndo(){
+  if(!M.saved) return false;
+  M.music = M.saved.music; M.vo = M.saved.vo || {}; M.mdb = M.saved.mdb ?? M.mdb; M.narr = null; M.saved = null; M.fit = null;
+  mStop(); mSave(); mRender(); if(M.music) mFitSoon(); aimSay("↺ " + tx("seedBackDone"), ""); return true;
+}
+// one order to Runway: the script goes out (test mode and the order limit close it like every other order), then the AI reads the task state
+async function seedRun(mode, j){
+  const s = await seedScript(mode);
+  if(j) j.script = s.prompt;
+  if(DRY.on){ dryNo("Seed Audio (" + mode + "): " + s.prompt); return {status: "dry", script: s}; }
+  if(budNo("audio", "Seed Audio")) return {status: "limit", script: s};
+  if(!SEED.taskType) return {status: "failed", note: tx("seedNoSetup"), script: s};
+  if(!document.documentElement.dataset.sbExt) return {status: "failed", note: tx("tgNoExt"), script: s};
+  const st = await rwAudioAsk({spec: {taskType: SEED.taskType, options: SEED.build(s)}, open: SEED.open || undefined});
+  if(st.status !== "sent") return {status: "failed", note: "Runway: " + (st.text || (T.en["rw_" + st.status] ? tx("rw_" + st.status) : st.status)), script: s};
+  budUse("audio");
+  const t0 = Date.now(); let last = "", lastChange = Date.now();
+  while(Date.now() - t0 < 15 * 60000){
+    await new Promise(r => setTimeout(r, 12000));
+    const p = await rwAudioAsk({poll: st.id, open: SEED.open || undefined});
+    if(p.status === "done") return {status: "got", files: p.files, script: s};
+    if(p.status === "busy") return {status: "failed", note: "Runway: " + (p.text || "error"), script: s};
+    if(p.status === "rw_login" || p.status === "dead") return {status: "failed", note: tx("rw_login"), script: s};
+    const now = "Runway: " + (p.st || "?") + (p.progress ? " " + Math.round(p.progress * 100) + "%" : "") + (p.text ? ", " + p.text : "");
+    if(now !== last){ last = now; lastChange = Date.now(); if(j){ j.note = now; prJobsRender(); } aimSay("🎚 " + now, ""); }
+    // the task shows no change at all for 6 minutes: it is not counted as working any more
+    if(Date.now() - lastChange > 6 * 60000) return {status: "lost", note: tx("seedStuck", {s: last}), script: s};
+  }
+  return {status: "lost", note: tx("seedTimeout"), script: s};
+}
+// the file to use when Runway gives the track and its separate parts: the music part for "music", the full mix for "voice"
+function seedPick(mode, files){
+  const nm = f => (f.name || "").toLowerCase();
+  if(mode === "music"){ const m = files.find(f => /music|bgm|instrument/.test(nm(f))); if(m) return m; }
+  const full = files.find(f => !/vocal|voice|speech|music|bgm|sfx|effect|ambien|stem/.test(nm(f)));
+  return full || files[0];
+}
+function seedStart(mode, why, fake){
+  if(prBusy("sound")){ toast(tx("seedBusy")); return null; }
+  return prJob("sound", null, tx(mode === "voice" ? "seedJobV" : "seedJobM"), async j => {
+    const r = await seedRun(mode, j);
+    if(r.status === "got"){ const f = seedPick(mode, r.files); const chk = await seedApply(mode, await dataToBlob(f.data), "Runway"); return {status: "done", note: tx("seedChk", {d: fmt(chk.dur), db: chk.db})}; }
+    if(r.status === "dry" && fake){ const chk = await seedApply(mode, await seedFake(mode), tx("seedFakeNote")); return {status: "dry", note: tx("tg_dry") + " · " + tx("seedChk", {d: fmt(chk.dur), db: chk.db})}; }
+    if(r.status === "dry") return {status: "dry", note: tx("tg_dry")};
+    if(r.status === "limit") return {status: "failed", note: tx("tg_limit")};
+    return {status: r.status === "lost" ? "lost" : "failed", note: r.note || ""};
+  });
+}
+function seedButtons(){
+  const back = $("#seedBack"); if(back) back.hidden = !M.saved;
+  const info = $("#seedInfo"); if(info) info.textContent = M.narr ? tx("seedNarrInfo") : "";
 }
 /* ---------- AI producer: one loop for pictures, videos, voice, montage and music; the AI reads the bot chat and decides, jobs run side by side ---------- */
 const AIM = {on: false, paused: false, log: [], fails: [], note: false};
@@ -1838,9 +2018,11 @@ async function aimState(feed){
     }
   }
   const age = t => ((Date.now() - t) / 60000).toFixed(1);
+  if(M.narr) lines.push("\nSOUND: one Runway narrator track with music under it (made for a " + M.narr.film.toFixed(1) + " s cut); page voices and separate music are set aside and can come back with \"soundback\".");
+  else if(M.saved) lines.push("\nSOUND: the music is a Runway track; the previous one can come back with \"soundback\".");
   lines.push(`\nFILM: ${film.toFixed(1)} s. MUSIC: ${M.music ? "track ready" + (M.fit ? ", fitted to " + M.fit.dur.toFixed(1) + " s (film " + M.fit.film.toFixed(1) + " s), music " + (M.fit.voiceDb - M.fit.underDb).toFixed(1) + " dB under the narration (setting " + M.mdb + " dB)" : ", not fitted yet") : "none"}.`);
   lines.push("\nJOBS (newest last):\n" + (PR.jobs.slice(-25).map(j => `job ${j.id} ${j.kind}${j.page != null ? " page " + j.page : ""}: ${j.status}, started ${age(j.since)} min ago${j.before ? ", bot messages after msg " + j.before + " answer it" : ""}${j.note ? " - " + j.note : ""}${j.verdict ? " (your last reading: " + j.verdict + ")" : ""}`).join("\n") || "none"));
-  { const b = BUD.get(); if(b) lines.push("\nORDER LIMIT FOR THIS RUN (set by the person, a hard limit): " + ["video", "music", "pics"].map(k => k + " " + Math.max(0, budLeft(k)) + " of " + (b.lim[k] || 0) + " left").join(", ") + ". An order over the limit is not sent (status \"limit\"). Spend them only where really needed; never send the same command again after an error."); }
+  { const b = BUD.get(); if(b) lines.push("\nORDER LIMIT FOR THIS RUN (set by the person, a hard limit): " + ["video", "music", "pics", "audio"].map(k => k + " " + Math.max(0, budLeft(k)) + " of " + (b.lim[k] || 0) + " left").join(", ") + ". An order over the limit is not sent (status \"limit\"). Spend them only where really needed; never send the same command again after an error."); }
   if(DRY.on) lines.push("\nTEST MODE: nothing is really sent to the bot. A send ends at once with status \"dry\" (not sent). Never wait for a dry job: go on without it.");
   if(PR.noBot) lines.push("\nMONTAGE ONLY: do not use the bot (no take, music, pictures); work with what is in the book.");
   if(PR.chatVids) lines.push("\nBOT VIDEOS FOUND BY THE LAST SCAN OF THE CHAT (msg id, length, the page its command matches, in the book or not):\n" + (PR.chatVids.map(v => `msg ${v.id} ${v.dur || "?"} page ${v.page >= 0 ? v.page : "unknown"} ${v.inBook ? "in the book" : "NOT in the book"}`).join("\n") || "none"));
@@ -1880,6 +2062,8 @@ ACTIONS (each has "what": a short description in Russian for the person and "why
 {"do":"still","page":P}   last resort: the page picture as video under its narration
 {"do":"music"}   order the film music in the bot (only if there is none or the person asks)
 {"do":"musiclevel","db":-18}
+{"do":"sound","mode":"music|voice","reason":"..."}   one track for the whole film from Runway Seed Audio (costs credits): "music" = background music in place of the film music, "voice" = narrator reading the pages with music under him (the page voices and the music step aside). Only when the person asks for it or the film has no music at all; give the concrete reason
+{"do":"soundback"}   return the sound that was there before the Runway track
 {"do":"pictures","mode":"gpt|runway"}
 Indexes refer to the state BEFORE your actions; list them in the order to do them.
 Reply with JSON only: {"thought":"2-4 sentences in Russian: what you see (also in the bot chat), what you conclude and do","jobs":[{"job":N,"state":"working|lost|failed","why":"short, Russian"}],"actions":[...],"wait":{"reason":"what exactly you wait for, in Russian","max_s":N}}
@@ -1948,6 +2132,8 @@ async function aimDo(a){
 function aimMissing(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i] || !pageText(i)) continue; const l = (M.lanes[i] || [])[M.act[i]]; if(!l || !l.segs.length) r.push(i); } return r; }
 // the narration decides the length of a page: the new voice (with its offset), or the take's own voice, which runs through the whole take
 function pageCheck(i){
+  if(M.narr){ const l0 = (M.lanes[i] || [])[M.act[i]], video = l0 && l0.segs.length ? laneLen(l0) : 0, sp = M.narr.spans[i], voice = sp ? sp[1] - sp[0] : 0;
+    return {video, voice, own: false, problem: !video ? "no video" : video + .3 < voice ? "video " + video.toFixed(1) + " s is shorter than its place in the narrator track " + voice.toFixed(1) + " s" : ""}; }
   const l = (M.lanes[i] || [])[M.act[i]]; if(!l || !l.segs.length) return {video: 0, voice: M.vo[i] ? M.vo[i].dur : 0, own: !M.vo[i], problem: "no video"};
   const video = laneLen(l), vo = M.vo[i];
   if(vo){ const voice = (l.vo || 0) + (vo.dur || 0); return {video, voice, own: false, problem: video + .3 < voice ? "video " + video.toFixed(1) + " s is shorter than the new voice " + voice.toFixed(1) + " s (the end of the narration would be lost): add video, do not cut" : ""}; }
@@ -1957,14 +2143,15 @@ function pageCheck(i){
   if(!mids.length) return {video, voice: 0, own: true, problem: "this page has no narration of its own here (no own take, no new voice): give it a new voice"};
   return {video, voice: full, own: true, problem: kept + .5 < full ? "the take's own narration is cut: " + kept.toFixed(1) + " s of " + full.toFixed(1) + " s left. Restore the whole take (\"restore\") or give the page a new voice first" : ""};
 }
-function aimProblems(){ const r = []; for(let i = 0; i < cards.length; i++){ if(M.off[i] || !pageText(i)) continue; const c = pageCheck(i); if(c.problem) r.push({i, text: "page " + i + ": " + c.problem}); } return r; }
+function aimProblems(){ const r = [];
+  if(M.narr){ const f = mPicked().reduce((a, x) => a + x.b - x.a, 0); if(Math.abs(f - M.narr.film) > .3) r.push({i: -1, text: "the cut is " + f.toFixed(1) + " s but the narrator track was made for " + M.narr.film.toFixed(1) + " s: the narration no longer meets its pages (go back to the cut it was made for, or return the previous sound)"}); } for(let i = 0; i < cards.length; i++){ if(M.off[i] || !pageText(i)) continue; const c = pageCheck(i); if(c.problem) r.push({i, text: "page " + i + ": " + c.problem}); } return r; }
 
 // ----- jobs: everything that takes time runs as a job beside the others; Telegram requests still go one after another (tgSerial)
 const PR = {on: false, paused: false, jobs: [], seq: 0, tl: [], poke: null, feedSig: "", noBot: false, judged: {}, judging: [], triedVid: new Set(), rounds: 0};
 const prActive = j => j.status === "running" || j.status === "sent";
 const prBusy = (kind, page) => PR.jobs.some(j => prActive(j) && j.kind === kind && (page == null || j.page === page));
 function prPoke(why){ const f = PR.poke; PR.poke = null; if(f) f(why || "event"); }
-const JOB_ICON = {take: "✈", voice: "🎙", music: "🎵", collect: "⬇", pictures: "✨", still: "🖼"};
+const JOB_ICON = {sound: "🎚", take: "✈", voice: "🎙", music: "🎵", collect: "⬇", pictures: "✨", still: "🖼"};
 function prJobsRender(){
   const box = $("#prJobs"); if(!box) return;
   const show = PR.jobs.filter(j => prActive(j) || (j.end && Date.now() - j.end < 20000));
@@ -2056,7 +2243,7 @@ async function prFinish(){
       M.act[i] = best; changed = true; aimSay("✓ " + tx("prPickLane", {p: sceneName(i)}), "");
     }
     let c = pageCheck(i);
-    if(!c.video && !M.vo[i]){
+    if(!c.video && !M.vo[i] && !M.narr){
       if(prBusy("voice", i) || PR.voiceTried.has(i)) continue;
       PR.voiceTried.add(i);
       prJob("voice", i, tx("prVoiceP", {p: sceneName(i)}), async () => { await vScenes([i]); return M.vo[i] ? {status: "done"} : {status: "failed", note: tx("vFail", {t: ""})}; });
@@ -2070,8 +2257,8 @@ async function prFinish(){
     }
   }
   if(PR.jobs.some(prActive)) return true;
-  if(!M.music && !PR.noBot && !PR.musicTried){ PR.musicTried = true; prStartMusic(); return true; }
-  if(M.music) await mFitMusic();
+  if(!M.music && !M.narr && !PR.noBot && !PR.musicTried){ PR.musicTried = true; prStartMusic(); return true; }
+  if(M.music || M.narr) await mFitMusic();
   if(changed){ mSave(); mRender(); }
   return changed;
 }
@@ -2090,6 +2277,7 @@ async function prDo(a){
   const P = a.page;
   switch(a.do){
     case "voice": {
+      if(M.narr){ AIM.fails.push(what + ": the narrator track from Runway is on; page voices would make two voices"); return false; }
       const pages = [].concat(a.pages != null ? a.pages : P).map(Number).filter(i => cards[i] && pageText(i) && !M.vo[i] && !prBusy("voice", i));
       if(!pages.length){ AIM.fails.push(what + ": no page needs a voice"); return false; }
       const v = voiceInUse() || await apVoice(); lsSet("sbVoice", v); vBtn();
@@ -2130,6 +2318,13 @@ async function prDo(a){
       if(prBusy("take", P)){ AIM.fails.push(what + ": a take for this page is still in progress"); return false; }
       prJob("still", P, tx("prStillJ", {p: sceneName(P)}), async () => { const c = pageCheck(P); const len = Math.max(1, c.video ? c.voice - c.video + .4 : (c.voice || 12) + .4); await makeStill(P, +len.toFixed(2), !!c.video); return {status: "done"}; });
       aimSay("🖼 " + what, why || tx("prStillWhy")); return true;
+    case "sound": {
+      const mode = a.mode === "voice" ? "voice" : "music";
+      const asked = AIM.log.filter(e => e.who === "me").slice(-6).some(e => /runway|ранвей|seed|сид|диктор|озвуч|музык/i.test(e.what));
+      if(String(a.reason || "").trim().length < 12 || !(asked || (mode === "music" && !M.music && !M.narr))){ AIM.fails.push(what + ": Runway spends credits: only when the person asks for it, or music for a film that has none"); aimSay("⏭ " + what, tx("prNoReason")); return false; }
+      if(prBusy("sound")){ AIM.fails.push(what + ": a Runway sound job is already running"); return false; }
+      aimSay((mode === "voice" ? "🎙 " : "🎵 ") + what, why + " · " + a.reason); seedStart(mode, a.reason); return true; }
+    case "soundback": if(!seedUndo()){ AIM.fails.push(what + ": there is no previous sound to return"); return false; } return true;
     case "music":
       if(PR.noBot){ AIM.fails.push(what + ": montage only, no bot"); return false; }
       if(prBusy("music")){ AIM.fails.push(what + ": music is already being made"); return false; }
@@ -2209,7 +2404,8 @@ function prChecks(){
 async function prReport(){
   const c = prChecks(), bad = c.pages.filter(p => !p.ok);
   aimSay((bad.length ? "⚠ " : "✓ ") + tx("prCheckPages", {n: c.pages.filter(p => p.text).length, b: bad.length}), bad.map(p => sceneName(p.i) + ": " + p.video + " / " + p.narration + " s").join("; "));
-  if(c.music) aimSay((Math.abs(c.music.diff) <= .3 ? "✓ " : "⚠ ") + tx("prCheckMusic", {m: fmt(c.music.dur), f: fmt(c.film), d: c.music.below}), "");
+  if(c.music && M.fit && M.fit.narr) aimSay((Math.abs(c.music.diff) <= .3 ? "✓ " : "⚠ ") + tx("prCheckNarr", {m: fmt(c.music.dur), f: fmt(c.film)}), "");
+  else if(c.music) aimSay((Math.abs(c.music.diff) <= .3 ? "✓ " : "⚠ ") + tx("prCheckMusic", {m: fmt(c.music.dur), f: fmt(c.film), d: c.music.below}), "");
 }
 // the person's line: a comment while it works makes it re-plan at once; when idle it starts a new pass
 function aimSend(){
@@ -2388,7 +2584,7 @@ async function gemBook(){
   finally{ b.classList.remove("busy"); b.disabled = false; }
 }
 $("#gbGo").onclick = gemBook;
-$("#mPlay").onclick = async () => { if(M.playing) return mStop(); if(M.music) await mFitMusic().catch(() => {}); mPlayList(mPicked(), true); };
+$("#mPlay").onclick = async () => { if(M.playing) return mStop(); if(M.music || M.narr) await mFitMusic().catch(() => {}); mPlayList(mPicked(), true); };
 $("#mVol").oninput = () => { M.mdb = +$("#mVol").value; mLvlLabel(); mSave(); mFitSoon(); };
 
 const wordsOf = t => (String(t || "").toLowerCase().match(/[\p{L}\d]{4,}/gu) || []);
@@ -2460,6 +2656,7 @@ async function joinAudio(parts, total){
   return new Blob([data], {type: "audio/wav"});
 }
 async function mMusic(){
+  if(M.narr){ toast(tx("seedNarrOn")); return {ok: false, why: tx("seedNarrOn")}; }
   if(!document.documentElement.dataset.sbExt){ toast(tx("tgNoExt")); return {ok: false, why: tx("tgNoExt")}; }
   const list = mPicked(); if(!list.length){ toast(tx("mNothing")); return {ok: false, why: tx("mNothing")}; }
   const b = $("#mMusic"); b.classList.add("busy"); b.disabled = true;
@@ -2518,6 +2715,9 @@ async function mMusic(){
   }finally{ b.classList.remove("busy"); b.disabled = false; }
 }
 $("#mMusic").onclick = mMusic;
+$("#seedMusic").onclick = () => { if(!DRY.on && !confirm(tx("seedAsk"))) return; seedStart("music", tx("seedByHand")); };
+$("#seedVoice").onclick = () => { if(!DRY.on && !confirm(tx("seedAsk"))) return; seedStart("voice", tx("seedByHand")); };
+$("#seedBack").onclick = () => seedUndo();
 // one short music part (for a check of the bot): one send, the AI reads the answers, no new sends; the result is kept aside (M.part)
 async function mMusicPart(o){
   o = o || {}; const sec = Math.min(30, o.sec || 30), model = o.model || "Lyria 3 Clip";
@@ -2550,7 +2750,7 @@ async function mixFilm(list, total, fit){
   let acc = 0; const start = {}, end = {};
   for(const x of list){
     if(start[x.i] == null) start[x.i] = acc; end[x.i] = acc + x.b - x.a;
-    if(!M.vo[x.i]){ const t = takeOf(x.mid); if(t && !t.still) play(await buf(t.mid, t.blob), acc, x.a, x.b - x.a); }
+    if(!M.vo[x.i] && !M.narr){ const t = takeOf(x.mid); if(t && !t.still) play(await buf(t.mid, t.blob), acc, x.a, x.b - x.a); }
     acc += x.b - x.a;
   }
   for(const i of Object.keys(start)){
@@ -2559,6 +2759,8 @@ async function mixFilm(list, total, fit){
     if(b) play(b, at, 0, Math.min(b.duration, end[i] - at));
   }
   if(fit) play(await buf("fit:" + fit.key, fit.blob), 0, 0, total);
+  // one page on its own with the narrator track: its own part of the track
+  else if(M.narr && list.length && M.narr.spans[list[0].i]) play(await buf("narr:" + M.narr.mid, M.narr.blob), 0, M.narr.spans[list[0].i][0], total);
   return await oc.startRendering();
 }
 async function mExportWC(list, total, fit, one){
@@ -2642,7 +2844,7 @@ async function mExport(only, btn, opt){
       const seek = () => { if(Math.abs(v.currentTime - x.a) < .02 && v.readyState >= 2) return done(); v.onseeked = done; v.currentTime = x.a; };
       if(v.dataset.url !== x.url){ v.dataset.url = x.url; v.src = x.url; v.onloadeddata = () => { v.onloadeddata = null; seek(); }; } else seek();
       setTimeout(done, 8000); });
-    const fit = M.music && !one ? await mFitMusic() : null;
+    const fit = (M.music || M.narr) && !one ? await mFitMusic() : null;
     const nm0 = ((curTitle || "storybook").replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "storybook") + (one ? " " + sceneName(only).replace(/[^\p{L}\p{N} _-]/gu, "").trim() : "");
     if(window.VideoEncoder && window.AudioEncoder && window.VideoFrame && !opt.legacy){
       let blob = null;
@@ -2681,7 +2883,7 @@ async function mExport(only, btn, opt){
     draw();
     for(k = 0; k < list.length; k++){
       const x = list[k], v = vids[cur], nx = list[k + 1], other = vids[1 - cur];
-      const vo = M.vo[x.i]; gains[cur].gain.value = vo ? 0 : 1;
+      const vo = M.vo[x.i]; gains[cur].gain.value = vo || M.narr ? 0 : 1;
       if(vo && va.dataset.url !== vo.url){ await vaLoad(vo); va.dataset.url = vo.url; }
       // the video waits for data: the recording, the music and the voice wait with it, then go on from the same place
       let stalled = false;
