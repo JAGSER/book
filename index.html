@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=11.8"></script>
+<script src="ext/logic.js?v=11.9"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -738,7 +738,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "11.8", SHELL_VER = "4.5", EXT_VER = "3.0";
+const SITE_VER = "11.9", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedCheck: (m, b) => seedCheck(m, b), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
@@ -2763,6 +2763,50 @@ async function mixFilm(list, total, fit){
   else if(M.narr && list.length && M.narr.spans[list[0].i]) play(await buf("narr:" + M.narr.mid, M.narr.blob), 0, M.narr.spans[list[0].i][0], total);
   return await oc.startRendering();
 }
+// every frame of a take, decoded in order straight from the file (no playback): none is skipped, however slow the computer
+let boxLoad = null;
+const loadBox = () => boxLoad || (boxLoad = new Promise((ok, no) => { if(window.MP4Box) return ok(); const s = document.createElement("script"); s.src = "ext/mp4box.js?v=" + SITE_VER; s.onload = ok; s.onerror = () => { boxLoad = null; no(new Error("mp4box")); }; document.head.appendChild(s); }));
+const DEMUX = new Map();
+async function demuxTake(t){
+  if(DEMUX.has(t.mid)) return DEMUX.get(t.mid);
+  await loadBox();
+  const f = MP4Box.createFile(); let info = null, err = null; const samples = [];
+  f.onReady = i => { info = i; }; f.onError = e => { err = e; };
+  const buf = await t.blob.arrayBuffer(); buf.fileStart = 0; f.appendBuffer(buf); f.flush();
+  if(err || !info || !info.videoTracks.length) throw new Error("demux");
+  const tr = info.videoTracks[0], trak = f.getTrackById(tr.id), entry = trak.mdia.minf.stbl.stsd.entries[0], box = entry.avcC || entry.hvcC || entry.vpcC || entry.av1C;
+  let description; if(box){ const ds = new DataStream(undefined, 0, DataStream.BIG_ENDIAN); box.write(ds); description = new Uint8Array(ds.buffer, 8); }
+  f.onSamples = (id, u, ss) => { for(const x of ss) samples.push({key: x.is_sync, ts: x.cts / x.timescale, dur: x.duration / x.timescale, data: x.data}); };
+  f.setExtractionOptions(tr.id, null, {nbSamples: 1e6}); f.start(); f.flush();
+  // the samples stay in decode (file) order; the frame rate is counted over their presentation times
+  const tss = samples.map(x => x.ts), lo = Math.min(...tss), hi = Math.max(...samples.map(x => x.ts + x.dur));
+  const d = {codec: tr.codec, w: tr.video.width, h: tr.video.height, description, samples, fps: samples.length / Math.max(.01, hi - lo)};
+  DEMUX.set(t.mid, d); return d;
+}
+// the frames of [a, b) of a take go out one by one with their time in the take; the caller paces it
+async function decodePiece(t, a, b, onFrame){
+  const d = await demuxTake(t);
+  const cfg = {codec: d.codec, codedWidth: d.w, codedHeight: d.h}; if(d.description) cfg.description = d.description;
+  if(!(await VideoDecoder.isConfigSupported(cfg)).supported) throw new Error("decoder " + d.codec);
+  // from the last key frame at or before a, to the first frame at or after b
+  let i0 = 0; for(let i = 0; i < d.samples.length; i++){ if(d.samples[i].key && d.samples[i].ts <= a + 1e-4) i0 = i; }
+  const outs = []; let derr = null;
+  const dec = new VideoDecoder({output: fr => outs.push(fr), error: e => { derr = e; }});
+  dec.configure(cfg);
+  // fed in decode (file) order, up to the next key frame after b
+  const feed = []; for(let i = i0; i < d.samples.length; i++){ const x = d.samples[i]; if(i > i0 && x.key && x.ts > b) break; feed.push(x); }
+  let n = 0;
+  const drain = async () => { outs.sort((x, y) => x.timestamp - y.timestamp); while(outs.length){ const fr = outs.shift(); const ts = fr.timestamp / 1e6; if(ts >= a - 1e-4 && ts < b - 1e-4){ await onFrame(fr, ts); n++; } fr.close(); } };
+  for(const x of feed){
+    if(derr) throw derr;
+    dec.decode(new EncodedVideoChunk({type: x.key ? "key" : "delta", timestamp: Math.round(x.ts * 1e6), duration: Math.round(x.dur * 1e6), data: x.data}));
+    while(dec.decodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+    if(outs.length > 6) await drain();
+  }
+  await dec.flush(); await drain(); dec.close();
+  if(derr) throw derr;
+  return {frames: n, fps: d.fps};
+}
 async function mExportWC(list, total, fit, one){
   await loadMuxer();
   const first = document.createElement("video"); first.muted = true; first.src = list[0].url;
@@ -2804,6 +2848,20 @@ async function mExportWC(list, total, fit, one){
         const seek = () => { if(Math.abs(v.currentTime - x.a) < .02 && v.readyState >= 2) return done(); v.onseeked = done; v.currentTime = x.a; };
         if(v.dataset.url !== x.url){ v.dataset.url = x.url; v.src = x.url; v.onloadeddata = () => { v.onloadeddata = null; seek(); }; } else seek();
         setTimeout(done, 8000); });
+      // a take from the bot (mp4): every frame of the piece decoded from the file, none skipped
+      const tk = takeOf(x.mid);
+      if(tk && !tk.still && /mp4|quicktime/.test(tk.blob.type || "video/mp4") && window.VideoDecoder){
+        let res = null;
+        try{
+          res = await decodePiece(tk, x.a, x.b, async (fr, ts) => {
+            while(ve.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 5));
+            const t1 = Math.round((acc + ts - x.a) * 1e6); if(t1 <= lastTs || t1 >= Math.round(total * 1e6)) return;
+            g.drawImage(fr, 0, 0, W, H); const f = new VideoFrame(cv, {timestamp: t1, duration: Math.round(1e6 / 24)}); ve.encode(f, {keyFrame: nf++ % 60 === 0}); f.close(); lastTs = t1;
+            mMsg(tx("mBuild", {p: Math.min(99, Math.round((acc + ts - x.a) / total * 100))}));
+          });
+        }catch(e){ res = null; st.decErr = String(e && e.message || e); }
+        if(res){ st.src = st.src || []; st.src.push(+res.fps.toFixed(3)); st.pieces = (st.pieces || 0) + 1; acc += len; continue; }
+      }
       put(0);
       // a slow computer drops frames at normal speed: the piece then plays slower (the frame times stay exact)
       const nf0 = nf; v.playbackRate = rate;
