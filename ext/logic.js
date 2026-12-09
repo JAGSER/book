@@ -3,7 +3,7 @@
 // from here, so a fix needs only a new version of the site. Extensions 3.0 and older keep their own copy and ignore this file.
 (() => {
 const SB = window.SB = window.SB || {};
-SB.ver = "13.2";
+SB.ver = "13.3";
 const TG = "https://web.telegram.org/a/", TG_FIND = "https://web.telegram.org/*", BOT = "@aethergeminibot";
 const GEMINI = "^https://gemini\\.google\\.com/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -185,7 +185,10 @@ async function gridPoll(after, last, again){
   // the viewer opened but showed no picture: said once, not clicked again every 15 s
   return img ? {status: "done", img, w: best.naturalWidth, h: best.naturalHeight, id: +mm.dataset.messageId} : {status: "noview"};
 }
-function gridPeek(after){
+async function gridPeek(after){
+  // the chat may have been left scrolled up (a scan of older videos): then the answer is below the screen and would never be seen
+  const down = () => [...document.querySelectorAll("button[aria-label]")].find(b => /go to bottom|вниз/i.test(b.getAttribute("aria-label")) && b.parentElement && getComputedStyle(b.parentElement).opacity !== "0");
+  for(let k = 0; k < 8 && down(); k++){ const b = down(); ["mousedown", "mouseup", "click"].forEach(t => b.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, button: 0}))); await new Promise(r => setTimeout(r, 600)); }
   const ms = [...document.querySelectorAll(".Message[data-message-id]")].filter(m => +m.dataset.messageId > after && !m.classList.contains("own"));
   if(ms.find(m => m.querySelector(".File, .media-inner, img.full-media"))) return {status: "ready"};
   for(const m of ms){ const t = ((m.querySelector(".text-content") || {}).innerText || "");
