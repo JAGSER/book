@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=11.9"></script>
+<script src="ext/logic.js?v=12.0"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -738,10 +738,10 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "11.9", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "12.0", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
-  get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedCheck: (m, b) => seedCheck(m, b), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
+  get budget(){ return BUD.get(); }, set budget(v){ const o = BUD.get(); BUD.put(v ? {lim: v, used: (o && o.used) || {}, log: (o && o.log) || []} : null); }, budgetReset: () => BUD.put(null), demux: (blob, mid) => demuxTake({mid: mid || ("x" + Math.random()), blob}).then(d => ({codec: d.codec, w: d.w, h: d.h, frames: d.samples.length, fps: +d.fps.toFixed(3), keys: d.samples.filter(x => x.key).length})), seedScript: m => seedScript(m), seedStart: (m, w, f) => seedStart(m, w, f), seedUndo: () => seedUndo(), seedCheck: (m, b) => seedCheck(m, b), filmPlan: () => filmPlan(), musicPart: o => mMusicPart(o), get dryLog(){ return DRY.log; }, get PR(){ return PR; }, prRun: o => prRun(o), apRun: () => apRun(), prChecks: () => prChecks(), prFinish: () => prFinish(),
   copyBook: (id, t) => copyBook(id, t), openSaved: id => openSaved(id), listAll: () => dbDo("readonly", st => st.getAll()), get curBookId(){ return curBookId; },
   fit: () => mFitMusic(), exportTest: o => mExport(undefined, undefined, Object.assign({noDownload: true}, o || {})), exportOne: (i, o) => mExport(i, undefined, Object.assign({noDownload: true}, o || {})), get wcStat(){ return window.__wcStat; }, makeStill: (i, s, a) => makeStill(i, s, a), decodeAny: b => decodeAny(b), gatedDb: (b, f, t) => gatedDb(bufChs(b), b.length, b.sampleRate, f, t), voiceDb: () => voiceDb(), filmLen: () => filmLen()};
 function showVer(){
