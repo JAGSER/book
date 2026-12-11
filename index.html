@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=13.6"></script>
+<script src="ext/logic.js?v=13.7"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -740,7 +740,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "13.6", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "13.7", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   // a storyboard already in the bot chat (the first picture of the bot after message "after") cut into this book's pages; nothing is sent to the bot
@@ -2265,6 +2265,8 @@ async function aimState(feed){
   else if(feed && feed.err) lines.push("\nTELEGRAM BOT CHAT: could not be read (" + feed.err + ")");
   return {text: lines.join("\n"), imgs};
 }
+// the AI talks to the person in the language the site is shown in
+const aiLang = () => UI === "ru" ? "Russian" : "English";
 const PR_RULES = `You are the producer and film editor of a short animated children's film made from the pages of a book. You run everything at once: pictures, videos from a Telegram bot, narration voice, montage and music. Think like a person doing the job: look at what is really there, read what the bot actually wrote, decide, and say what you think.
 How the material is made: each take is a ~15 s video the bot made for one page; the page's narration is usually a new voice ("new voice") laid over it. The takes are split into pieces at shot changes only for convenience.
 RULES
@@ -2311,7 +2313,7 @@ async function prPlan(feed){
   const extra = (aimProblems().length ? "\nPAGES WITH A NARRATION PROBLEM (fix first): " + aimProblems().map(p => p.text).join("; ") : "") +
     (aimMissing().length ? "\nPAGES WITH TEXT STILL WITHOUT VIDEO IN THEIR ACTIVE LANE: " + aimMissing().join(", ") : "") +
     (fails.length ? "\nYOUR LAST ACTIONS THAT DID NOT WORK (do not repeat them the same way):\n" + fails.join("\n") : "");
-  const r = await callApi(PR_RULES + "\n" + extra + "\n\nWHAT HAPPENED SO FAR (oldest first):\n" + (hist || "nothing yet") + "\n\nCURRENT STATE (" + new Date().toTimeString().slice(0, 5) + "):\n" + st.text, st.imgs, OPUS);
+  const r = await callApi(PR_RULES.replace(/\bRussian\b/g, aiLang()) + "\n" + extra + "\n\nWHAT HAPPENED SO FAR (oldest first):\n" + (hist || "nothing yet") + "\n\nCURRENT STATE (" + new Date().toTimeString().slice(0, 5) + "):\n" + st.text, st.imgs, OPUS);
   const m = r.match(/\{[\s\S]*\}/); if(!m) throw {code: "invalid_json"};
   let o; try{ o = JSON.parse(m[0]); }catch(e){ throw {code: "invalid_json"}; }
   for(const [i, sig] of PR.judging) PR.judged[i] = sig;
@@ -2673,7 +2675,7 @@ ${said ? "\nTHE PERSON SAID (follow it):\n" + said + "\n" : ""}
 OPTIONS:
 ${options.map(o => "- " + o[0] + ": " + o[1]).join("\n")}
 
-Reply with JSON only: {"choice":"<option id>","thought":"one or two short sentences in Russian: what you see and why"}`, null, OPUS);
+Reply with JSON only: {"choice":"<option id>","thought":"one or two short sentences in ${aiLang()}: what you see and why"}`, null, OPUS);
     const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
     const ok = options.find(x => x[0] === o.choice);
     if(o.thought) aimSay("💭 " + o.thought, "");
@@ -2714,7 +2716,7 @@ Decide:
 - "resend": the bot reported an error that a new try can fix (overload, timeout, "try again"); you may change the command to avoid the error the bot named (shorter, simpler, without the part it rejected); the command must start with ${o.cmd}${o.models ? "\n  You may also switch the model for the new try (field \"model\"): " + o.models : ""}
 ${o.canSplit ? "- \"split\": " + o.canSplit + "\n" : ""}- "give_up": an error a new try will not fix (limit reached, no subscription, forbidden content that cannot be avoided), or ${o.maxSends || 3} tries already failed, or the bot has said nothing about our request for a long time
 Never resend while the bot is still working on our request.
-Reply with JSON only: {"do":"take|wait|resend|split|give_up","msg":0,"command":"","model":"","thought":"one or two sentences in Russian: what the bot wrote and what you do about it"}`, null, OPUS);
+Reply with JSON only: {"do":"take|wait|resend|split|give_up","msg":0,"command":"","model":"","thought":"one or two sentences in ${aiLang()}: what the bot wrote and what you do about it"}`, null, OPUS);
       const m = ans.match(/\{[\s\S]*\}/); d = m ? JSON.parse(m[0]) : {};
     }catch(e){ if(stopped(ep)) return {why: tx("aimStopped"), stopped: true}; continue; }
     if(stopped(ep)) return {why: tx("aimStopped"), stopped: true};
@@ -2749,7 +2751,7 @@ async function apVoice(){
   const seen = new Set(), list = opts.filter(o => !seen.has(o[0]) && seen.add(o[0]));
   const book = cards.map((c, i) => (i + 1) + ". " + (c.text || "").slice(0, 200)).join("\n");
   try{
-    const r = await callApi(`Pick the best narrator voice for this children's storybook film. Prefer the person's favorites when one fits. Voices (id | name | note):\n${list.map(o => o.join(" | ")).join("\n")}\n\nBook:\n${book}\n\nReply with JSON only: {"voice":"<id>","why":"short reason in Russian"}`, null, OPUS);
+    const r = await callApi(`Pick the best narrator voice for this children's storybook film. Prefer the person's favorites when one fits. Voices (id | name | note):\n${list.map(o => o.join(" | ")).join("\n")}\n\nBook:\n${book}\n\nReply with JSON only: {"voice":"<id>","why":"short reason in ${aiLang()}"}`, null, OPUS);
     const m = r.match(/\{[\s\S]*\}/); const o = m ? JSON.parse(m[0]) : {};
     if(o.voice && list.some(x => x[0] === o.voice)){ lsSet("sbVoice", o.voice); aimSay("🎙 " + tx("apVoicePick", {v: vLabel(o.voice)}), o.why || ""); return o.voice; }
   }catch(e){}
