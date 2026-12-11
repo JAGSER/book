@@ -278,7 +278,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
   <details class="more" id="montage" hidden>
     <summary data-i18n="mTitle">🎬 Montage</summary>
     <div class="aimbox" id="aimBox">
-      <div class="row"><button class="primary" id="apStart" data-i18n="apStartB">🚀 Do everything</button><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><button class="drybadge" id="prDry" hidden data-i18n="prDryB">TEST MODE: nothing is sent to the bot. Click to turn off</button></div>
+      <div class="row"><button class="primary" id="apStart" data-i18n="apStartB">🚀 Do everything</button><button id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button><button id="aimPause" hidden></button><button id="aimStop" hidden data-i18n="aimStopB">■ Stop</button><button class="drybadge" id="prDry" hidden data-i18n="prDryB">TEST MODE: nothing is sent to the bot. Click to turn off</button></div>
       <div class="aimnow" id="aimNow"></div>
       <div class="prjobs" id="prJobs"></div>
       <ol class="aimlog" id="aimLog"></ol>
@@ -298,7 +298,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
     <div class="mblock"><b data-i18n="mMusicLbl">Music</b><div class="mmusic" id="mMusicRow"><audio id="mAudio" controls hidden></audio><label id="mVolL" hidden><span data-i18n="mVol">Under the voice</span> <input type="range" id="mVol" min="-30" max="-8" step="1" value="-18"> <b id="mVolV"></b></label><button id="mMusic" data-i18n="mMusic">🎵 Music</button></div><div class="row" style="margin-top:6px"><button id="seedMusic" data-i18n="seedMusicB">🎵 Music from Runway</button><button id="seedVoice" data-i18n="seedVoiceB">🎙 Narrator with music from Runway</button><button id="seedBack" hidden data-i18n="seedBackB">↺ Previous sound</button></div><div class="mnow" style="text-align:left" id="seedInfo"></div><div class="mnow" style="text-align:left" id="mFitInfo"></div></div>
     <div class="row" style="margin-top:12px"><button class="primary" id="mExport" data-i18n="mExport">💾 Download video</button></div>
     <details class="mmore"><summary data-i18n="mMoreH">More</summary>
-      <div class="row" style="margin-top:8px"><button id="mCollect" data-i18n="mCollect">⬇ Get videos from Telegram</button><button id="aimStart" data-i18n="aimStart">🤖 AI montage</button><button id="foldPages2"></button>
+      <div class="row" style="margin-top:8px"><button id="aimStart" data-i18n="aimStart">🤖 AI montage</button><button id="foldPages2"></button>
       <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="prDryChk"><span data-i18n="prDryL">test mode (nothing is sent to the bot)</span></label>
       <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="apAuto"><span data-i18n="apAutoL">by itself after a new book</span></label></div>
     </details>
@@ -407,7 +407,7 @@ details.more>.panel,details.more>label.panel{margin-top:12px}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="ext/logic.js?v=13.5"></script>
+<script src="ext/logic.js?v=13.6"></script>
 <script>
 (() => {
 const HAIKU = "claude-haiku-5-5";
@@ -740,7 +740,7 @@ $("#copyAll2").onclick = () => $("#copyAll").click();
 /* ---------- versions: what's running now ---------- */
 // SITE_VER is the version of the site and of all the extension's work (ext/logic.js); it is the one shown.
 // The extension itself is a shell (SHELL_VER) and changes only when the shell does. EXT_VER: oldest pre-shell extension that can do Nano Banana.
-const SITE_VER = "13.5", SHELL_VER = "4.6", EXT_VER = "3.0";
+const SITE_VER = "13.6", SHELL_VER = "4.6", EXT_VER = "3.0";
 window.__sb = {get cards(){ return cards; }, get M(){ return M; }, get AIM(){ return AIM; }, aimState: () => aimState(), aimMissing: () => aimMissing(), get expDiag(){ return window.__expDiag; }, aimDo: a => aimDo(a), mCollect: () => mCollect(), botFeed: () => botFeed(), mediaAsk: m => mediaAsk(m), dHash: b => dHash(b), pageByText: t => pageByText(t), ham: (a, b) => ham(a, b),
   get DRY(){ return DRY.on; }, set DRY(v){ DRY.set(v); },
   // a storyboard already in the bot chat (the first picture of the bot after message "after") cut into this book's pages; nothing is sent to the bot

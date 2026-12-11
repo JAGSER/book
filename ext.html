@@ -59,7 +59,7 @@ h1{font:800 19px/1.1 "Sniglet","Nunito",sans-serif;margin:0 0 10px;display:flex;
   <div class="row"><label for="tgAuto" data-t="tgAuto">Сразу отправлять в Telegram</label><input type="checkbox" class="sw" id="tgAuto"></div>
 </div>
 <div class="foot"><a href="https://book.pomoshnik.ai/" target="_blank" data-t="site">Открыть сайт</a><span class="rt"><span id="ver" class="hver"></span><span class="lang"><button data-l="ru">RU</button><button data-l="en">EN</button></span></span></div>
-<script src="ext/logic.js?v=13.5"></script>
+<script src="ext/logic.js?v=13.6"></script>
 <script>
 const T = {
   ru:{us_off:"Включите «Разрешить пользовательские скрипты»: chrome://extensions, Storybook Splitter, «Подробнее»",us_old:"Обновите Chrome до последней версии",tgAuto:"Сразу отправлять в Telegram",make:"✦ Сделать книгу в Gemini",books:"📚 Мои книги",ver:"Версия {v}",verOld:"Версия {v} · есть {n}, скачайте на сайте",voiceOwn:"Опишите свой голос",voiceOwnOpt:"✎ Свой голос…",go:"📖 Перенести книгу",hint:"Откройте книгу в Gemini и нажмите кнопку",short:"Сократить до 15 секунд",veo:"Шаблон /veo",voice:"Голос диктора",noNarrator:"Без диктора",noMusic:"Без музыки",manyScenes:"Много сцен",tr:"Перевести",site:"Открыть сайт",
@@ -70,7 +70,7 @@ const T = {
 const VOICES = {
   ru:["взрослый мужской дикторский закадровый голос","тёплый женский голос сказочницы","добрый голос бабушки-рассказчицы","спокойный голос дедушки","звонкий детский голос","весёлый мультяшный голос","таинственный низкий голос"],
   en:["adult male off-screen narrator voice","warm female storyteller voice","kind grandmother storyteller voice","calm grandfather voice","bright child's voice","cheerful cartoon voice","mysterious deep voice"]};
-const VER = "13.5"; // site version = version of all the extension's work (ext/logic.js)
+const VER = "13.6"; // site version = version of all the extension's work (ext/logic.js)
 let extVer = "";
 const LANGS = ["English","Русский","Bahasa Melayu","Bahasa Indonesia","Español","Deutsch","Français","Italiano","Português","Türkçe","中文","日本語","한국어"];
 const $ = s => document.querySelector(s);
